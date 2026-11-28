@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { solidDialogStyle } from "@/components/admin/solidDialog";
+import { ResetLinkButton } from "@/components/admin/ResetLinkButton";
 
 type Row = any;
 type Tab = "updates" | "cars" | "orders" | "subscription" | "archive";
@@ -75,7 +77,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const empty = (txt: string) => <p className="rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">{txt}</p>;
 
   return <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
-    <DialogContent className="max-h-[90vh] overflow-y-auto border bg-white/95 shadow-2xl backdrop-blur-2xl dark:bg-background/90 sm:max-w-2xl">
+    <DialogContent style={solidDialogStyle} className="max-h-[90vh] overflow-y-auto border sm:max-w-2xl">
       {customer ? <>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
@@ -103,6 +105,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
         {tab === "orders" ? <div className="space-y-2">{orders.length === 0 && !loading ? empty(pick("No open orders.", "مفيش أوردرات مفتوحة.")) : null}{orders.map(taskRow)}</div> : null}
         {tab === "subscription" ? <div className="space-y-2">{activeSubs.length === 0 && !loading ? empty(pick("No active subscription.", "مفيش اشتراك نشط.")) : null}{activeSubs.map(subRow)}</div> : null}
         {tab === "archive" ? <div className="space-y-2">{archivedSubs.length === 0 && archivedTasks.length === 0 && !loading ? empty(pick("Nothing archived for this customer.", "مفيش أرشيف للعميل ده.")) : null}{archivedSubs.map(subRow)}{archivedTasks.map(taskRow)}<Button asChild variant="outline" className="w-full"><Link to="/admin/archive">{pick("Open the full archive", "فتح الأرشيف الكامل")}</Link></Button></div> : null}
+        <ResetLinkButton email={customer.email as string | null} />
       </> : null}
     </DialogContent>
   </Dialog>;
