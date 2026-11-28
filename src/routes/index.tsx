@@ -6,6 +6,7 @@ import { SiteLayout } from "@/components/site/Chrome";
 import { OfferCard, PackageCard } from "@/components/site/Cards";
 import { useI18n } from "@/lib/i18n";
 import { useOffers, usePackages, usePage } from "@/lib/data";
+import { Reviews } from "@/components/site/Reviews";
 import heroCar from "@/assets/hero-car.jpg";
 import nfcKit from "@/assets/nfc-kit.jpg";
 
@@ -157,6 +158,8 @@ function Home() {
           </div>
         </section>
       )}
+
+      <Reviews />
 
       {/* CTA */}
       <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">

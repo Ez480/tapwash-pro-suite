@@ -4,6 +4,8 @@ import { LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, S
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
+import { CustomerDrawer } from "@/components/app/CustomerDrawer";
+import { RatingPrompt } from "@/components/app/RatingPrompt";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -22,6 +24,7 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
   const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
   return <header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 text-foreground shadow-lg backdrop-blur-2xl sm:px-4",mobileEmployee&&"px-1 sm:px-4")}>
     <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16")}>
+      {!!roles&&!isAdmin&&!isEmployee&&!!user&&<><CustomerDrawer/><RatingPrompt/></>}
       <Link to="/" aria-label={pick("Home","الرئيسية")} className={cn("flex min-w-0 shrink-0 items-center gap-2 rounded-xl px-1 py-1",isAdminArea&&"hidden")}>
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-transparent">
           <img src="/icons/tapwash-logo.svg" alt="TapWash" className="h-10 w-10 object-contain" />
@@ -74,7 +77,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
         supabase.from("customer_messages").select("id",{count:"exact",head:true}).eq("is_read",false),
         (supabase as any).from("subscription_requests").select("id",{count:"exact",head:true}).eq("status","pending")
       ]);
-      setPendingPayments((paymentCount??0)+(manualCount??0));setPendingBookings(bookingCount??0);setUnreadMessages(messageCount??0);setPendingSubscriptions(subscriptionCount??0);
+      setPendingPayments((paymentCount??0)+(manualCount??0));setPendingBookings(bookingCount??0);const chat=await (supabase as any).from("customer_support_messages").select("id",{count:"exact",head:true}).eq("sender_role","customer").is("read_at",null);setUnreadMessages((messageCount??0)+(chat.count??0));setPendingSubscriptions(subscriptionCount??0);
     };
     void load();
     const ch=supabase.channel(`admin-nav-badges-${mode}`)
