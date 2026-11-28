@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { ChatAvatar, ChatTicks } from "@/components/app/CustomerChat";
 
 type SupportMessage = {
   id: string;
@@ -23,6 +24,7 @@ type Props = {
   employeeId: string;
   isAdmin: boolean;
   employeeName?: string;
+  avatarUrl?: string | null;
   focusDate?: string | null;
 };
 
@@ -34,7 +36,7 @@ function localDayKey(value: string) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export function SupportChatThread({ employeeId, isAdmin, employeeName, focusDate }: Props) {
+export function SupportChatThread({ employeeId, isAdmin, employeeName, avatarUrl, focusDate }: Props) {
   const { pick, lang } = useI18n();
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [body, setBody] = useState("");
@@ -138,8 +140,8 @@ export function SupportChatThread({ employeeId, isAdmin, employeeName, focusDate
 
   return <section className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border bg-card">
     <div className="flex items-center gap-2 border-b px-4 py-3">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle className="size-5" /></span>
-      <div className="min-w-0 flex-1"><h3 className="truncate font-bold">{isAdmin ? employeeName || pick("Employee support", "دعم الموظف") : pick("TapWash support", "دعم TapWash")}</h3><p className="text-xs text-muted-foreground">{pick("Private support conversation", "محادثة دعم خاصة")}</p></div>
+      {isAdmin ? <ChatAvatar url={avatarUrl} name={employeeName || ""} /> : <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle className="size-5" /></span>}
+      <div className="min-w-0 flex-1"><h3 className="truncate font-bold">{isAdmin ? employeeName || pick("Employee support", "دعم الموظف") : pick("Customer service", "خدمة العملاء")}</h3><p className="text-xs text-muted-foreground">{pick("Private support conversation", "محادثة دعم خاصة")}</p></div>
     </div>
     <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-muted/20 p-4">
       {loading ? <div className="flex justify-center py-12"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div> : grouped.length === 0 ? <p className="py-12 text-center text-sm text-muted-foreground">{pick("No messages yet. Send the first message.", "لا توجد رسائل حتى الآن. ابدأ المحادثة برسالة.")}</p> : grouped.map(group => <div key={group.key} className="space-y-3">
@@ -147,22 +149,22 @@ export function SupportChatThread({ employeeId, isAdmin, employeeName, focusDate
         {group.items.map(message => {
           const mine = message.sender_role === (isAdmin ? "admin" : "employee");
           return <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-            <article className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ${mine ? "rounded-ee-md bg-primary text-primary-foreground" : "rounded-es-md border bg-card"}`}>
+            <article className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ${mine ? "rounded-ee-md border border-primary/25 bg-primary/15 text-foreground" : "rounded-es-md border bg-card"}`}>
               {message.body && <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>}
               {message.attachmentUrl && <a href={message.attachmentUrl} target="_blank" rel="noreferrer"><img src={message.attachmentUrl} alt={pick("Support attachment", "مرفق الدعم")} className="mt-2 max-h-64 rounded-xl object-contain" /></a>}
-              <p className={`mt-1 text-end text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{formatTime(message.created_at)}{mine && message.read_at ? " ✓✓" : ""}</p>
+              <p className={`mt-1 text-end text-[10px] text-muted-foreground`}>{formatTime(message.created_at)}{mine ? <span className="ms-1"><ChatTicks read={Boolean(message.read_at)} /></span> : null}</p>
             </article>
           </div>;
         })}
       </div>)}
     </div>
     <form className="flex items-end gap-2 border-t bg-background p-3" onSubmit={event => { event.preventDefault(); void send(); }}>
-      <label className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border text-muted-foreground transition hover:bg-muted" title={pick("Attach image", "إرفاق صورة")}>
+      <label className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border text-muted-foreground transition hover:bg-muted" title={pick("Attach image", "إرفاق صورة")}>
         <ImagePlus className="size-5" />
         <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={event => { const file = event.target.files?.[0]; if (file) void send(file); event.currentTarget.value = ""; }} />
       </label>
-      <Input value={body} onChange={event => setBody(event.target.value)} placeholder={pick("Write a message…", "اكتب رسالة…")} disabled={busy} />
-      <Button type="submit" size="icon" disabled={busy || !body.trim()} aria-label={pick("Send", "إرسال")}><Send className="size-4" /></Button>
+      <Input value={body} onChange={event => setBody(event.target.value)} placeholder={pick("Write a message…", "اكتب رسالة…")} disabled={busy} className="h-11 rounded-full px-4" />
+      <Button type="submit" size="icon" disabled={busy || !body.trim()} aria-label={pick("Send", "إرسال")} className="size-11 shrink-0 rounded-full"><Send className="size-5 rtl:-scale-x-100" /></Button>
     </form>
   </section>;
 }
