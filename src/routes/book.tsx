@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { useOffers, usePackages, useProfile, useSettings } from "@/lib/data";
+import { GpsButton } from "@/components/app/GpsButton";
+import { parseLatLng } from "@/lib/gps";
 
 export const Route = createFileRoute("/book")({
   validateSearch: (search) => ({
@@ -389,6 +391,8 @@ function BookingPage() {
       plate_number: form.plate,
       address: form.address,
       location_url: form.location_url || null,
+      latitude: parseLatLng(form.location_url)?.[0] ?? null,
+      longitude: parseLatLng(form.location_url)?.[1] ?? null,
       notes: form.notes || null,
       amount: price,
       payment_method: form.payment_method,
@@ -536,7 +540,7 @@ function BookingPage() {
               </>
             )}
             <div className="min-w-0 space-y-2 sm:col-span-2"><Label>{pick("Address", "العنوان")}</Label><div className="flex min-w-0 gap-2"><MapPin className="mt-2 size-5 shrink-0 text-primary" /><Input value={form.address} onChange={(e) => set("address", e.target.value)} /></div></div>
-            <div className="space-y-2 sm:col-span-2"><Label>{pick("Map link", "لينك الموقع")}</Label><Input value={form.location_url} onChange={(e) => set("location_url", e.target.value)} placeholder="https://maps.google.com/..." /></div>
+            <div className="space-y-2 sm:col-span-2"><Label>{pick("Location", "اللوكيشن")}</Label><div className="flex min-w-0 flex-wrap gap-2"><Input className="min-w-0 flex-1" value={form.location_url} onChange={(e) => set("location_url", e.target.value)} placeholder="https://maps.google.com/..." /><GpsButton onLocation={(url) => set("location_url", url)} /></div></div>
             <div className="space-y-2 sm:col-span-2"><Label>{pick("Notes", "ملاحظات")}</Label><Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} /></div>
           </div>
         </section>
