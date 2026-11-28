@@ -5,10 +5,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { CustomerChatsAdmin } from "@/components/app/CustomerChat";
 
 export const Route = createFileRoute("/_authenticated/admin/messages")({ component: AdminMessages });
 
 function AdminMessages() {
+  const { pick } = useI18n();
+  const [tab, setTab] = useState<"chat" | "contact">("chat");
+  const tabClass = (on: boolean) => "rounded-full px-4 py-2 text-sm font-bold " + (on ? "bg-primary text-primary-foreground" : "border bg-card text-muted-foreground");
+  return <div className="space-y-4">
+    <h1 className="text-2xl font-bold">{pick("Customer service", "خدمة العملاء")}</h1>
+    <div className="flex gap-2"><button type="button" className={tabClass(tab === "chat")} onClick={() => setTab("chat")}>{pick("Customer chats", "محادثات العملاء")}</button><button type="button" className={tabClass(tab === "contact")} onClick={() => setTab("contact")}>{pick("Contact form messages", "رسائل نموذج التواصل")}</button></div>
+    {tab === "chat" ? <CustomerChatsAdmin /> : <ContactMessages />}
+  </div>;
+}
+
+function ContactMessages() {
   const { pick, fmtDate } = useI18n();
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
