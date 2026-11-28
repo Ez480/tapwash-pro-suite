@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CrudTable, type Row } from "@/components/admin/Crud";
 import { useI18n } from "@/lib/i18n";
-import { CustomerProfileDialog } from "@/components/admin/CustomerProfile";
+import { CustomerBriefDialog } from "@/components/admin/CustomerBrief";
 import { useState } from "react";
 
 export const Route = createFileRoute("/_authenticated/admin/customers")({ component: AdminCustomers });
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin/customers")({ compon
 function AdminCustomers() {
   const { t, fmtDate, pick } = useI18n();
   const [profile, setProfile] = useState<Row | null>(null);
-  const openLocation=(r:Row)=>{const url=String(r["location_url"]||"")||(r["latitude"]!=null&&r["longitude"]!=null?`https://www.google.com/maps/search/?api=1&query=${r["latitude"]},${r["longitude"]}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(r["address_text"]||""))}`);if(url)window.open(url,"_blank","noopener,noreferrer");};
+  const openLocation=(r:Row)=>{const base="https://www.google.com/maps/search/?api=1"+String.fromCharCode(38)+"query=";const coords=r["latitude"]!=null&&r["longitude"]!=null?base+String(r["latitude"])+","+String(r["longitude"]):"";const url=String(r["location_url"]||"")||coords||base+encodeURIComponent(String(r["address_text"]||""));if(url)window.open(url,"_blank","noopener,noreferrer");};
   return <><CrudTable table="profiles" rowActions={(r)=><Button size="sm" variant="outline" onClick={()=>setProfile(r)}>{pick("Profile","الملف")}</Button>} title={t("a_customers")} orderBy="created_at" canCreate={false} columns={[
     {key:"full_name",label:t("full_name")},{key:"email",label:"Email / البريد الإلكتروني"},{key:"phone",label:t("phone")},
     {key:"address_text",label:"العنوان",render:(r)=>String(r["address_text"]||"—")},
@@ -24,5 +24,5 @@ function AdminCustomers() {
     {name:"address_text",label:"عنوان العميل"},{name:"location_url",label:"لينك اللوكيشن / Google Maps"},{name:"latitude",label:"خط العرض",type:"number"},{name:"longitude",label:"خط الطول",type:"number"},
     {name:"status",label:t("status"),type:"select",options:[{value:"active",label:t("active")},{value:"suspended",label:t("suspended")}]},
     {name:"language",label:t("language"),type:"select",options:[{value:"ar",label:"العربية"},{value:"en",label:"English"}]}
-  ]}/><CustomerProfileDialog customer={profile} onClose={()=>setProfile(null)}/></>;
+  ]}/><CustomerBriefDialog customer={profile} onClose={()=>setProfile(null)}/></>;
 }
