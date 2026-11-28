@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,8 +82,9 @@ export function RatingPrompt() {
   const later = () => { if (order) window.localStorage.setItem(skipKey(order.id), "1"); setOrder(null); setStars(0); setComment(""); };
   if (!order) return null;
 
-  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
-    <div className="w-full max-w-sm rounded-3xl border border-white/40 bg-background p-5 text-center shadow-2xl">
+  if (typeof document === "undefined") return null;
+  return createPortal(<div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-3 pb-6">
+    <div className="max-h-[88vh] w-full max-w-sm overflow-y-auto rounded-3xl border border-white/40 bg-background p-5 text-center shadow-2xl">
       <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"><Star className="size-7 fill-current" /></div>
       <h3 className="mt-3 text-lg font-black">{pick("Your wash is complete", "تم الانتهاء من غسلتك")}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{pick("Order #", "طلب #")}{shortOrderId(order.id)} · {pick("Rate your experience", "قيّم تجربتك")}</p>
@@ -93,5 +95,5 @@ export function RatingPrompt() {
       <button type="button" onClick={() => void submit()} disabled={busy || stars < 1} className="mt-3 h-11 w-full rounded-2xl bg-primary font-bold text-primary-foreground disabled:opacity-50">{pick("Send rating", "إرسال التقييم")}</button>
       <button type="button" onClick={later} className="mt-2 text-xs text-muted-foreground">{pick("Later", "لاحقًا")}</button>
     </div>
-  </div>;
+  </div>, document.body);
 }

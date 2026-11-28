@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, House, Info, Menu, MessageCircle, Package, Phone, RotateCcw, Tag, Wrench } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
@@ -42,6 +43,7 @@ export function CustomerDrawer() {
 
   return <>
     <button type="button" onClick={() => setOpen(true)} aria-label={pick("Menu", "القائمة")} className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/30 text-foreground shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07]"><Menu className="size-5" /></button>
+    {typeof document !== "undefined" && createPortal(<>
     <div onClick={close} style={{ position: "fixed", inset: 0, zIndex: 59, background: "rgba(0,0,0,.35)", opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none", transition: "opacity .25s ease" }} />
     <div ref={panelRef} className="mobile-menu-glass" aria-hidden={!open} style={{ position: "fixed", top: 10, bottom: 10, insetInlineStart: 10, width: "min(86vw,310px)", zIndex: 60, padding: "20px 16px", display: "flex", flexDirection: "column", overflowY: "auto", transform: open ? "translateX(0)" : hidden, transition: "transform .28s ease", visibility: open ? "visible" : "hidden" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, borderBottom: line, padding: "0 4px 16px", marginBottom: 6 }}>
@@ -54,5 +56,6 @@ export function CustomerDrawer() {
       </nav>
       <Link to="/dashboard" onClick={close} style={{ marginTop: 18, background: dark ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.30)", border: dark ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.55)", borderRadius: 20, padding: 12, textAlign: "center", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>{pick("My dashboard", "لوحتي")}</Link>
     </div>
+    </>, document.body)}
   </>;
 }

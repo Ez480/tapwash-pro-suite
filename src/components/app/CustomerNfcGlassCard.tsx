@@ -34,10 +34,10 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
 
           <p className="mt-auto truncate font-mono text-xl font-black tracking-[0.14em] text-foreground sm:text-2xl">{card?.serial_number || card?.uid || "—"}</p>
 
-          <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="mt-3 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Card holder</p>
-              <p className="mt-0.5 line-clamp-2 break-words text-xs font-black uppercase leading-tight text-foreground sm:text-sm">{customerName?.trim() || "—"}</p>
+              <p className="mt-0.5 truncate text-sm font-black uppercase leading-tight text-foreground">{customerName?.trim() || "—"}</p>
             </div>
             <div className="shrink-0">
               <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Valid until</p>
@@ -50,7 +50,7 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
           </div>
         </div>
 
-        <p className="mt-3 text-center text-sm font-black">{customerName?.trim() ? `Welcome, ${customerName.trim()}` : "Welcome"}</p>
+        
 
         <Link
           to="/nfc-reorder"
