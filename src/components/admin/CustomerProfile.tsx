@@ -12,8 +12,8 @@ import { ResetLinkButton } from "@/components/admin/ResetLinkButton";
 type Row = any;
 type Tab = "updates" | "cars" | "orders" | "subscription" | "archive";
 
-const FIELD_AR: Record<string, string> = { full_name: "الاسم", phone: "الموبايل", email: "الإيميل", avatar_url: "الصورة", address_text: "العنوان", location_url: "لينك اللوكيشن", latitude: "خط العرض", longitude: "خط الطول", status: "الحالة", language: "اللغة", notes: "ملاحظات", brand: "الماركة", model: "الموديل", color: "اللون", plate_number: "رقم اللوحة" };
-const FIELD_EN: Record<string, string> = { full_name: "Name", phone: "Phone", email: "Email", avatar_url: "Photo", address_text: "Address", location_url: "Location link", latitude: "Latitude", longitude: "Longitude", status: "Status", language: "Language", notes: "Notes", brand: "Brand", model: "Model", color: "Color", plate_number: "Plate" };
+const FIELD_AR: Record<string, string> = { full_name: "الاسم", phone: "الموبايل", first_name: "الاسم الأول", last_name: "اسم العائلة", birthdate: "تاريخ الميلاد", governorate: "المحافظة", email: "الإيميل", avatar_url: "الصورة", address_text: "العنوان", location_url: "لينك اللوكيشن", latitude: "خط العرض", longitude: "خط الطول", status: "الحالة", language: "اللغة", notes: "ملاحظات", brand: "الماركة", model: "الموديل", color: "اللون", plate_number: "رقم اللوحة" };
+const FIELD_EN: Record<string, string> = { full_name: "Name", phone: "Phone", first_name: "First name", last_name: "Last name", birthdate: "Birth date", governorate: "Governorate", email: "Email", avatar_url: "Photo", address_text: "Address", location_url: "Location link", latitude: "Latitude", longitude: "Longitude", status: "Status", language: "Language", notes: "Notes", brand: "Brand", model: "Model", color: "Color", plate_number: "Plate" };
 
 export function CustomerProfileDialog({ customer, onClose }: { customer: Row | null; onClose: () => void }) {
   const { pick, fmtDate } = useI18n();
@@ -58,6 +58,8 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
       if (e.action === "delete") return pick(`Car removed: ${val(c?.brand)} ${val(c?.model)} · ${val(c?.plate_number)}`, `تم حذف سيارة: ${val(c?.brand)} ${val(c?.model)} · ${val(c?.plate_number)}`);
       return pick("Car updated", "تعديل بيانات سيارة");
     }
+    if (e.entity === "rating") return pick("Rated an order: " + val(ch.stars) + " stars " + (ch.comment ? "- " + ch.comment : ""), "قيّم أوردر: " + val(ch.stars) + " نجوم " + (ch.comment ? "- " + ch.comment : ""));
+    if (e.entity === "cancel_request") return pick("Asked to cancel order #" + val(ch.order), "طلب إلغاء الأوردر #" + val(ch.order) + (ch.reason ? " - " + ch.reason : ""));
     return pick("Profile updated", "تعديل بيانات الملف");
   };
   const details = (e: Row) => e.action === "update" ? Object.entries(e.changes ?? {}).map(([k, v]: [string, any]) => ({ k, from: v?.from, to: v?.to })) : [];

@@ -4,6 +4,7 @@ import { CalendarDays, CarFront, Clock3, Search, UserRound } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAdminTable } from "@/lib/data";
@@ -45,6 +46,13 @@ function AdminScheduledOrders() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const assignEmployee = async (task: any, employeeId: string) => {
+    const { error } = await (supabase as any).from("employee_tasks").update({ employee_id: employeeId }).eq("id", task.id).is("employee_id", null);
+    if (error) { toast.error(error.message); return; }
+    toast.success(pick("Order converted to a task for the employee.", "تم تحويل الأوردر لمهمة للموظف."));
+    void load();
   };
 
   useEffect(() => { void load(); }, [selectedDate]);
@@ -98,6 +106,7 @@ function AdminScheduledOrders() {
             <div className="sm:col-span-2"><b>{pick("Address", "العنوان")}:</b> {x.location_text || x.address || "—"}</div>
             <div className="sm:col-span-2 lg:col-span-4"><b>{pick("Notes", "ملاحظات")}:</b> {x.notes || "—"}</div>
           </div>
+          {!x.employee_id && x.status !== "completed" && x.status !== "cancelled" && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-dashed p-3 text-sm"><b>{pick("Convert to task", "تحويل إلى مهمة")}:</b><select className="h-10 min-w-52 rounded-md border bg-background px-3" defaultValue="" onChange={e => { if (e.target.value) void assignEmployee(x, e.target.value); }}><option value="">{pick("Choose employee", "اختر الموظف")}</option>{profiles.filter((p: any) => p.role === "employee" && p.status !== "suspended").map((p: any) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}</select></div>}
           <div className="mt-4 text-xs text-muted-foreground">{x.created_at ? `${pick("Order created", "وقت إنشاء الأوردر")}: ${formatDateTime(x.created_at)}` : ""}</div>
         </article>})}
         {!loading&&!filteredTasks.length&&<div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{pick("No scheduled orders for this date.", "لا توجد أوردرات مجدولة في هذا التاريخ.")}</div>}
