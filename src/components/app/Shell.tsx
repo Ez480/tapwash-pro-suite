@@ -1,10 +1,11 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, ShieldCheck, Truck, ClipboardList } from "lucide-react";
+import { LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +19,7 @@ const toolbarButton = "shrink-0 rounded-xl border border-white/45 bg-white/30 te
 export function useSignOut(){const queryClient=useQueryClient();const navigate=useNavigate();return async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();navigate({to:"/login",replace:true});};}
 
 export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
-  const{t,pick}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
+  const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
   return <header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 text-foreground shadow-lg backdrop-blur-2xl sm:px-4",mobileEmployee&&"px-1 sm:px-4")}>
     <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16")}>
       <Link to="/" aria-label={pick("Home","الرئيسية")} className="flex min-w-0 shrink-0 items-center gap-2 rounded-xl px-1 py-1">
@@ -29,17 +30,26 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
       </Link>
       {!isAdmin&&user&&<Button asChild variant="ghost" size="sm" className={cn(toolbarButton,"h-9 px-2.5 sm:px-3")}><Link to="/orders" title={pick("My orders","طلباتي")}><ClipboardList className="size-4 sm:me-1.5"/><span className="hidden sm:inline">{pick("My orders","طلباتي")}</span></Link></Button>}
       <div className="mx-1 hidden h-7 w-px bg-border/60 md:block"/>
-      <h1 className="min-w-0 flex-1 truncate px-1 text-center text-xs font-bold text-muted-foreground sm:text-sm md:text-start">{title}</h1>
+      {isAdminArea?<><Button type="button" variant="ghost" size="icon" onClick={()=>window.history.back()} aria-label={pick("Back","رجوع")} title={pick("Back","رجوع")} className={cn(toolbarButton,"size-8")}>{dir==="rtl"?<ChevronRight className="size-4"/>:<ChevronLeft className="size-4"/>}</Button><Button type="button" variant="ghost" size="icon" onClick={()=>window.history.forward()} aria-label={pick("Forward","تقدم")} title={pick("Forward","تقدم")} className={cn(toolbarButton,"size-8")}>{dir==="rtl"?<ChevronLeft className="size-4"/>:<ChevronRight className="size-4"/>}</Button><div className="min-w-0 flex-1 px-1 text-start leading-tight"><h1 className="truncate text-sm font-extrabold text-foreground">{title}</h1><p className="truncate text-[10px] text-muted-foreground">{pick("Admin panel","لوحة الإدارة")}</p></div></>:<h1 className="min-w-0 flex-1 truncate px-1 text-center text-xs font-bold text-muted-foreground sm:text-sm md:text-start">{title}</h1>}
       <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-1.5">
         {extra}
         {isAdmin&&isAdminArea&&<Button type="button" variant="ghost" size="sm" onClick={()=>navigate({to:"/admin/live-orders"})} aria-label="متابعة الأوردرات والدليفري Live" title="متابعة الأوردرات والدليفري Live" className={cn(toolbarButton,"h-9 px-2.5")}><Truck className="size-4 sm:me-1"/><span className="hidden lg:inline">Live</span></Button>}
         {isAdmin&&!isAdminArea&&<Button asChild variant="ghost" size="sm" className={cn(toolbarButton,"h-9 px-2.5")}><Link to="/admin" title={pick("Admin dashboard","لوحة المدير")}><ShieldCheck className="size-4 sm:me-1"/><span className="hidden lg:inline">{pick("Admin","المدير")}</span></Link></Button>}
+        {isAdminArea?<div className="flex h-9 items-center gap-1">
+          <NotificationCenter/>
+          <Popover><PopoverTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={pick("Settings","الإعدادات")} title={pick("Settings","الإعدادات")} className="size-9 shrink-0 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"><Settings className="size-4"/></Button></PopoverTrigger>
+            <PopoverContent align="end" className="w-52 rounded-2xl border border-white/50 bg-white/65 p-2 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-slate-900/70" style={{backdropFilter:"blur(10px)"}}>
+              <div className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm font-semibold"><span>{pick("Language","اللغة")}</span><LanguageToggle/></div>
+              <div className="flex items-center justify-between rounded-xl px-2 py-1.5 text-sm font-semibold"><span>{pick("Theme","الوضع")}</span><ThemeToggle/></div>
+              <button type="button" onClick={signOut} className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"><span>{t("logout")}</span><LogOut className="size-4"/></button>
+            </PopoverContent></Popover>
+        </div>:<>
         <div className="flex h-9 items-center gap-1">
           <NotificationCenter/>
           <LanguageToggle/>
           <ThemeToggle/>
         </div>
-        <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("logout")} title={t("logout")} className={cn(toolbarButton,"size-9")}><LogOut className="size-4"/></Button>
+        <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("logout")} title={t("logout")} className={cn(toolbarButton,"size-9")}><LogOut className="size-4"/></Button></>}
       </div>
     </div>
   </header>;
