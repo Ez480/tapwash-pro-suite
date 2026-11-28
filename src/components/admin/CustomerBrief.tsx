@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { solidDialogStyle } from "@/components/admin/solidDialog";
 import { useI18n } from "@/lib/i18n";
 
 type Row = any;
@@ -46,7 +47,7 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
 
   return (
     <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent style={solidDialogStyle} className="border sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{customer ? String(customer.full_name || "—") : ""}</DialogTitle>
           <DialogDescription>{pick("Wash summary", "ملخص الغسيل")}</DialogDescription>
