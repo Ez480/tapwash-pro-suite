@@ -64,8 +64,8 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const activeSubs = subs.filter((s) => String(s.status) === "active");
   const archivedSubs = subs.filter((s) => String(s.status) !== "active");
   const tabs: { id: Tab; label: string }[] = [
-    { id: "updates", label: pick("Updates & edit log", "التحديثات وسجل التعديلات") },
-    { id: "cars", label: `${pick("Cars", "السيارات")} (${cars.length})` },
+    { id: "updates", label: pick("Updates", "التحديثات") },
+    { id: "cars", label: pick("Cars", "السيارات") },
     { id: "orders", label: pick("Orders", "الأوردرات") },
     { id: "subscription", label: pick("Subscription", "الاشتراك") },
     { id: "archive", label: pick("Archive", "الأرشيف") },
@@ -75,17 +75,22 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const empty = (txt: string) => <p className="rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">{txt}</p>;
 
   return <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
-    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+    <DialogContent className="max-h-[90vh] overflow-y-auto border bg-white/95 shadow-2xl backdrop-blur-2xl dark:bg-background/90 sm:max-w-2xl">
       {customer ? <>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
-            {customer.avatar_url ? <img src={String(customer.avatar_url)} alt="" className="size-12 rounded-full object-cover" /> : <span className="flex size-12 items-center justify-center rounded-full bg-primary/15 font-bold text-primary">{String(customer.full_name ?? "—").trim().charAt(0) || "—"}</span>}
-            <span className="min-w-0"><span className="block truncate">{customer.full_name || "—"}</span><span className="block truncate text-xs font-normal text-muted-foreground">{[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}</span></span>
+            {customer.avatar_url ? <img src={String(customer.avatar_url)} alt="" className="size-12 rounded-full object-cover" /> : <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-bold text-primary">{String(customer.full_name ?? "—").trim().charAt(0) || "—"}</span>}
+            <span className="min-w-0 flex-1 text-start"><span className="block truncate text-lg">{customer.full_name || "—"}</span><span className="block truncate text-xs font-normal text-muted-foreground" dir="ltr">{[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}</span></span>
             <Badge variant={customer.status === "active" ? "default" : "destructive"}>{customer.status === "active" ? pick("Active", "نشط") : pick("Suspended", "موقوف")}</Badge>
           </DialogTitle>
-          <DialogDescription>{[customer.address_text, pick("Joined", "انضم") + " " + (customer.created_at ? fmtDate(String(customer.created_at)) : "—")].filter(Boolean).join(" · ")}</DialogDescription>
+          <DialogDescription className="text-start">{[customer.address_text, pick("Joined", "انضم") + " " + (customer.created_at ? fmtDate(String(customer.created_at)) : "—")].filter(Boolean).join(" · ")}</DialogDescription>
         </DialogHeader>
-        <div className="flex gap-2 overflow-x-auto pb-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${tab === x.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>{x.label}</button>)}</div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{cars.length}</div><div className="text-[11px] text-muted-foreground">{pick("Cars", "سيارات")}</div></div>
+          <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{orders.length}</div><div className="text-[11px] text-muted-foreground">{pick("Open orders", "أوردر مفتوح")}</div></div>
+          <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{activeSubs.length > 0 ? pick("Active", "نشط") : "—"}</div><div className="text-[11px] text-muted-foreground">{pick("Subscription", "الاشتراك")}</div></div>
+        </div>
+        <div className="grid grid-cols-5 gap-1 rounded-xl bg-muted p-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={tab === x.id ? "rounded-lg bg-primary px-1 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg px-1 py-2 text-xs font-semibold text-foreground"}>{x.label}</button>)}</div>
         {loading ? <p className="text-sm text-muted-foreground">{pick("Loading…", "جاري التحميل…")}</p> : null}
         {tab === "updates" ? <div className="space-y-3">
           {!logReady ? empty(pick("The edit log is not switched on yet. Edits will appear here once it is.", "سجل التعديلات لسه متفعلش. التعديلات هتظهر هنا أول ما يتفعل.")) : null}
