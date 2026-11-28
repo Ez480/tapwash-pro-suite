@@ -45,6 +45,7 @@ export function AdminLayout() {
     { to: "/admin/offers", label: pick("Offers", "العروض"), icon: Gift },
     { to: "/admin/payments", label: pick("Payments", "المدفوعات"), icon: BadgeDollarSign },
     { to: "/admin/employees", label: pick("Employees", "الموظفون"), icon: UserSquare },
+    { to: "/admin/employee-monitor", label: pick("Employee monitor", "مونيتور الموظفين"), icon: ClipboardCheck },
     { to: "/admin/notifications", label: pick("Notifications", "الإشعارات"), icon: Bell },
     { to: "/admin/reports", label: pick("Reports", "التقارير"), icon: PieChart },
     { to: "/admin/pages", label: pick("Pages", "الصفحات"), icon: FileText },
