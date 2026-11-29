@@ -511,12 +511,12 @@ export function EmployeeDashboard() {
         }) : <p className="py-8 text-center text-sm text-muted-foreground">{pick("No completed orders", "لا توجد أوردرات مكتملة")}</p>}
       </div></section>}
       {supportOpen && typeof document !== "undefined" ? createPortal(<EmployeeSupportPage title={pick("TapWash support", "دعم TapWash")} closeLabel={pick("Close", "إغلاق")} onClose={() => setSupportOpen(false)}>{user?.id && <SupportChatThread employeeId={user.id} isAdmin={false} />}</EmployeeSupportPage>, document.body) : null}
-      {employeePage === "map" && <section className="panel space-y-3 p-4 sm:p-5">
+      {employeePage === "map" && <section className="panel tw-dark-map space-y-3 p-4 sm:p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl"><MapPin className="size-5 text-primary" />{pick("Customer location — current order", "موقع العميل — الأوردر الحالي")}</h2>
           {active.length > 1 && <div className="flex flex-wrap gap-2">{active.map((task: any) => <Button key={task.id} size="sm" variant={String(mapTask?.id) === String(task.id) ? "default" : "outline"} onClick={() => setSelectedMapTaskId(String(task.id))}>#{displayValue(task.serial_number || String(task.id).slice(0, 8).toUpperCase())}</Button>)}</div>}
         {mapTask ? <>
           <div className="rounded-2xl border border-border bg-card p-3"><p className="font-semibold">{displayValue(mapTask.customer_name)}</p><p className="text-sm text-muted-foreground">{displayValue(mapTask.location_text || mapTask.location_url || customerMapQuery)}</p></div>
-          {destPoint || driverPoint ? <div className="overflow-hidden rounded-2xl border border-blue-200/70 dark:border-blue-900/60"><DeliveryMap tiles="dark" destination={destPoint} driver={driverPoint} height="360px" /></div> : <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{pick("No customer or delivery GPS location is available yet.", "لا يتوفر موقع GPS للعميل أو الدليفري حتى الآن.")}</p>}
+          {destPoint || driverPoint ? <div className="overflow-hidden rounded-2xl border border-blue-200/70 dark:border-blue-900/60"><DeliveryMap destination={destPoint} driver={driverPoint} height="360px" /></div> : <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{pick("No customer or delivery GPS location is available yet.", "لا يتوفر موقع GPS للعميل أو الدليفري حتى الآن.")}</p>}
         </> : <p className="py-8 text-center text-sm text-muted-foreground">{pick("There is no active order assigned to you.", "لا يوجد أوردر حالي مسند إليك.")}</p>}
       </section>}
       <nav aria-label={pick("Employee work navigation", "قائمة تنقل الموظف")} className="tw-employee-bar">
