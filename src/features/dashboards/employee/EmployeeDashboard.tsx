@@ -442,7 +442,7 @@ export function EmployeeDashboard() {
         <Camera className="size-4" />{pick("After wash", "بعد الغسيل")}
         <input type="file" accept="image/*" multiple capture="environment" className="hidden" disabled={photoBusy === `${t.id}:after`} onChange={e => { const files = Array.from(e.target.files ?? []); files.forEach(file => void uploadOrderPhoto(t, "after", file)); e.currentTarget.value = ""; }} />
       </label>
-      <Button type="button" variant="outline" className="tw-order-support" disabled={supportBusy === String(t.id)} onClick={() => void sendOrderToSupport(t)}><MessageCircle className="me-1 size-4" />{pick("Can't use NFC? Contact support", "تعذر استخدام NFC؟ تواصل مع الدعم")}</Button>
+      {(t.subscription_id || t.package_name || t.total_washes) && <Button type="button" variant="outline" className="tw-order-support" disabled={supportBusy === String(t.id)} onClick={() => void sendOrderToSupport(t)}><MessageCircle className="me-1 size-4" />{pick("Can't use NFC? Contact support", "تعذر استخدام NFC؟ تواصل مع الدعم")}</Button>}
     </div></article>;
   };
 
