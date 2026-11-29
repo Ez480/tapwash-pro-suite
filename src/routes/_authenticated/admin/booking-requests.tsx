@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ClipboardCheck, MapPin, Send, XCircle, CheckCircle2, LockKeyhole, CalendarDays } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/friendly-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,7 +35,7 @@ function BookingRequests() {
       if (error) throw error;
       if (r.customer_id) await (supabase as any).from("notifications").insert({ user_id: r.customer_id, type: "booking_confirmed", title: "Booking confirmed", message: "Your booking has been confirmed by management", data: { booking_request_id: r.id } });
       toast.success(pick("Booking confirmed. The customer was notified.", "تم تأكيد الحجز وإبلاغ العميل.")); refetch();
-    } catch (error: any) { toast.error(error?.message || pick("Could not confirm the booking", "تعذر تأكيد الحجز")); }
+    } catch (error: any) { toast.error(friendlyError(error?.message || pick("Could not confirm the booking", "تعذر تأكيد الحجز"))); }
   };
 
   const assign = async (r: any, employeeId: string) => {
@@ -84,11 +85,11 @@ function BookingRequests() {
         car_id: r.car_id ?? null, car_brand: r.car_brand ?? null, car_model: r.car_model ?? null,
         car_color: r.car_color ?? null, plate_number: r.plate_number ?? null
       });
-      if (error) return toast.error(error.message || pick("Could not assign the order", "تعذر تكليف الموظف بالأوردر"));
+      if (error) return toast.error(friendlyError(error.message || pick("Could not assign the order", "تعذر تكليف الموظف بالأوردر")));
       const { error: updateError } = await (supabase as any).from("booking_requests").update({ status: "assigned" }).eq("id", r.id);
-      if (updateError) return toast.error(updateError.message || pick("Order was assigned but status could not be updated", "تم تكليف الموظف لكن تعذر تحديث حالة الطلب"));
+      if (updateError) return toast.error(friendlyError(updateError.message || pick("Order was assigned but status could not be updated", "تم تكليف الموظف لكن تعذر تحديث حالة الطلب")));
       toast.success(pick("Order sent to employee", "تم إرسال الأوردر للموظف")); refetch();
-    } catch (error: any) { toast.error(error?.message || pick("Could not assign the order", "تعذر تكليف الموظف بالأوردر")); }
+    } catch (error: any) { toast.error(friendlyError(error?.message || pick("Could not assign the order", "تعذر تكليف الموظف بالأوردر"))); }
   };
 
   const scheduleBooking = async (r: any) => {
