@@ -1,7 +1,8 @@
 import "@/employee-look.css";
 import { formatNumber, formatTime, formatDateTime } from "@/lib/format";
-import { useEffect, useRef, useState } from "react";
-import { Archive, Banknote, Camera, CheckCircle2, ClipboardList, Clock3, Droplets, LogOut, MapPin, MessageCircle, Navigation, Phone, ScanLine, UserCog } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Archive, Banknote, Camera, CheckCircle2, ClipboardList, Clock3, Droplets, LogOut, MapPin, MessageCircle, Navigation, Phone, ScanLine, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,28 @@ import { DeliveryMap } from "@/components/app/DeliveryMap";
 import { SupportChatThread } from "@/components/app/SupportChat";
 
 declare global { interface Window { NDEFReader?: any } }
+
+function EmployeeSupportPage({ title, closeLabel, onClose, children }: { title: string; closeLabel: string; onClose: () => void; children: ReactNode }) {
+  const [view, setView] = useState<{ height: number; top: number }>({ height: window.visualViewport ? window.visualViewport.height : window.innerHeight, top: window.visualViewport ? window.visualViewport.offsetTop : 0 });
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const update = () => setView({ height: vv ? vv.height : window.innerHeight, top: vv ? vv.offsetTop : 0 });
+    update();
+    if (vv) { vv.addEventListener("resize", update); vv.addEventListener("scroll", update); }
+    window.addEventListener("resize", update);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      if (vv) { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); }
+      window.removeEventListener("resize", update);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+  return <div className="fixed inset-x-0 z-[100] flex flex-col bg-background" style={{ top: view.top, height: view.height }}>
+    <div className="flex items-center justify-between gap-3 border-b px-4 py-3"><h2 className="font-bold">{title}</h2><button type="button" aria-label={closeLabel} onClick={onClose} className="flex size-9 items-center justify-center rounded-full border text-muted-foreground"><X className="size-5" /></button></div>
+    <div className="flex min-h-0 flex-1 flex-col p-2 [&>section]:min-h-0 [&>section]:flex-1">{children}</div>
+  </div>;
+}
 
 function parseCustomerMapPoint(task: any): { lat: number; lng: number } | null {
   const lat = Number(task?.latitude), lng = Number(task?.longitude);
@@ -487,12 +510,7 @@ export function EmployeeDashboard() {
           </article>;
         }) : <p className="py-8 text-center text-sm text-muted-foreground">{pick("No completed orders", "لا توجد أوردرات مكتملة")}</p>}
       </div></section>}
-      <Dialog open={supportOpen} onOpenChange={setSupportOpen}>
-        <DialogContent className="max-h-[88vh] overflow-hidden p-3 sm:max-w-2xl">
-          <DialogHeader><DialogTitle>{pick("TapWash support", "دعم TapWash")}</DialogTitle></DialogHeader>
-          {user?.id && <SupportChatThread employeeId={user.id} isAdmin={false} />}
-        </DialogContent>
-      </Dialog>
+      {supportOpen && typeof document !== "undefined" ? createPortal(<EmployeeSupportPage title={pick("TapWash support", "دعم TapWash")} closeLabel={pick("Close", "إغلاق")} onClose={() => setSupportOpen(false)}>{user?.id && <SupportChatThread employeeId={user.id} isAdmin={false} />}</EmployeeSupportPage>, document.body) : null}
       {employeePage === "map" && <section className="panel space-y-3 p-4 sm:p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl"><MapPin className="size-5 text-primary" />{pick("Customer location — current order", "موقع العميل — الأوردر الحالي")}</h2>
           {active.length > 1 && <div className="flex flex-wrap gap-2">{active.map((task: any) => <Button key={task.id} size="sm" variant={String(mapTask?.id) === String(task.id) ? "default" : "outline"} onClick={() => setSelectedMapTaskId(String(task.id))}>#{displayValue(task.serial_number || String(task.id).slice(0, 8).toUpperCase())}</Button>)}</div>}
