@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, ClipboardList, ExternalLink, MapPin, Plus, CarFront, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/friendly-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,10 +68,10 @@ function AdminTasks(){
    const car=selectedSubscriptionCar;
    const insertData:any={serial_number:`TW-${Date.now().toString(36).toUpperCase()}`,collection_amount:form.collection_amount?Number(form.collection_amount):0,title,wash_type:form.wash_type,employee_id:form.employee_id,customer_id:form.customer_id,car_id:form.order_type==="subscription"?(selectedSub?.car_id||null):null,subscription_id:form.order_type==="subscription"?form.subscription_id:null,offer_id:form.order_type==="offer"?form.offer_id:null,customer_name:customerLabel(selectedCustomer),customer_phone:selectedCustomer?.phone??null,customer_email:selectedCustomer?.email??null,package_name:form.order_type==="subscription"?(pkg?pick(pkg.title_en||"",pkg.title_ar||""):null):null,offer_name:form.order_type==="offer"?(selectedOffer?pick(selectedOffer.title_en,selectedOffer.title_ar):null):null,total_washes:form.order_type==="subscription"?(selectedSub?.total_washes??pkg?.washes_count??null):null,used_washes:form.order_type==="subscription"?(selectedSub?.used_washes??0):null,remaining_washes:form.order_type==="subscription"?(selectedSub?Math.max(Number(selectedSub.total_washes||0)-Number(selectedSub.used_washes||0),0):null):null,location_text:form.location_text,location_url:form.location_url||null,scheduled_at:new Date(form.scheduled_at).toISOString(),notes:form.notes||null,status:"pending",created_by:auth.user.id,car_brand:form.order_type==="offer"?form.car_brand:(car?.brand||null),car_model:form.order_type==="offer"?form.car_model:(car?.model||null),car_color:form.order_type==="offer"?form.car_color:(car?.color||null),plate_number:form.order_type==="offer"?form.plate_number:(car?.plate_number||null)};
    const {error}=await(supabase as any).from("employee_tasks").insert(insertData);
-   if(error){toast.error(error.message);return;}
+   if(error){toast.error(friendlyError(error.message));return;}
    toast.success(pick("Task assigned","تم تكليف الموظف بالمهمة"));setForm(emptyForm);refetch();refetchSubs();
  };
- const updateStatus=async(id:string,status:string)=>{const {error}=await(supabase as any).from("employee_tasks").update({status,...(status==="completed"?{completed_at:new Date().toISOString()}: {})}).eq("id",id);if(error)toast.error(error.message);else refetch();};
+ const updateStatus=async(id:string,status:string)=>{const {error}=await(supabase as any).from("employee_tasks").update({status,...(status==="completed"?{completed_at:new Date().toISOString()}: {})}).eq("id",id);if(error)toast.error(friendlyError(error.message));else refetch();};
 
  const openLocation=(task:any)=>{const url=task.location_url||(task.location_text?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.location_text)}`:"");if(url)window.open(url,"_blank","noopener,noreferrer");};
  return <div className="space-y-6">
