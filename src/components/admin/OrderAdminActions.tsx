@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CancelOrderDialog, type CancelTarget } from "@/components/admin/CancelOrderDialog";
+import { OrderEditButton } from "@/components/admin/OrderEditDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAdminTable } from "@/lib/data";
@@ -50,7 +51,7 @@ export function OrderAdminActions({ task, onChanged }: { task: any; onChanged: (
         <input name="d" type="datetime-local" className="h-10 rounded-md border bg-background px-3" defaultValue={task.scheduled_at ? cairoInput(task.scheduled_at) : ""} />
         <Button size="sm" type="submit" variant="outline">{pick("Save date", "حفظ الموعد")}</Button>
       </form>
-      <Button size="sm" variant="destructive" onClick={() => setCancelTarget({ taskId: task.id, label: "#" + (task.serial_number || String(task.id).slice(0, 8)) })}>{pick("Cancel order", "إلغاء الأوردر")}</Button>
+      <div className="flex flex-wrap gap-2"><OrderEditButton task={task} onDone={onChanged} /><Button size="sm" variant="destructive" onClick={() => setCancelTarget({ taskId: task.id, label: "#" + (task.serial_number || String(task.id).slice(0, 8)) })}>{pick("Cancel order", "إلغاء الأوردر")}</Button></div>
       <CancelOrderDialog target={cancelTarget} onClose={() => setCancelTarget(null)} onDone={() => { setCancelTarget(null); onChanged(); }} />
     </div>
   );
