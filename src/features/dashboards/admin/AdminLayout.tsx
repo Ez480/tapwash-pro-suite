@@ -32,6 +32,7 @@ export function AdminLayout() {
     { to: "/admin/daily", label: pick("Today", "اليوم"), icon: CalendarDays },
     { to: "/admin/scheduled-orders", label: pick("Scheduled orders", "أوردارات مجدولة"), icon: CalendarClock },
     { to: "/admin/archive", label: pick("Archive & search", "الأرشيف والبحث"), icon: Archive },
+    { to: "/admin/ratings", label: pick("Employee ratings", "تقييمات الموظفين"), icon: ClipboardCheck },
     { to: "/admin/booking-requests", label: pick("Booking requests", "طلبات الحجز"), icon: ClipboardCheck },
     { to: "/admin/messages", label: pick("Customer service", "خدمة العملاء"), icon: Mail },
     { to: "/admin/support", label: pick("Support", "الدعم"), icon: MessageCircle },
