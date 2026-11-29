@@ -190,7 +190,7 @@ function BookingRequests() {
         throw updateError;
       }
 
-      toast.success(pick("Order moved to scheduled orders", "تم تحويل الأوردر إلى الطلبات المجدولة"));
+      if (scheduleEmployee) { toast.success(pick("Order moved to scheduled orders", "تم تحويل الأوردر إلى الطلبات المجدولة")); } else { toast.success(pick("Order moved to scheduled orders WITHOUT an employee. Assign an employee from the Scheduled orders page.", "تم تحويل الأوردر للطلبات المجدولة بدون موظف. عيّن موظفًا من صفحة الأوردرات المجدولة."), { duration: 6000 }); }
       setSchedulingId(null);
       setScheduleDate("");
       refetch();
