@@ -36,7 +36,8 @@ function Home() {
   const { data: offers } = useOffers();
 
   const active = (packages ?? []).filter((p) => p.status === "active");
-  const liveOffers = (offers ?? []).filter((o) => o.status === "active").slice(0, 3);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const liveOffers = (offers ?? []).filter((o) => o.status === "active" && (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) && (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr)).slice(0, 3);
 
   const steps = [
     { icon: CreditCard, t: t("how_1_t"), d: t("how_1_d") },

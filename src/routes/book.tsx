@@ -92,8 +92,9 @@ function BookingPage() {
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
 
   const item: any = type === "offer"
-    ? (offers ?? []).find((x: any) => x.id === id)
+    ? (offers ?? []).find((x: any) => x.id === id && (!x.start_date || String(x.start_date).slice(0, 10) <= today) && (!x.end_date || String(x.end_date).slice(0, 10) >= today))
     : (packages ?? []).find((x: any) => x.id === id);
+  const itemLoading = type === "offer" ? offers === undefined : packages === undefined;
   const price = type === "offer"
     ? Number(item?.new_price ?? item?.old_price ?? 0)
     : Number(item?.price ?? 0);
@@ -414,6 +415,16 @@ function BookingPage() {
       <div className="booking-page-glass mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="text-2xl font-bold">{pick("Login required", "لازم تسجل دخول")}</h1>
         <Button asChild className="mt-6"><Link to="/login">{pick("Login", "تسجيل الدخول")}</Link></Button>
+      </div>
+    );
+  }
+
+  if (!itemLoading && !item) {
+    return (
+      <div className="booking-page-glass mx-auto max-w-xl px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold">{pick("This service is not available", "الخدمة دي مش متاحة")}</h1>
+        <p className="mt-3 text-muted-foreground">{pick("The link may be old or the offer has ended. Browse the current services and offers.", "اللينك قد يكون قديمًا أو العرض انتهى. تصفح الخدمات والعروض الحالية.")}</p>
+        <Button asChild className="mt-6"><Link to="/services">{pick("Browse services", "تصفح الخدمات")}</Link></Button>
       </div>
     );
   }
