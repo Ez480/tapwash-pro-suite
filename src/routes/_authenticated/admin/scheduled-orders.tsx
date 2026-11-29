@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CancelOrderDialog, type CancelTarget } from "@/components/admin/CancelOrderDialog";
 import { OrderEditButton } from "@/components/admin/OrderEditDialog";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/friendly-error";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAdminTable } from "@/lib/data";
@@ -54,7 +55,7 @@ function AdminScheduledOrders() {
 
   const assignEmployee = async (task: any, employeeId: string) => {
     const { error } = await (supabase as any).rpc("assign_order", { p_task: task.id, p_employee: employeeId });
-    if (error) { toast.error(error.message); void load(); return; }
+    if (error) { toast.error(friendlyError(error.message)); void load(); return; }
     toast.success(task.employee_id ? pick("Order transferred to the new employee.", "تم تحويل الأوردر للموظف الجديد.") : pick("Order converted to a task for the employee.", "تم تحويل الأوردر لمهمة للموظف."));
     void load();
   };
@@ -66,7 +67,7 @@ function AdminScheduledOrders() {
     const iso = cairoToIso(value);
     if (iso === new Date(task.scheduled_at).toISOString()) { toast.message(pick("Same date, nothing changed.", "نفس الموعد، لم يتغير شيء.")); return; }
     const { error } = await (supabase as any).from("employee_tasks").update({ scheduled_at: iso }).eq("id", task.id).not("status", "in", "(completed,cancelled)");
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyError(error.message)); return; }
     toast.success(pick("Order date changed.", "تم تغيير موعد الأوردر."));
     void load();
   };
