@@ -4,6 +4,8 @@ import { CalendarDays, CarFront, Clock3, Search, UserRound } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CancelOrderDialog, type CancelTarget } from "@/components/admin/CancelOrderDialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -26,6 +28,7 @@ function AdminScheduledOrders() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<CancelTarget>(null);
   const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { data: profiles = [] } = useAdminTable("profiles", "*", "created_at");
   const { data: cars = [] } = useAdminTable("cars", "*", "created_at");
@@ -87,6 +90,7 @@ function AdminScheduledOrders() {
 
     <div className="grid gap-4 sm:grid-cols-3"><div className="panel p-5"><p className="text-sm text-muted-foreground">{pick("Selected date", "التاريخ المحدد")}</p><p className="mt-2 text-lg font-bold">{selectedDate}</p></div><div className="panel p-5"><p className="text-sm text-muted-foreground">{pick("Scheduled orders", "الأوردرات المجدولة")}</p><p className="mt-2 text-3xl font-bold">{filteredTasks.length}</p></div><div className="panel p-5"><p className="text-sm text-muted-foreground">{pick("Completed", "تم التنفيذ")}</p><p className="mt-2 text-3xl font-bold">{filteredTasks.filter((x:any)=>x.status==="completed").length}</p></div></div>
 
+    <CancelOrderDialog target={cancelTarget} onClose={() => setCancelTarget(null)} onDone={() => void load()} />
     <section className="panel p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">{pick("Orders for this execution date", "أوردرات تاريخ التنفيذ")}</h2>{loading&&<span className="text-sm text-muted-foreground">{pick("Loading…", "جاري التحميل…")}</span>}</div>
       <div className="space-y-4">
@@ -107,6 +111,7 @@ function AdminScheduledOrders() {
             <div className="sm:col-span-2 lg:col-span-4"><b>{pick("Notes", "ملاحظات")}:</b> {x.notes || "—"}</div>
           </div>
           {x.status !== "completed" && x.status !== "cancelled" && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-dashed p-3 text-sm"><b>{x.employee_id ? pick("Transfer to another employee", "تحويل لموظف آخر") : pick("Convert to task", "تحويل إلى مهمة")}:</b><select key={String(x.employee_id)} className="h-10 min-w-52 rounded-md border bg-background px-3" defaultValue="" onChange={e => { if (e.target.value) void assignEmployee(x, e.target.value); }}><option value="">{pick("Choose employee", "اختر الموظف")}</option>{profiles.filter((p: any) => p.role === "employee" && p.status !== "suspended" && p.id !== x.employee_id).map((p: any) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}</select></div>}
+          {x.status !== "completed" && x.status !== "cancelled" && <div className="mt-3"><Button size="sm" variant="destructive" onClick={() => setCancelTarget({ taskId: x.id, label: "#" + (x.serial_number || String(x.id).slice(0, 8)) })}>{pick("Cancel order", "إلغاء الأوردر")}</Button></div>}
           <div className="mt-4 text-xs text-muted-foreground">{x.created_at ? `${pick("Order created", "وقت إنشاء الأوردر")}: ${formatDateTime(x.created_at)}` : ""}</div>
         </article>})}
         {!loading&&!filteredTasks.length&&<div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{pick("No scheduled orders for this date.", "لا توجد أوردرات مجدولة في هذا التاريخ.")}</div>}
