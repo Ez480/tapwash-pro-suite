@@ -217,6 +217,21 @@ export function EmployeeDashboard() {
   const mapTask = active.find((task: any) => String(task.id) === selectedMapTaskId) || active[0] || null;
   const customerMapQuery = mapTask ? (mapTask.latitude != null && mapTask.longitude != null ? String(mapTask.latitude) + "," + String(mapTask.longitude) : String(mapTask.location_text || mapTask.location_url || "").trim()) : "";
   const customerMapPoint = mapTask ? parseCustomerMapPoint(mapTask) : null;
+  const [geoPoint, setGeoPoint] = useState<{ lat: number; lng: number } | null>(null);
+  useEffect(() => {
+    setGeoPoint(null);
+    if (employeePage !== "map" || !mapTask?.id || customerMapPoint) return;
+    const q = String(mapTask.location_text || "").trim();
+    if (!q) return;
+    let alive = true;
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q)).then((res) => res.json()).then((rows) => {
+      const first = rows && rows[0];
+      if (alive && first && Number.isFinite(Number(first.lat)) && Number.isFinite(Number(first.lon))) setGeoPoint({ lat: Number(first.lat), lng: Number(first.lon) });
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [employeePage, mapTask?.id, customerMapPoint?.lat, customerMapPoint?.lng]);
+  const destPoint = customerMapPoint || geoPoint;
+  const driverPoint = driverLocation && Number.isFinite(Number(driverLocation.latitude)) && Number.isFinite(Number(driverLocation.longitude)) ? { lat: Number(driverLocation.latitude), lng: Number(driverLocation.longitude), updatedAt: driverLocation.updated_at } : null;
 
   useEffect(() => {
     if (employeePage !== "map" || !mapTask?.id || !user?.id) { setDriverLocation(null); return; }
@@ -478,28 +493,12 @@ export function EmployeeDashboard() {
           {user?.id && <SupportChatThread employeeId={user.id} isAdmin={false} />}
         </DialogContent>
       </Dialog>
-      {employeePage === "map" && <section className="panel tw-dark-map space-y-3 p-4 sm:p-5">
+      {employeePage === "map" && <section className="panel space-y-3 p-4 sm:p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl"><MapPin className="size-5 text-primary" />{pick("Customer location — current order", "موقع العميل — الأوردر الحالي")}</h2>
           {active.length > 1 && <div className="flex flex-wrap gap-2">{active.map((task: any) => <Button key={task.id} size="sm" variant={String(mapTask?.id) === String(task.id) ? "default" : "outline"} onClick={() => setSelectedMapTaskId(String(task.id))}>#{displayValue(task.serial_number || String(task.id).slice(0, 8).toUpperCase())}</Button>)}</div>}
         {mapTask ? <>
           <div className="rounded-2xl border border-border bg-card p-3"><p className="font-semibold">{displayValue(mapTask.customer_name)}</p><p className="text-sm text-muted-foreground">{displayValue(mapTask.location_text || mapTask.location_url || customerMapQuery)}</p></div>
-          {(driverLocation || map || customerMapPoint) && <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold">{pick("Live delivery location", "موقع الدليفري المباشر")}</p>
-              {driverLocation?.updated_at && <span className="text-xs text-muted-foreground">{pick("Last update:", "آخر تحديث:")} {formatTime(driverLocation.updated_at)}</span>}
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-blue-200/70 dark:border-blue-900/60"><DeliveryMap destination={customerMapPoint} driver={driverLocation && Number.isFinite(Number(driverLocation.latitude)) && Number.isFinite(Number(driverLocation.longitude)) ? { lat: Number(driverLocation.latitude), lng: Number(driverLocation.longitude), updatedAt: driverLocation.updated_at } : null} height="280px" /></div>
-            
-          </div>}
-          {customerMapQuery ? <iframe title="Customer location map" src={"https://www.google.com/maps?q=" + encodeURIComponent(customerMapQuery) + "&output=embed"} className="h-64 w-full rounded-xl border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : !customerMapPoint && !driverLocation && !map ? <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{pick("No customer or delivery GPS location is available yet.", "لا يتوفر موقع GPS للعميل أو الدليفري حتى الآن.")}</p> : null}
-          <p className="text-sm font-semibold">{pick("Open with", "فتح باستخدام")}</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="rounded-full" onClick={() => openCustomerMap("google")} disabled={!customerMapQuery}>Google Maps</Button>
-            <Button variant="outline" className="rounded-full" onClick={() => openCustomerMap("waze")} disabled={!customerMapQuery}>Waze</Button>
-            <Button variant="outline" className="rounded-full" onClick={() => openCustomerMap("apple")} disabled={!customerMapQuery}>Apple Maps</Button>
-            <Button variant="outline" className="rounded-full" onClick={() => openCustomerMap("osm")} disabled={!customerMapQuery}>OpenStreetMap</Button>
-            <Button variant="outline" className="col-span-2 rounded-full" onClick={() => void shareLocation(mapTask)}>{pick("Other apps…", "تطبيقات أخرى…")}</Button>
-          </div>
+          {destPoint || driverPoint ? <div className="overflow-hidden rounded-2xl border border-blue-200/70 dark:border-blue-900/60"><DeliveryMap tiles="dark" destination={destPoint} driver={driverPoint} height="360px" /></div> : <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{pick("No customer or delivery GPS location is available yet.", "لا يتوفر موقع GPS للعميل أو الدليفري حتى الآن.")}</p>}
         </> : <p className="py-8 text-center text-sm text-muted-foreground">{pick("There is no active order assigned to you.", "لا يوجد أوردر حالي مسند إليك.")}</p>}
       </section>}
       <nav aria-label={pick("Employee work navigation", "قائمة تنقل الموظف")} className="tw-employee-bar">
