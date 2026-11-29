@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CancelOrderDialog, type CancelTarget } from "@/components/admin/CancelOrderDialog";
+import { OrderEditButton } from "@/components/admin/OrderEditDialog";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -123,7 +124,7 @@ function AdminScheduledOrders() {
           </div>
           {x.status !== "completed" && x.status !== "cancelled" && <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-dashed p-3 text-sm"><b>{x.employee_id ? pick("Transfer to another employee", "تحويل لموظف آخر") : pick("Convert to task", "تحويل إلى مهمة")}:</b><select key={String(x.employee_id)} className="h-10 min-w-52 rounded-md border bg-background px-3" defaultValue="" onChange={e => { if (e.target.value) void assignEmployee(x, e.target.value); }}><option value="">{pick("Choose employee", "اختر الموظف")}</option>{profiles.filter((p: any) => p.role === "employee" && p.status !== "suspended" && p.id !== x.employee_id).map((p: any) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}</select></div>}
           {x.status !== "completed" && x.status !== "cancelled" && x.scheduled_at && <form key={String(x.scheduled_at)} className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed p-3 text-sm" onSubmit={e => { e.preventDefault(); void changeDate(x, String(new FormData(e.currentTarget).get("d") || "")); }}><b>{pick("Change date and time", "تغيير الموعد")}:</b><input name="d" type="datetime-local" className="h-10 rounded-md border bg-background px-3" defaultValue={cairoInput(x.scheduled_at)} /><Button size="sm" type="submit" variant="outline">{pick("Save date", "حفظ الموعد")}</Button></form>}
-          {x.status !== "completed" && x.status !== "cancelled" && <div className="mt-3"><Button size="sm" variant="destructive" onClick={() => setCancelTarget({ taskId: x.id, label: "#" + (x.serial_number || String(x.id).slice(0, 8)) })}>{pick("Cancel order", "إلغاء الأوردر")}</Button></div>}
+          {x.status !== "completed" && x.status !== "cancelled" && <div className="mt-3 flex flex-wrap gap-2"><OrderEditButton task={x} onDone={() => void load()} /><Button size="sm" variant="destructive" onClick={() => setCancelTarget({ taskId: x.id, label: "#" + (x.serial_number || String(x.id).slice(0, 8)) })}>{pick("Cancel order", "إلغاء الأوردر")}</Button></div>}
           <div className="mt-4 text-xs text-muted-foreground">{x.created_at ? `${pick("Order created", "وقت إنشاء الأوردر")}: ${formatDateTime(x.created_at)}` : ""}</div>
         </article>})}
         {!loading&&!filteredTasks.length&&<div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{pick("No scheduled orders for this date.", "لا توجد أوردرات مجدولة في هذا التاريخ.")}</div>}
