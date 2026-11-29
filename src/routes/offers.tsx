@@ -27,7 +27,8 @@ export const Route = createFileRoute("/offers")({
 function Offers() {
   const { t, pick } = useI18n();
   const { data, isLoading } = useOffers();
-  const live = (data ?? []).filter((o) => o.status === "active");
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const live = (data ?? []).filter((o) => o.status === "active" && (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) && (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr));
 
   return (
     <SiteLayout>
