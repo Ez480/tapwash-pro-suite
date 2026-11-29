@@ -11,7 +11,6 @@ type DeliveryMapProps = {
   destination?: { lat: number; lng: number } | null;
   driver?: { lat: number; lng: number; updatedAt?: string | null; accuracy?: number | null } | null;
   height?: string;
-  tiles?: "osm" | "dark";
 };
 
 let leafletPromise: Promise<any> | null = null;
@@ -48,7 +47,7 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
-export function DeliveryMap({ destination, driver, height = "360px", tiles = "osm" }: DeliveryMapProps) {
+export function DeliveryMap({ destination, driver, height = "360px" }: DeliveryMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);
   const destinationMarkerRef = useRef<any>(null);
@@ -66,10 +65,9 @@ export function DeliveryMap({ destination, driver, height = "360px", tiles = "os
         if (cancelled || !containerRef.current) return;
         if (!mapRef.current) {
           mapRef.current = L.map(containerRef.current, { zoomControl: true, attributionControl: true });
-          L.tileLayer(tiles === "dark" ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
-            subdomains: tiles === "dark" ? "abcd" : "abc",
-            attribution: tiles === "dark" ? "&copy; OpenStreetMap contributors &copy; CARTO" : "&copy; OpenStreetMap contributors",
+            attribution: "&copy; OpenStreetMap contributors",
           }).addTo(mapRef.current);
         }
         updateMap(L, latestPointsRef.current.destination, latestPointsRef.current.driver);
