@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Archive, Banknote, Camera, CheckCircle2, ClipboardList, Clock3, Droplets, LogOut, MapPin, MessageCircle, Navigation, Phone, ScanLine, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/friendly-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -114,7 +115,7 @@ export function EmployeeDashboard() {
     setShiftBusy(true);
     const { error } = await (supabase as any).from("employee_shifts").insert({ employee_id: user.id, started_by: user.id });
     setShiftBusy(false);
-    if (error) return void toast.error(error.message);
+    if (error) return void toast.error(friendlyError(error.message));
     toast.success(pick("Shift started", "تم بدء الشفت"));
     await loadShift();
   };
@@ -123,7 +124,7 @@ export function EmployeeDashboard() {
     setShiftBusy(true);
     const { error } = await (supabase as any).from("employee_shifts").update({ ended_at: new Date().toISOString(), ended_by: user.id }).eq("id", shift.id).eq("employee_id", user.id);
     setShiftBusy(false);
-    if (error) return void toast.error(error.message);
+    if (error) return void toast.error(friendlyError(error.message));
     toast.success(pick("Shift ended", "تم إنهاء الشفت"));
     await loadShift();
   };
@@ -204,7 +205,7 @@ export function EmployeeDashboard() {
     return () => { if (locationWatchRef.current != null) navigator.geolocation.clearWatch(locationWatchRef.current); locationWatchRef.current = null; };
   }, [user?.id, activeTaskKey]);
 
-  const setStatus = async (id: string, status: string) => { if (status === "completed") { const { data: afterRows } = await (supabase as any).from("order_photos").select("id").eq("task_id", id).eq("kind", "after").limit(1); if (!afterRows?.length) { toast.error(pick("Upload an after-wash photo before completing the order.", "ارفع صورة بعد الغسيل قبل إنهاء الأوردر.")); return; } } setLoading(id); const { error } = await (supabase as any).from("employee_tasks").update({ status, ...(status === "completed" ? { completed_at: new Date().toISOString() } : {}) }).eq("id", id).eq("employee_id", user?.id); setLoading(null); if (error) toast.error(error.message); else { toast.success(pick("Order updated", "تم تحديث الأوردر")); refetch(); } };
+  const setStatus = async (id: string, status: string) => { if (status === "completed") { const { data: afterRows } = await (supabase as any).from("order_photos").select("id").eq("task_id", id).eq("kind", "after").limit(1); if (!afterRows?.length) { toast.error(pick("Upload an after-wash photo before completing the order.", "ارفع صورة بعد الغسيل قبل إنهاء الأوردر.")); return; } } setLoading(id); const { error } = await (supabase as any).from("employee_tasks").update({ status, ...(status === "completed" ? { completed_at: new Date().toISOString() } : {}) }).eq("id", id).eq("employee_id", user?.id); setLoading(null); if (error) toast.error(friendlyError(error.message)); else { toast.success(pick("Order updated", "تم تحديث الأوردر")); refetch(); } };
   const logout = async () => { await supabase.auth.signOut(); window.location.href = "/login"; };
   const openLocation = (t: any) => { const u = t.location_url || (t.latitude != null && t.longitude != null ? `https://www.google.com/maps/search/?api=1&query=${t.latitude},${t.longitude}` : t.location_text ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.location_text)}` : null); if (u) window.open(u, "_blank", "noopener,noreferrer"); };
   const locationLink = (t: any) => t.location_url || (t.latitude != null && t.longitude != null ? `https://www.google.com/maps/search/?api=1&query=${t.latitude},${t.longitude}` : t.location_text ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.location_text)}` : null);
@@ -233,7 +234,7 @@ export function EmployeeDashboard() {
     ];
     const { error } = await (supabase as any).from("support_messages").insert({ employee_id: user.id, sender_id: user.id, sender_role: "employee", body: lines.join("\n") });
     setSupportBusy(null);
-    if (error) return void toast.error(error.message);
+    if (error) return void toast.error(friendlyError(error.message));
     toast.success(pick("Sent to support", "تم إرسال تفاصيل الأوردر للدعم"));
     setSupportOpen(true);
   };
@@ -372,7 +373,7 @@ export function EmployeeDashboard() {
         setScanning(false);
         if (!value) return toast.error(pick("The card has no readable NFC value.", "الكارت لا يحتوي على قيمة NFC قابلة للقراءة."));
         const { data, error } = await (supabase as any).rpc("public_nfc_lookup", { p_uid: value });
-        if (error) return toast.error(error.message);
+        if (error) return toast.error(friendlyError(error.message));
         if (!data) return toast.error(pick("NFC card not found.", "كارت NFC غير موجود."));
         setCard(normalizeCard(data, value));
         toast.success(pick("Customer card scanned", "تمت قراءة كارت العميل"));
@@ -390,9 +391,9 @@ export function EmployeeDashboard() {
     if (!window.confirm(pick("Confirm recording this wash? One wash will be deducted.", "هل تريد تأكيد تسجيل الغسلة؟ سيتم خصم غسلة واحدة."))) return;
     setLoading("nfc");
     const { error } = await (supabase as any).rpc("checkin_nfc_card", { p_card_value: card._cardValue, p_booking_id: null });
-    if (error) { setLoading(null); return toast.error(error.message); }
+    if (error) { setLoading(null); return toast.error(friendlyError(error.message)); }
     const { data: refreshed, error: refreshError } = await (supabase as any).rpc("public_nfc_lookup", { p_uid: card._cardValue });
-    if (refreshError) { setLoading(null); return toast.error(refreshError.message); }
+    if (refreshError) { setLoading(null); return toast.error(friendlyError(refreshError.message)); }
     setCard(refreshed ? normalizeCard(refreshed, card._cardValue) : null);
     setLoading(null);
     toast.success(pick("Wash recorded successfully.", "تم تسجيل الغسلة بنجاح."));
