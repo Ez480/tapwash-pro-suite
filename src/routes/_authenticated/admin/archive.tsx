@@ -1,7 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
 import { Archive, Search, CalendarDays, MapPin, UserRound, Droplets } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,7 @@ function AdminArchive(){
   if(q){const normalized=q.toLowerCase();all=all.filter(x=>[x._ref,x.serial_number,x.id,x.order_id,x.customer_name,x.name,x.customer_phone,x.phone,x.customer_email,x.email,x.employee_id,x.employee_name,x.assigned_employee_id,x.assigned_employee_name,x.status,x.payment_status,x.title,x.package_name,x.service_address,x.service_location_url,x._customer?.full_name,x._customer?.phone,x._customer?.address_text,x.packages?.title_ar,x.packages?.title_en].filter(v=>v!=null).join(" ").toLowerCase().includes(normalized));}
   all.sort((a,b)=>new Date(b._type==="order"?(b.scheduled_at||requestCreatedAt(b)):b.updated_at||b.created_at||b.washed_at||0).getTime()-new Date(a._type==="order"?(a.scheduled_at||requestCreatedAt(a)):a.updated_at||a.created_at||a.washed_at||0).getTime()); setRows(all);
  }finally{setLoading(false);}};
+ useEffect(()=>{ void load(); },[]);
  const filtered=useMemo(()=>rows,[rows]); const orders=filtered.filter(x=>x._type==="order"); const subscriptions=filtered.filter(x=>x._type==="subscription"); const others=filtered.filter(x=>x._type!=="order"&&x._type!=="subscription");
  return <div className="space-y-6"><DeleteOrderDialog target={deleteTarget} onClose={()=>setDeleteTarget(null)} onDone={()=>void load()}/><div className="flex items-center gap-2"><Archive className="size-6 text-primary"/><div><h1 className="text-2xl font-bold">{pick("Archive & search","الأرشيف والبحث")}</h1><p className="text-sm text-muted-foreground">{pick("Expired subscriptions are archived with their service location, washes and employee tasks.","الاشتراك المنتهي ينتقل للأرشيف مع لوكيشن الطلب والغسلات والمهام المكلفة.")}</p></div></div>
  <div className="panel p-5"><div className="grid gap-3 md:grid-cols-[auto_1fr_auto]"><div className="relative"><CalendarDays className="absolute start-3 top-3 size-4 text-muted-foreground"/><Input type="date" className="ps-9" value={date} onChange={e=>setDate(e.target.value)}/></div><div className="relative"><Search className="absolute start-3 top-3 size-4 text-muted-foreground"/><Input className="ps-9" value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void load();}} placeholder={pick("Search by customer, phone, employee, package or order","ابحث باسم العميل أو الرقم أو الموظف أو الباقة أو الأوردر")}/></div><Button onClick={()=>void load()} disabled={loading}>{loading?pick("Loading...","جاري البحث..."):pick("Search","بحث")}</Button></div></div>
