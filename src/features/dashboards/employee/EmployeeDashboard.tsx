@@ -156,7 +156,7 @@ export function EmployeeDashboard() {
     const date = new Date(value);
     return date >= todayStart && date <= todayEnd;
   });
-  const todayCollection = todayOrders.reduce((sum: number, task: any) => sum + Number(task.collection_amount ?? 0), 0);
+  const todayCollection = todayOrders.filter((task: any) => String(task.status) === "completed").reduce((sum: number, task: any) => sum + Number(task.collection_amount ?? 0), 0);
   const money = (value: number) => `${formatNumber(value)} ${pick("EGP", "جنيه")}`;
   const activeTaskKey = active.map(t => String(t.id)).sort().join(",");
   const loadAfterPhotos = async () => {
