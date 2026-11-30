@@ -875,14 +875,7 @@ html.dark .public-menu-glass,
     linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 35%),
     linear-gradient(135deg, rgba(12, 26, 69, .62), rgba(11, 21, 54, .60)) !important;
 }
-.public-menu-glass nav a {
-  border: 1px solid rgba(255, 255, 255, .16);
-  background-color: rgba(255, 255, 255, .10);
-}
-.public-menu-glass nav a.ring-1 {
-  border-color: rgba(255, 255, 255, .20);
-  background-color: rgba(255, 255, 255, .20);
-}
+
 .public-menu-glass {
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
