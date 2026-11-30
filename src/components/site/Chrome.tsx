@@ -55,7 +55,7 @@ export function Header() {
       "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
       "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
       "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
-    ].join("\\n");
+    ].join("\n");
   }, []);
   const line = dark ? "1px solid rgba(255,255,255,.14)" : "1px solid rgba(15,23,42,.12)";
   const nav = <>{links.map((l) => <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className={cn("text-sm font-medium transition-colors hover:text-foreground", pathname === l.to ? "text-foreground" : "text-muted-foreground")}>{t(l.key)}</Link>)}</>;
