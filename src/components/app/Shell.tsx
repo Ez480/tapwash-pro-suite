@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
 import { CustomerDrawer } from "@/components/app/CustomerDrawer";
 import { RatingPrompt } from "@/components/app/RatingPrompt";
@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { useIsAdmin, useSession, useUserRoles } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,10 @@ export function StatCard({label,value,hint,tone="default"}:{label:string;value:R
 export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:React.ElementType}[];mode?:"all"|"desktop"|"mobile"}) {
   const pathname=useRouterState({select:s=>s.location.pathname});
   const {dir,pick}=useI18n();
+  const {mode:themeMode}=useTheme();
+  const dark=themeMode==="dark";
   const [open,setOpen]=useState(false);
+  const panelRef=useRef<HTMLDivElement|null>(null);
   const [pendingPayments,setPendingPayments]=useState(0);
   const [pendingBookings,setPendingBookings]=useState(0);
   const [pendingSubscriptions,setPendingSubscriptions]=useState(0);
@@ -87,25 +91,55 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       .on("postgres_changes",{event:"*",schema:"public",table:"subscription_requests"},()=>void load()).subscribe();
     return()=>{void supabase.removeChannel(ch);};
   },[]);
-  const renderLinks=(close?:()=>void)=><nav className="flex flex-col gap-1.5">{items.map(i=>{
+  useEffect(()=>{
+    const el=panelRef.current;
+    if(!el) return;
+    const set=(k:string,v:string)=>el.style.setProperty(k,v,"important");
+    const blur="blur(34px) saturate(160%)";
+    set("background",dark?"rgba(28,30,34,.52)":"rgba(255,255,255,.50)");
+    set("border",dark?"1px solid rgba(255,255,255,.12)":"1px solid rgba(255,255,255,.70)");
+    set("border-radius","30px");
+    set("color",dark?"#f2f4f7":"#0f172a");
+    set("box-shadow","0 12px 40px rgba(0,0,0,.35)");
+    set("backdrop-filter",blur);
+    set("-webkit-backdrop-filter",blur);
+    set("top","10px");
+    set("bottom","10px");
+    set("height","auto");
+    set("inset-inline-start","10px");
+    const closeBtn=el.querySelector(":scope > button") as HTMLElement|null;
+    if(closeBtn){
+      closeBtn.style.setProperty("border-radius","999px","important");
+      closeBtn.style.setProperty("background",dark?"rgba(255,255,255,.14)":"rgba(15,23,42,.10)","important");
+      closeBtn.style.setProperty("color",dark?"#f2f4f7":"#0f172a","important");
+      closeBtn.style.setProperty("opacity","1","important");
+      closeBtn.style.setProperty("width","32px","important");
+      closeBtn.style.setProperty("height","32px","important");
+      closeBtn.style.setProperty("display","flex","important");
+      closeBtn.style.setProperty("align-items","center","important");
+      closeBtn.style.setProperty("justify-content","center","important");
+    }
+  },[dark,open]);
+  const line=dark?"1px solid rgba(255,255,255,.14)":"1px solid rgba(15,23,42,.12)";
+  const renderLinks=(close?:()=>void)=><nav className="flex flex-col gap-0.5">{items.map(i=>{
     const active=pathname===i.to;
     const isPayments=i.to==="/admin/payments",isBookings=i.to==="/admin/booking-requests",isMessages=i.to==="/admin/messages",isSubscriptions=i.to==="/admin/subscriptions";
     const badgeCount=isPayments?pendingPayments:isBookings?pendingBookings:isMessages?unreadMessages:isSubscriptions?pendingSubscriptions:0;
-    return <Link key={i.to} to={i.to} onClick={close} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",active?"bg-white/20 text-white shadow-sm ring-1 ring-white/20 dark:bg-white/10 dark:ring-white/15":"text-white/85 hover:bg-white/10 hover:text-white dark:hover:bg-white/5")}>
+    return <Link key={i.to} to={i.to} onClick={close} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",active?"bg-primary text-primary-foreground shadow-sm":"text-inherit hover:bg-slate-900/5 dark:hover:bg-white/5")}>
       <i.icon className="size-5 shrink-0"/><span className="min-w-0 flex-1">{i.label}</span>
-      {badgeCount>0&&<span className={cn("inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold",active?"bg-white text-blue-700 dark:text-blue-300":"bg-red-500 text-white")}>{badgeCount>99?"99+":badgeCount}</span>}
+      {badgeCount>0&&<span className={cn("inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold",active?"bg-white text-blue-700":"bg-red-500 text-white")}>{badgeCount>99?"99+":badgeCount}</span>}
     </Link>;
   })}</nav>;
-  const brand=<div className="mb-6 flex items-center gap-3 border-b border-white/20 px-2 pb-5 dark:border-white/10"><img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-11 object-contain"/><span className="text-xl font-black tracking-tight text-white">TapWash</span></div>;
+  const brand=<div className="mb-5 flex items-center gap-3 px-2 pb-4" style={{borderBottom:line}}><img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-11 object-contain"/><span className="text-xl font-black tracking-tight">TapWash</span></div>;
   return <>
-    {mode!=="mobile"&&<aside className="hidden min-h-[calc(100vh-4rem)] w-[260px] shrink-0 flex-col border border-transparent bg-gradient-to-b from-[#2461E9] via-[#273FC7] to-[#273FC7] px-4 py-6 text-white shadow-xl dark:from-[#0c1a45] dark:via-[#0b1536] dark:to-[#070d22] dark:border dark:border-white/10 lg:flex">
+    {mode!=="mobile"&&<aside className="hidden min-h-[calc(100vh-4rem)] w-[260px] shrink-0 flex-col border border-white/70 bg-white/50 px-4 py-6 text-slate-900 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-[rgba(28,30,34,0.52)] dark:text-[#f2f4f7] lg:flex">
       {brand}{renderLinks()}
     </aside>}
     {mode!=="desktop"&&<div className="lg:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={pick("Open admin menu","فتح قائمة الإدارة")} className="border-white/30 bg-primary text-white hover:bg-primary/90"><span className="text-xl leading-none">☰</span></Button></SheetTrigger>
-        <SheetContent side={dir==="rtl"?"right":"left"} className="public-menu-glass overflow-y-auto overscroll-contain w-[min(88vw,320px)] border border-transparent bg-gradient-to-b from-[#2461E9] via-[#273FC7] to-[#273FC7] p-5 text-white dark:from-[#0c1a45] dark:via-[#0b1536] dark:to-[#070d22] dark:border dark:border-white/10 [&>button]:text-white">
-          {brand}{renderLinks(()=>setOpen(false))}
+        <SheetContent ref={panelRef} side={dir==="rtl"?"right":"left"} className="public-menu-glass isolate flex w-[min(88vw,320px)] flex-col overflow-hidden border-0 p-5 shadow-lg">
+          {brand}<div className="flex-1 overflow-y-auto overscroll-contain">{renderLinks(()=>setOpen(false))}</div>
         </SheetContent>
       </Sheet>
     </div>}
