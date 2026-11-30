@@ -95,10 +95,10 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
     let tag=document.getElementById(id) as HTMLStyleElement|null;
     if(!tag){tag=document.createElement("style");tag.id=id;document.head.appendChild(tag);}
     tag.textContent=[
-      ".public-menu-glass{background:rgba(255,255,255,.50)!important;border:1px solid rgba(255,255,255,.70)!important;border-radius:30px!important;color:#0f172a!important;box-shadow:0 12px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;top:10px!important;bottom:10px!important;height:auto!important;inset-inline-start:10px!important}",
-      "html.dark .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
-      ".public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
-      "html.dark .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
+      "html body .public-menu-glass{background:rgba(255,255,255,.50)!important;border:1px solid rgba(255,255,255,.70)!important;border-radius:30px!important;color:#0f172a!important;box-shadow:0 12px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;top:10px!important;bottom:10px!important;height:auto!important;inset-inline-start:10px!important}",
+      "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
+      "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
+      "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
     ].join("\n");
   },[]);
   const line=dark?"1px solid rgba(255,255,255,.14)":"1px solid rgba(15,23,42,.12)";

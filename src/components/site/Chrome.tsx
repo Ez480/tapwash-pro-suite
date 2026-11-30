@@ -51,10 +51,10 @@ export function Header() {
     tag.textContent = [
       "html body .site-header-glass.site-header-glass{border-radius:6px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.70)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important}",
       "html.dark body .site-header-glass.site-header-glass{background:rgba(28,30,34,.55)!important;border:1px solid rgba(255,255,255,.12)!important}",
-      ".public-menu-glass{background:rgba(255,255,255,.50)!important;border:1px solid rgba(255,255,255,.70)!important;border-radius:30px!important;color:#0f172a!important;box-shadow:0 12px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;top:10px!important;bottom:10px!important;height:auto!important;inset-inline-start:10px!important}",
-      "html.dark .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
-      ".public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
-      "html.dark .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
+      "html body .public-menu-glass{background:rgba(255,255,255,.50)!important;border:1px solid rgba(255,255,255,.70)!important;border-radius:30px!important;color:#0f172a!important;box-shadow:0 12px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;top:10px!important;bottom:10px!important;height:auto!important;inset-inline-start:10px!important}",
+      "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
+      "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
+      "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
     ].join("\n");
   }, []);
   const line = dark ? "1px solid rgba(255,255,255,.14)" : "1px solid rgba(15,23,42,.12)";
@@ -68,3 +68,4 @@ export function Footer() { const { t, pick } = useI18n(); const { data: s } = us
 
 export function SiteLayout({ children }: { children: React.ReactNode }) { return <div className="customer-site flex min-h-screen min-w-0 w-full flex-col overflow-x-clip bg-background text-foreground"><Header /><main className="min-w-0 w-full flex-1">{children}</main><Footer /></div>; }
 export function PageHero({ eyebrow, title, subtitle }: { eyebrow?: string | undefined; title: string; subtitle?: string | null | undefined }) { return <section className="surface-hero w-full border-b border-border/70"><div className="mx-auto w-full max-w-7xl px-3 py-12 sm:px-6 md:py-24">{eyebrow && <p className="animate-fade-in text-xs font-semibold uppercase tracking-[0.25em] text-primary">{eyebrow}</p>}<h1 className="animate-fade-up mt-4 max-w-3xl text-4xl font-bold text-balance-tight text-foreground md:text-6xl">{title}</h1>{subtitle && <p className="animate-fade-up mt-5 max-w-2xl text-lg text-muted-foreground">{subtitle}</p>}</div></section>; }
+
