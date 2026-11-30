@@ -83,7 +83,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       setPendingPayments((paymentCount??0)+(manualCount??0));setPendingBookings(bookingCount??0);const chat=await (supabase as any).from("customer_support_messages").select("id",{count:"exact",head:true}).eq("sender_role","customer").is("read_at",null);setUnreadMessages((messageCount??0)+(chat.count??0));setPendingSubscriptions(subscriptionCount??0);
     };
     void load();
-    const ch=supabase.channel(\`admin-nav-badges-${mode}\`)
+    const ch=supabase.channel(`admin-nav-badges-${mode}`)
       .on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>void load())
       .on("postgres_changes",{event:"*",schema:"public",table:"booking_requests"},()=>void load())
       .on("postgres_changes",{event:"*",schema:"public",table:"customer_messages"},()=>void load())
@@ -99,7 +99,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
       "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
       "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
-    ].join("\\n");
+    ].join("\n");
   },[]);
   const line=dark?"1px solid rgba(255,255,255,.14)":"1px solid rgba(15,23,42,.12)";
   const renderLinks=(close?:()=>void)=><nav className="flex flex-col gap-0.5">{items.map(i=>{
