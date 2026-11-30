@@ -100,6 +100,8 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
       "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
       "html body .public-menu-glass nav a.bg-primary{background-color:var(--color-primary)!important;border-color:transparent!important}",
+      "html body .public-menu-glass nav a{border-bottom:1px solid rgba(15,23,42,.12)!important}",
+      "html.dark body .public-menu-glass nav a{border-bottom:1px solid rgba(255,255,255,.14)!important}",
     ].join("\n");
   },[]);
   const line=dark?"1px solid rgba(255,255,255,.14)":"1px solid rgba(15,23,42,.12)";
@@ -127,4 +129,5 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
     </div>}
   </>;
 }
+
 
