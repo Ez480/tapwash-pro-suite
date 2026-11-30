@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
+import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
@@ -8,7 +8,7 @@ import { CustomerDrawer } from "@/components/app/CustomerDrawer";
 import { RatingPrompt } from "@/components/app/RatingPrompt";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -83,7 +83,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       setPendingPayments((paymentCount??0)+(manualCount??0));setPendingBookings(bookingCount??0);const chat=await (supabase as any).from("customer_support_messages").select("id",{count:"exact",head:true}).eq("sender_role","customer").is("read_at",null);setUnreadMessages((messageCount??0)+(chat.count??0));setPendingSubscriptions(subscriptionCount??0);
     };
     void load();
-    const ch=supabase.channel(`admin-nav-badges-${mode}`)
+    const ch=supabase.channel(\`admin-nav-badges-\${mode}\`)
       .on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>void load())
       .on("postgres_changes",{event:"*",schema:"public",table:"booking_requests"},()=>void load())
       .on("postgres_changes",{event:"*",schema:"public",table:"customer_messages"},()=>void load())
@@ -97,8 +97,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
     tag.textContent=[
       "html body .public-menu-glass{background:rgba(255,255,255,.50)!important;border:1px solid rgba(255,255,255,.70)!important;border-radius:30px!important;color:#0f172a!important;box-shadow:0 12px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(34px) saturate(160%)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;top:10px!important;bottom:10px!important;height:auto!important;inset-inline-start:10px!important}",
       "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
-      "html body .public-menu-glass>button{border-radius:999px!important;background:rgba(15,23,42,.10)!important;color:#0f172a!important;opacity:1!important;width:32px!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}",
-      "html.dark body .public-menu-glass>button{background:rgba(255,255,255,.14)!important;color:#f2f4f7!important}",
+      "html body .public-menu-glass>button{display:none!important}",
       "html body .public-menu-glass nav a.bg-primary{background-color:var(--color-primary)!important;border-color:transparent!important}",
       "html body .public-menu-glass nav a{border-bottom:1px solid rgba(15,23,42,.12)!important}",
       "html.dark body .public-menu-glass nav a{border-bottom:1px solid rgba(255,255,255,.14)!important}",
@@ -115,6 +114,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
     </Link>;
   })}</nav>;
   const brand=<div className="mb-5 flex items-center gap-3 px-2 pb-4" style={{borderBottom:line}}><img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-11 object-contain"/><span className="text-xl font-black tracking-tight">TapWash</span></div>;
+  const brandMobile=<div className="mb-5 flex items-center gap-3 px-2 pb-4" style={{borderBottom:line}}><img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-11 object-contain"/><span className="flex-1 text-xl font-black tracking-tight">TapWash</span><SheetClose asChild><button type="button" aria-label={pick("Back","رجوع")} style={{width:36,height:36,borderRadius:999,background:dark?"rgba(255,255,255,.14)":"rgba(15,23,42,.10)",color:"inherit",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><ArrowRight className="size-5 ltr:rotate-180"/></button></SheetClose></div>;
   return <>
     {mode!=="mobile"&&<aside className="hidden min-h-[calc(100vh-4rem)] w-[260px] shrink-0 flex-col border border-white/70 bg-white/50 px-4 py-6 text-slate-900 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-[rgba(28,30,34,0.52)] dark:text-[#f2f4f7] lg:flex">
       {brand}{renderLinks()}
@@ -123,11 +123,12 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={pick("Open admin menu","فتح قائمة الإدارة")} className="border-white/30 bg-primary text-white hover:bg-primary/90"><span className="text-xl leading-none">☰</span></Button></SheetTrigger>
         <SheetContent side={dir==="rtl"?"right":"left"} className="public-menu-glass isolate flex w-[min(88vw,320px)] flex-col overflow-hidden border-0 p-5 shadow-lg">
-          {brand}<div className="flex-1 overflow-y-auto overscroll-contain">{renderLinks(()=>setOpen(false))}</div>
+          {brandMobile}<div className="flex-1 overflow-y-auto overscroll-contain">{renderLinks(()=>setOpen(false))}</div>
         </SheetContent>
       </Sheet>
     </div>}
   </>;
 }
+
 
 
