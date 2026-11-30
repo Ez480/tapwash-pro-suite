@@ -99,6 +99,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
       "html body .public-menu-glass>button{display:none!important}",
       "html body .public-menu-glass nav a.bg-primary{background-color:var(--color-primary)!important;border-color:transparent!important}",
+      "html body .public-menu-glass nav a:not(.bg-primary){border-radius:0!important}",
       "html body .public-menu-glass nav a{border-bottom:1px solid rgba(15,23,42,.12)!important}",
       "html.dark body .public-menu-glass nav a{border-bottom:1px solid rgba(255,255,255,.14)!important}",
     ].join("\n");
