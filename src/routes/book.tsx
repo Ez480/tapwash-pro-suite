@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Car, CheckCircle2, CreditCard, MapPin, MessageCircle, PackageCheck } from "lucide-react";
+import { CalendarDays, Car, CheckCircle2, CreditCard, Headset, MapPin, MessageCircle, PackageCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { useSession } from "@/lib/auth";
 import { useOffers, usePackages, useProfile, useSettings } from "@/lib/data";
 import { GpsButton } from "@/components/app/GpsButton";
 import { parseLatLng } from "@/lib/gps";
+import { shortOrderId } from "@/lib/order-status";
 
 export const Route = createFileRoute("/book")({
   validateSearch: (search) => ({
@@ -88,6 +89,7 @@ function BookingPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const [savedCars, setSavedCars] = useState<SavedCar[]>([]);
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
 
@@ -224,18 +226,11 @@ function BookingPage() {
     return raw.startsWith("20") ? raw : raw.startsWith("0") ? `20${raw.slice(1)}` : raw;
   };
 
-  const openWhatsApp = (message: string, preopened?: Window | null) => {
+  const openWhatsApp = (message: string) => {
     if (typeof window === "undefined") return;
     const number = whatsappNumber();
-    if (!number) {
-      preopened?.close();
-      return;
-    }
+    if (!number) return;
     const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-    if (preopened && !preopened.closed) {
-      preopened.location.href = url;
-      return;
-    }
     const a = document.createElement("a");
     a.href = url;
     a.target = "_blank";
@@ -243,8 +238,8 @@ function BookingPage() {
     a.click();
   };
 
-  const paymentWhatsAppMessage = () =>
-    `مرحباً TapWash، أنا ${form.full_name}. أرسلت طلب ${isSubscription ? `اشتراك في باقة ${title}` : "حجز"}. طريقة الدفع: محفظة ذكية. المبلغ: ${price} جنيه. رقم الهاتف: ${form.phone}. أرسل إثبات الدفع هنا لتأكيد الطلب.`;
+  const paymentConfirmMessage = (orderId: string) =>
+    `مرحباً TapWash، أنا ${form.full_name}. رقم الطلب: #${shortOrderId(orderId)}. أريد تأكيد الدفع.`;
 
   const submit = async () => {
     if (!user || !item) return;
@@ -275,9 +270,6 @@ function BookingPage() {
       return toast.error(pick("You already have a car with this plate. Choose it from your saved cars.", "عندك عربية بنفس رقم اللوحة ده. اختارها من العربيات المحفوظة."));
     }
 
-    const whatsappWindow = form.payment_method === "smart_wallet" && typeof window !== "undefined"
-      ? window.open("about:blank", "_blank")
-      : null;
     setSaving(true);
 
     let carId: string | null = null;
@@ -293,7 +285,6 @@ function BookingPage() {
         .maybeSingle();
 
       if (existingCarError) {
-        whatsappWindow?.close();
         setSaving(false);
         return toast.error(existingCarError.message);
       }
@@ -307,7 +298,6 @@ function BookingPage() {
           notes: form.car_type,
         }).eq("id", carId);
         if (updateCarError) {
-          whatsappWindow?.close();
           setSaving(false);
           return toast.error(updateCarError.message);
         }
@@ -325,7 +315,6 @@ function BookingPage() {
       }).select("id").single();
 
       if (carError) {
-        whatsappWindow?.close();
         setSaving(false);
         return toast.error(carError.code === "23505"
           ? pick("Could not save this plate number. Check the plate and try again.", "تعذر حفظ رقم اللوحة ده. راجع الرقم وحاول تاني.")
@@ -342,7 +331,7 @@ function BookingPage() {
         scheduled_at: new Date(`${form.date}T${form.time}:00`).toISOString(),
       }];
 
-      const { error } = await (supabase as any).from("subscription_requests").insert({
+      const { data: createdRequest, error } = await (supabase as any).from("subscription_requests").insert({
         customer_id: user.id,
         package_id: id,
         car_id: carId,
@@ -352,14 +341,13 @@ function BookingPage() {
         status: "pending",
         requested_washes: requestedWashes,
         notes: [form.address, form.location_url, form.notes].filter(Boolean).join(" | ") || null,
-      });
+      }).select("id").single();
 
       setSaving(false);
       if (error) {
-        whatsappWindow?.close();
         return toast.error(error.message);
       }
-      if (form.payment_method === "smart_wallet") openWhatsApp(paymentWhatsAppMessage(), whatsappWindow);
+      setCreatedId(createdRequest?.id ?? null);
       setDone(true);
       return;
     }
@@ -370,12 +358,11 @@ function BookingPage() {
       p_end: new Date(when.getTime() + 1000).toISOString(),
     });
     if ((exists ?? []).length) {
-      whatsappWindow?.close();
       setSaving(false);
       return toast.error(pick("This time is already booked.", "الموعد ده اتحجز، اختار موعد تاني."));
     }
 
-    const { error } = await (supabase as any).from("booking_requests").insert({
+    const { data: createdBooking, error } = await (supabase as any).from("booking_requests").insert({
       customer_id: user.id,
       package_id: type === "package" ? id : null,
       offer_id: type === "offer" ? id : null,
@@ -399,14 +386,13 @@ function BookingPage() {
       payment_method: form.payment_method,
       payment_status: form.payment_method === "cash" ? "unpaid" : "awaiting_proof",
       status: "pending",
-    });
+    }).select("id").single();
 
     setSaving(false);
     if (error) {
-      whatsappWindow?.close();
       return toast.error(error.code === "23505" ? pick("This time was just booked.", "الموعد اتحجز للتو.") : error.message);
     }
-    if (form.payment_method === "smart_wallet") openWhatsApp(paymentWhatsAppMessage(), whatsappWindow);
+    setCreatedId(createdBooking?.id ?? null);
     setDone(true);
   };
 
@@ -444,10 +430,22 @@ function BookingPage() {
               <p>{pick("Your first wash date and time were sent with the request. The remaining washes will be scheduled by management/system after activation.", "ميعاد ووقت أول غسلة اتبعتوا مع الطلب. باقي الغسلات هيتم تنظيمها بعد تفعيل الاشتراك.")}</p>
             </div>
           )}
-          {form.payment_method !== "cash" && (
+          {form.payment_method !== "cash" && createdId && (
             <div className="mt-5 rounded-xl border p-4 text-sm">
-              <MessageCircle className="mx-auto mb-2 size-6 text-primary" />
-              {pick("Send the payment proof to the WhatsApp number listed on the site.", "ابعت إثبات التحويل على رقم واتساب الموجود في الموقع.")}
+              <p className="font-bold">{pick("Confirm your payment", "أكّد الدفع")}</p>
+              <p className="mt-1 text-muted-foreground">{pick("Choose how to send your payment confirmation. Your order number is attached automatically.", "اختار طريقة تأكيد الدفع. رقم طلبك هيتبعت تلقائي.")}</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Button asChild variant="outline" className="h-auto flex-col gap-2 py-4">
+                  <Link to="/support" search={{ order: createdId, pay: "1" }}>
+                    <Headset className="size-6 text-primary" />
+                    <span>{pick("Customer service", "خدمة العملاء")}</span>
+                  </Link>
+                </Button>
+                <Button variant="outline" className="h-auto flex-col gap-2 py-4" onClick={() => openWhatsApp(paymentConfirmMessage(createdId))}>
+                  <MessageCircle className="size-6 text-primary" />
+                  <span>{pick("WhatsApp", "واتساب")}</span>
+                </Button>
+              </div>
             </div>
           )}
           <Button asChild className="mt-6"><Link to="/dashboard">{pick("Back to dashboard", "العودة للوحة العميل")}</Link></Button>
