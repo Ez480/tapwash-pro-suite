@@ -122,10 +122,11 @@ export function EmployeeDashboard() {
   const endShift = async () => {
     if (!user?.id || !shift?.id || shiftBusy) return;
     setShiftBusy(true);
-    const { data: openTasks } = await (supabase as any).from("employee_tasks").select("id,serial_number,title").eq("employee_id", user.id).in("status", ["pending", "accepted", "in_progress"]);
-    if ((openTasks ?? []).length > 0) {
+    const { data: openTasks } = await (supabase as any).from("employee_tasks").select("id,serial_number,title,status,scheduled_at").eq("employee_id", user.id).in("status", ["pending", "accepted", "in_progress"]);
+    const blockers = (openTasks ?? []).filter((t: any) => t.status === "in_progress" || !t.scheduled_at || new Date(t.scheduled_at).getTime() < Date.now() + 8 * 3600 * 1000);
+    if (blockers.length > 0) {
       setShiftBusy(false);
-      const first = openTasks[0];
+      const first = blockers[0];
       return void toast.error(pick("You cannot end the shift while you have an active order (" + (first.serial_number || first.title || "") + "). Finish it first.", "مش هينفع تنهي الشفت وفيه أوردر شغال (" + (first.serial_number || first.title || "") + "). خلّص الأوردر الأول."));
     }
     const { error } = await (supabase as any).from("employee_shifts").update({ ended_at: new Date().toISOString(), ended_by: user.id }).eq("id", shift.id).eq("employee_id", user.id);
@@ -154,6 +155,7 @@ export function EmployeeDashboard() {
 
   const mine = roles.includes("employee") ? (tasks as any[]).filter(t => t.employee_id === user?.id) : [];
   const active = mine.filter(t => ["pending", "accepted", "in_progress"].includes(t.status));
+  const shiftBlockers = active.filter((t: any) => t.status === "in_progress" || !t.scheduled_at || new Date(t.scheduled_at).getTime() < Date.now() + 8 * 3600 * 1000);
   const completed = mine.filter(t => t.status === "completed");
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
   const todayEnd = new Date(); todayEnd.setHours(23, 59, 59, 999);
@@ -500,8 +502,8 @@ export function EmployeeDashboard() {
       {(employeePage === "current" || employeePage === "archive") && <section className="panel p-4 sm:p-5"><div className="mb-4"><h2 className="flex items-center gap-2 text-lg font-bold sm:text-xl">{employeePage === "current" ? <ClipboardList className="size-5 text-primary" /> : <Archive className="size-5 text-primary" />}{employeePage === "current" ? pick("Current orders", "الأوردرات الحالية") : pick("Previous orders", "الأوردرات السابقة")}</h2></div><div className="space-y-4">
         {employeePage === "current" && shiftLoaded && !shiftError && <div className="tw-shift-card">
           <div><p className="text-xs text-muted-foreground">{pick("Shift", "الشفت")}</p><p className="tw-shift-status"><span className={`tw-shift-dot ${shiftOpen ? "is-on" : ""}`} />{shiftOpen ? `${pick("Shift running since", "الشفت شغال منذ")} ${formatTime(shift.started_at)}` : pick("Shift not started", "الشفت لم يبدأ")}</p></div>
-          <Button type="button" className={`tw-shift-button ${shiftOpen ? "is-end" : ""}`} disabled={shiftBusy || (shiftOpen && active.length > 0)} onClick={() => void (shiftOpen ? endShift() : startShift())}>{shiftOpen ? pick("End shift", "إنهاء الشفت") : pick("Start shift", "بدء الشفت")}</Button>
-          {shiftOpen && active.length > 0 && <p className="tw-shift-note w-full text-xs font-semibold text-destructive">{pick("You cannot end the shift while you have an active order. Finish it first.", "مش هينفع تنهي الشفت وفيه أوردر شغال. خلّص الأوردر الأول.")}</p>}
+          <Button type="button" className={`tw-shift-button ${shiftOpen ? "is-end" : ""}`} disabled={shiftBusy || (shiftOpen && shiftBlockers.length > 0)} onClick={() => void (shiftOpen ? endShift() : startShift())}>{shiftOpen ? pick("End shift", "إنهاء الشفت") : pick("Start shift", "بدء الشفت")}</Button>
+          {shiftOpen && shiftBlockers.length > 0 && <p className="tw-shift-note w-full text-xs font-semibold text-destructive">{pick("You cannot end the shift while you have an active order. Finish it first.", "مش هينفع تنهي الشفت وفيه أوردر شغال. خلّص الأوردر الأول.")}</p>}
         </div>}
         {employeePage === "current" && <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm"><div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-100 text-blue-700 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300"><ClipboardList className="size-5" /></span><div><p className="text-xs text-muted-foreground">{pick("Today's orders", "إجمالي الأوردرات اليوم")}</p><p className="text-2xl font-extrabold tabular-nums">{todayOrders.length}</p></div></div></div>
