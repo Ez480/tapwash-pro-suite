@@ -11,6 +11,7 @@ import { DriversMap } from "@/components/app/DriversMap";
 import { DeliveryMap } from "@/components/app/DeliveryMap";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
+import { CancelOrderDialog, type CancelTarget } from "@/components/admin/CancelOrderDialog";
 
 export const Route = createFileRoute("/_authenticated/admin/live-orders")({ component: LiveOrdersPage });
 type Task = Record<string, any>;
@@ -64,6 +65,7 @@ function LiveOrdersPage() {
   const [driverFilter, setDriverFilter] = useState("all");
   const [refreshing, setRefreshing] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<CancelTarget>(null);
   const db = supabase as any;
 
   const load = async () => {
@@ -128,18 +130,17 @@ function LiveOrdersPage() {
   const statusLabel = (value: string) => ({ pending: "قيد الانتظار", accepted: "تم الاستلام", in_progress: "جاري التنفيذ", completed: "مكتمل" } as Record<string, string>)[value] ?? value;
   const deliveryLabel = (value: string) => ({ not_started: "لم يبدأ", picked_up: "تم الاستلام", on_the_way: "في الطريق", delivered: "تم التسليم", cancelled: "ملغي" } as Record<string, string>)[value] ?? value;
 
+  const isFinished = (task: Task) => ["completed", "cancelled"].includes(String(task["status"]));
   const setDeliveryStatus = async (task: Task, nextStatus: string) => {
-    if (savingStatus) return;
+    if (savingStatus || isFinished(task)) return;
+    if (nextStatus === "cancelled") { setCancelTarget({ taskId: String(task.id), bookingId: task["booking_request_id"] ?? null, label: String(task["serial_number"] ?? task["title"] ?? "") }); return; }
     setSavingStatus(true);
-    const { data: userData } = await supabase.auth.getUser();
-    const previousStatus = String(task.delivery_status ?? "not_started");
-    const { error: updateError } = await db.from("employee_tasks").update({ delivery_status: nextStatus }).eq("id", task.id);
-    if (updateError) { toast.error(updateError.message); setSavingStatus(false); return; }
-    const { error: logError } = await db.from("delivery_status_logs").insert({ task_id: task.id, previous_status: previousStatus, new_status: nextStatus, changed_by: userData.user?.id });
-    if (logError) toast.error("تم تحديث الحالة لكن تعذر تسجيل سجل التغيير: " + logError.message);
-    else toast.success("تم تحديث حالة التوصيل وتسجيل التغيير");
-    setTasks(current => current.map(item => item.id === task.id ? { ...item, delivery_status: nextStatus } : item));
+    const { data, error } = await db.rpc("admin_set_delivery_status", { p_task: task.id, p_status: nextStatus });
     setSavingStatus(false);
+    if (error) { toast.error(error.message); return; }
+    const messages: Record<string, string> = { not_found: "الأوردر غير موجود", already_finished: "الأوردر منتهي ولا يمكن تغيير حالته", no_employee: "لا يمكن التسليم قبل تعيين موظف للأوردر" };
+    if (data !== "ok") { toast.error(messages[String(data)] ?? "تعذر تحديث الحالة"); void load(); return; }
+    toast.success(nextStatus === "delivered" ? "تم التسليم وإنهاء الأوردر" : "تم تحديث حالة التوصيل وظهورها للموظف والعميل");
     void load();
   };
 
@@ -166,14 +167,15 @@ function LiveOrdersPage() {
     <Dialog open={!!selectedTask} onOpenChange={open => !open && setSelected(null)}><DialogContent className="z-[1100] max-h-[92vh] max-w-5xl overflow-y-auto rounded-3xl border-blue-200/70 bg-card p-4 dark:border-blue-900/60 sm:p-6">{selectedTask && <>
       <DialogHeader className="rounded-2xl bg-gradient-to-br from-[oklch(0.67_0.17_255)] to-[oklch(0.43_0.19_260)] p-4 text-white dark:from-[#0c1a45] dark:to-[#0b1536]"><DialogTitle className="text-white">{selectedTask.title || "تفاصيل الأوردر"}</DialogTitle><DialogDescription className="text-white/80">موقع السائق وموقع العميل مع التحكم الكامل في حالة التوصيل.</DialogDescription></DialogHeader>
       <div className="grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-3"><div><small className="text-muted-foreground">العميل</small><p className="font-semibold">{selectedTask.customer_name || "—"}</p></div><div><small className="text-muted-foreground">حالة الأوردر</small><p className="font-semibold">{statusLabel(String(selectedTask.status ?? ""))}</p></div><div><small className="text-muted-foreground">حالة التوصيل</small><p className="font-semibold">{deliveryLabel(String(selectedTask.delivery_status ?? "not_started"))}</p></div><div><small className="text-muted-foreground">رقم الأوردر</small><p className="font-semibold">#{selectedTask.serial_number || selectedTask.id}</p></div><div><small className="text-muted-foreground">الموظف</small><p className="font-semibold">{employees.find(item => item.id === selectedTask.employee_id)?.full_name || "—"}</p></div><div><small className="text-muted-foreground">آخر تحديث</small><p className="font-semibold">{formatDate(selectedTask.updated_at)}</p></div></div>
-      <div className="rounded-2xl border border-border bg-card p-4"><h3 className="mb-3 font-bold">تحكم حالة الاستلام والتسليم</h3><div className="flex flex-wrap gap-2">{DELIVERY_STATES.map(state => <Button key={state.value} size="sm" className="rounded-full" variant={selectedTask.delivery_status === state.value ? "default" : "outline"} disabled={savingStatus || selectedTask.delivery_status === state.value} onClick={() => void setDeliveryStatus(selectedTask, state.value)}>{state.label}</Button>)}</div><p className="mt-2 text-xs text-muted-foreground">كل تغيير يُسجل باسم حساب الأدمن ووقت التغيير.</p></div>
+      <div className="rounded-2xl border border-border bg-card p-4"><h3 className="mb-3 font-bold">تحكم حالة الاستلام والتسليم</h3><div className="flex flex-wrap gap-2">{DELIVERY_STATES.map(state => <Button key={state.value} size="sm" className="rounded-full" variant={selectedTask.delivery_status === state.value ? "default" : "outline"} disabled={savingStatus || isFinished(selectedTask) || selectedTask.delivery_status === state.value} onClick={() => void setDeliveryStatus(selectedTask, state.value)}>{state.label}</Button>)}</div><p className="mt-2 text-xs text-muted-foreground">{isFinished(selectedTask) ? "الأوردر منتهي، لا يمكن تغيير حالته أو إلغاؤه." : "كل تغيير يُسجل باسم حساب الأدمن ووقت التغيير. التسليم يُنهي الأوردر ويحتسب الغسلة، والإلغاء بكلمة السر."}</p></div>
       <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-bold"><MapPinned className="size-5 text-primary" />خريطة الأوردر</h3>{selectedLocation && <Badge variant="secondary">آخر تحديث {formatDate(selectedLocation.updated_at)}</Badge>}</div>
         {selectedCustomerPoint ? <div className="overflow-hidden rounded-2xl border border-blue-200/70 dark:border-blue-900/60"><DeliveryMap destination={selectedCustomerPoint} driver={selectedDriverPoint ? { ...selectedDriverPoint, updatedAt: selectedLocation?.updated_at, accuracy: selectedLocation?.accuracy } : null} height="420px" /></div> : <div className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">لا يوجد موقع عميل بإحداثيات قابلة للاستخراج.</div>}
         <div className="grid gap-2 sm:grid-cols-3"><div className="rounded-xl bg-muted p-3"><p className="text-xs text-muted-foreground">دقة موقع الموظف</p><b>{selectedLocation?.accuracy == null ? "غير متاح" : Math.round(selectedLocation.accuracy) + " متر"}</b></div><div className="rounded-xl bg-muted/50 p-3"><p className="text-xs text-muted-foreground">المسافة التقريبية</p><b>{distance == null ? "غير متاح" : distance.toFixed(1) + " كم"}</b></div><div className="rounded-xl bg-muted/50 p-3"><p className="text-xs text-muted-foreground">الوقت المتوقع بسرعة 30 كم/س</p><b>{etaMinutes == null ? "غير متاح" : etaMinutes + " دقيقة"}</b></div></div>
         {selectedTask.location_url && <Button variant="outline" size="sm" className="w-full rounded-full sm:w-auto" onClick={() => window.open(String(selectedTask.location_url), "_blank", "noopener,noreferrer")}><MapPinned className="me-1 size-4" />فتح موقع العميل في الخرائط</Button>}
       </div>
-      <div><h3 className="mb-3 flex items-center gap-2 font-bold"><Camera className="size-5 text-primary" />صور الأوردر</h3><div className="grid gap-4 sm:grid-cols-2">{["before", "after"].map(kind => <div key={kind}><h4 className="mb-2 font-semibold">{kind === "before" ? "قبل الغسيل" : "بعد التنظيف"}</h4><div className="grid gap-3">{selectedPhotos.filter(photo => photo.kind === kind).map(photo => <img key={photo.id} src={photo.url} alt={kind} className="w-full rounded-xl border object-cover" />)}{selectedPhotos.filter(photo => photo.kind === kind).length === 0 && <p className="text-sm text-muted-foreground">لا توجد صور.</p>}</div></div>)}</div></div>
+      <div><h3 className="mb-3 flex items-center gap-2 font-bold"><Camera className="size-5 text-primary" />صور الأوردر</h3><div className="grid gap-4 sm:grid-cols-2">{["before", "after"].map(kind => <div key={kind}><h4 className="mb-2 font-semibold">{kind === "before" ? "قبل الغسيل" : "بعد التنظيف"}</h4><div className="flex flex-wrap gap-2">{selectedPhotos.filter(photo => photo.kind === kind).map(photo => <a key={photo.id} href={photo.url} target="_blank" rel="noopener noreferrer" aria-label="فتح الصورة بالحجم الكامل"><img src={photo.url} alt={kind} loading="lazy" className="size-20 rounded-xl border object-cover" /></a>)}{selectedPhotos.filter(photo => photo.kind === kind).length === 0 && <p className="text-sm text-muted-foreground">لا توجد صور.</p>}</div></div>)}</div></div>
       <div><h3 className="mb-2 font-bold">سجل تغييرات حالة التوصيل</h3>{selectedLogs.length ? <div className="space-y-2">{selectedLogs.map(log => <div key={log.id} className="rounded-xl border p-3 text-sm"><b>{deliveryLabel(log.previous_status)} ← {deliveryLabel(log.new_status)}</b><p className="text-xs text-muted-foreground">{formatDate(log.changed_at)} • {employees.find(employee => employee.id === log.changed_by)?.full_name || log.changed_by}</p></div>)}</div> : <p className="text-sm text-muted-foreground">لا توجد تغييرات مسجلة بعد.</p>}</div>
     </>}</DialogContent></Dialog>
+    <CancelOrderDialog target={cancelTarget} onClose={() => setCancelTarget(null)} onDone={() => { setCancelTarget(null); void load(); }} />
   </div>;
 }
