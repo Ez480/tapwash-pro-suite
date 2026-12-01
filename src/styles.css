@@ -880,6 +880,11 @@ html.dark .public-menu-glass,
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
 }
+.public-menu-glass.admin-menu-sheet nav a {
+  border: 1px solid rgba(255, 255, 255, .16);
+  background-color: rgba(255, 255, 255, .10);
+}
+
 /* Keep the public drawer frosted on every viewport, including the mobile no-blur fallback. */
 html body .public-menu-glass {
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
