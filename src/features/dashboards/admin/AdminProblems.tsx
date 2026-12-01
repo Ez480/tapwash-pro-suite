@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 
 type Row = any;
-type Data = { tasks: Row[]; payments: Row[]; requests: Row[]; support: Row[]; messages: Row[]; presence: Row[]; roles: Row[]; profiles: Row[]; bookings: Row[]; visitors: Row[]; events: Row[] };
+type Data = { tasks: Row[]; payments: Row[]; requests: Row[]; support: Row[]; messages: Row[]; presence: Row[]; roles: Row[]; profiles: Row[]; bookings: Row[]; visitors: Row[]; events: Row[]; siteVisits: Row[]; siteVisitsTotal: number };
 type Kind = "orders" | "payments" | "support" | "staff";
 type Problem = { key: string; kind: Kind; title: string; sub: string; to: string; toLabel: string; urgent?: boolean };
 
@@ -22,11 +22,11 @@ export function AdminProblems() {
   const [filter, setFilter] = useState<"all" | Kind>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [data, setData] = useState<Data>({ tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [] });
+  const [data, setData] = useState<Data>({ tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [], siteVisits: [], siteVisitsTotal: 0 });
 
   const load = useCallback(async () => {
     setLoading(true);
-    const names = ["tasks", "payments", "requests", "support", "messages", "presence", "roles", "profiles", "bookings", "visitors", "events"];
+    const names = ["tasks", "payments", "requests", "support", "messages", "presence", "roles", "profiles", "bookings", "visitors", "events", "siteVisits", "siteVisitsTotal"];
     const results = await Promise.all([
       db.from("employee_tasks").select("*").order("updated_at", { ascending: false }).limit(300),
       db.from("payments").select("*").order("created_at", { ascending: false }).limit(300),
@@ -39,10 +39,12 @@ export function AdminProblems() {
       db.from("booking_requests").select("id,status,payment_status,payment_method,created_at").order("created_at", { ascending: false }).limit(300),
       db.from("user_presence").select("user_id,last_seen_at").limit(500),
       db.from("order_events").select("id,task_id,action,to_value,note,created_at").order("created_at", { ascending: false }).limit(12),
+      db.from("site_visits").select("visitor_key,created_at").order("created_at", { ascending: false }).limit(2000),
+      db.from("site_visits").select("*", { count: "exact", head: true }),
     ]);
-    const next: any = { tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [] };
+    const next: any = { tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [], siteVisits: [], siteVisitsTotal: 0 };
     const errors: string[] = [];
-    results.forEach((r: any, i: number) => { next[names[i]!] = r.data ?? []; if (r.error) errors.push(String(r.error.message)); });
+    results.forEach((r: any, i: number) => { next[names[i]!] = names[i] === "siteVisitsTotal" ? (r.count ?? 0) : (r.data ?? []); if (r.error) errors.push(String(r.error.message)); });
     setData(next);
     setError(errors.join(" | "));
     setLoading(false);
@@ -94,6 +96,13 @@ export function AdminProblems() {
   const nowMs = Date.now();
   const in10Days = nowMs + 10 * 24 * 60 * 60 * 1000;
   const openTasks = (data.tasks ?? []).filter((t: Row) => OPEN_TASK.includes(String(t.status ?? "").toLowerCase()));
+  const todayVisits = (data.siteVisits ?? []).filter((v: Row) => isToday(v.created_at));
+  const uniqueToday = new Set(todayVisits.map((v: Row) => String(v.visitor_key ?? ""))).size;
+  const tilesVisitors: { n: number; label: string }[] = [
+    { n: data.siteVisitsTotal || 0, label: pick("Total site visits", "إجمالي زيارات الموقع") },
+    { n: todayVisits.length, label: pick("Visits today", "زيارات اليوم") },
+    { n: uniqueToday, label: pick("Unique visitors today", "زوار فريدون اليوم") },
+  ];
   const tilesAction: { n: number; label: string; to: string; tone: string }[] = [
     { n: (data.bookings ?? []).filter((b: Row) => String(b.status) === "pending").length, label: pick("Pending booking requests", "طلبات حجز معلقة"), to: "/admin/booking-requests", tone: "hot" },
     { n: (data.bookings ?? []).filter((b: Row) => String(b.payment_status) === "awaiting_proof").length + (data.payments ?? []).filter((p: Row) => String(p.status) === "pending").length, label: pick("Payments to confirm", "مدفوعات تحتاج تأكيد"), to: "/admin/payments", tone: "amber" },
@@ -138,6 +147,8 @@ export function AdminProblems() {
     <div className="grid grid-cols-2 gap-3">{tilesToday.map(tile)}</div>
     {sectionHead(pick("Customers", "العملاء"))}
     <div className="grid grid-cols-2 gap-3">{tilesCustomers.map(tile)}</div>
+    {sectionHead(pick("Site visitors", "زوار الموقع"))}
+    <div className="grid grid-cols-3 gap-3">{tilesVisitors.map((t) => <div key={t.label} className="panel p-4"><div className="text-3xl font-bold text-primary">{t.n}</div><div className="mt-1 text-sm text-muted-foreground">{t.label}</div></div>)}</div>
     {sectionHead(pick("Latest activity", "آخر الأحداث"))}
     <div className="panel divide-y">{data.events.length === 0 && !loading ? <p className="p-4 text-center text-sm text-muted-foreground">{pick("No activity yet.", "لا توجد أحداث بعد.")}</p> : null}{data.events.map((e: Row) => <div key={String(e.id)} className="flex items-start justify-between gap-3 p-3 text-sm"><span className="min-w-0 flex-1"><b>{eventText(e)}</b></span><span className="shrink-0 text-xs text-muted-foreground">{e.created_at ? new Date(String(e.created_at)).toLocaleString() : "—"}</span></div>)}</div>
     <div className="mt-10 mb-6 flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-2xl font-bold">{pick("Problems", "المشاكل")}</h2><p className="mt-1 text-sm text-muted-foreground">{pick(`Orders count as stuck after ${STUCK_MINUTES} minutes without an update. Refreshes every minute.`, `الأوردر يعتبر واقف بعد ${STUCK_MINUTES} دقيقة بدون تحديث. بتتحدث كل دقيقة.`)}</p></div><Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={`me-1.5 size-4 ${loading ? "animate-spin" : ""}`} />{pick("Refresh", "تحديث")}</Button></div>
