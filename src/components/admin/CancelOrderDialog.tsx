@@ -34,7 +34,7 @@ export function CancelOrderDialog({ target, onClose, onDone }: { target: CancelT
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={close}>
+    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={close}>
       <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border bg-background p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
         <h3 className="text-lg font-bold">{pick("Cancel order", "إلغاء الأوردر")}</h3>
         {target.label ? <p className="mt-1 text-sm text-muted-foreground">{target.label}</p> : null}
