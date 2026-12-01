@@ -83,7 +83,7 @@ function AdminPaymentsArchive() {
   }), [rows, tasks, profiles]);
 
   const day = (v: any) => v ? fmtDate(String(v)) : "—";
-  const dayTime = (v: any) => v ? ${fmtDate(String(v))} · {formatTime(String(v))}` : "—";
+  const dayTime = (v: any) => v ? fmtDate(String(v)) + " · " + formatTime(String(v)) : "—";
 
   return <div className="space-y-6">
     <div className="flex items-center gap-3"><Archive className="size-6 text-primary" /><div><h1 className="text-2xl font-bold">{pick("Payments archive", "أرشيف المدفوعات")}</h1><p className="text-sm text-muted-foreground">{pick("Every recorded payment with its method, order and confirmation dates.", "كل دفعة مسجلة مع طريقتها وأوردرها وتواريخها.")}</p></div><Badge variant="secondary" className="ms-auto">{filtered.length}</Badge></div>
