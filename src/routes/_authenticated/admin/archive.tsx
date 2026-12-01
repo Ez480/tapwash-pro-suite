@@ -9,13 +9,13 @@ import { OrderTimeline } from "@/components/admin/OrderTimeline";
 import { DeleteOrderDialog } from "@/components/admin/DeleteOrderDialog";
 import { useI18n } from "@/lib/i18n";
 
-export const Route = createFileRoute("/_authenticated/admin/archive")({ component: AdminArchive });
+export const Route = createFileRoute("/_authenticated/admin/archive")({ validateSearch: (search: Record<string, unknown>) => ({ q: typeof search["q"] === "string" ? search["q"] : undefined }), component: AdminArchive });
 
 function AdminArchive(){
  const {pick}=useI18n();
  const [deleteTarget,setDeleteTarget]=useState<{taskId:string;label?:string}|null>(null);
  const [lookups,setLookups]=useState<{profiles:any[];bookings:any[]}>({profiles:[],bookings:[]});
- const [date,setDate]=useState(""); const [search,setSearch]=useState(""); const [rows,setRows]=useState<any[]>([]); const [loading,setLoading]=useState(false);
+ const initialQ=(Route.useSearch as any)().q??""; const [date,setDate]=useState(""); const [search,setSearch]=useState(initialQ); const [rows,setRows]=useState<any[]>([]); const [loading,setLoading]=useState(false);
  const openLocation=(address:any,url:any,lat?:any,lng?:any)=>{const target=url||(lat!=null&&lng!=null?`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`:address?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`:"");if(target)window.open(target,"_blank","noopener,noreferrer");};
  const profile=(id:any)=>lookups.profiles.find((p:any)=>String(p.id)===String(id)); const bookingById=(id:any)=>lookups.bookings.find((b:any)=>String(b.id)===String(id));
  const employeeName=(x:any)=>profile(x.employee_id)?.full_name||x.employee_name||x.assigned_employee_name||x.employee_full_name||"—";

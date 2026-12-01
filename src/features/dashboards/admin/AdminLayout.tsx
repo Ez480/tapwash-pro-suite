@@ -46,6 +46,7 @@ export function AdminLayout() {
     { to: "/admin/packages", label: pick("Packages", "الباقات"), icon: Package },
     { to: "/admin/offers", label: pick("Offers", "العروض"), icon: Gift },
     { to: "/admin/payments", label: pick("Payments", "المدفوعات"), icon: BadgeDollarSign },
+    { to: "/admin/payments-archive", label: pick("Payments archive", "أرشيف المدفوعات"), icon: Archive },
     { to: "/admin/employees", label: pick("Employees", "الموظفون"), icon: UserSquare },
     { to: "/admin/employee-monitor", label: pick("Employee monitor", "مونيتور الموظفين"), icon: ClipboardCheck },
     { to: "/admin/notifications", label: pick("Notifications", "الإشعارات"), icon: Bell },
