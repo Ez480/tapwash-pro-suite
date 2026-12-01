@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { useMySubscription } from "@/lib/data";
 import { QUIRKFY_LOGO } from "@/components/app/quirkfyLogo";
 
-export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards?: any[]; customerName?: string | null; remaining: number }) {
+export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards?: any[]; customerName?: string | null; remaining: number | null }) {
   const card = cards?.[0];
   const active = String(card?.status ?? "active").toLowerCase() === "active";
   const { data: subscription } = useMySubscription(card?.customer_id);
@@ -45,7 +45,7 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
             </div>
             <div className="shrink-0 text-end">
               <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Washes left</p>
-              <p className="mt-0.5 text-sm font-black text-foreground">{remaining.toLocaleString("en-US")}</p>
+              <p className="mt-0.5 text-sm font-black text-foreground">{remaining == null ? "—" : remaining.toLocaleString("en-US")}</p>
             </div>
           </div>
         </div>
