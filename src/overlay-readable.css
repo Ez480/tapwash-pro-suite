@@ -5,7 +5,7 @@ html:root:root [role="alertdialog"],
 html:root:root [role="menu"],
 html:root:root [role="listbox"],
 html:root:root [data-sonner-toast] {
-  background-color: color-mix(in oklch, var(--color-card) 97%, transparent) !important;
+  background-color: var(--color-card) !important;
   background-image: linear-gradient(135deg, color-mix(in oklch, var(--color-primary) 7%, transparent), transparent 60%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
   backdrop-filter: blur(24px) saturate(140%) !important;
@@ -13,7 +13,7 @@ html:root:root [data-sonner-toast] {
 html:root:root [role="dialog"].public-menu-glass,
 html:root:root [role="dialog"].mobile-menu-glass,
 html:root:root .mobile-menu-glass {
-  background-color: color-mix(in oklch, var(--color-card) 95%, transparent) !important;
+  background-color: color-mix(in oklch, var(--color-card) 98%, transparent) !important;
   background-image: linear-gradient(135deg, color-mix(in oklch, var(--color-primary) 9%, transparent), transparent 55%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
   backdrop-filter: blur(24px) saturate(140%) !important;
@@ -21,7 +21,7 @@ html:root:root .mobile-menu-glass {
 html:root:root.dark [role="dialog"].public-menu-glass,
 html:root:root.dark [role="dialog"].mobile-menu-glass,
 html:root:root.dark .mobile-menu-glass {
-  background-color: rgba(11, 21, 54, .94) !important;
+  background-color: rgba(11, 21, 54, .98) !important;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 35%) !important;
 }
 html:root:root .app-topbar-glass,
@@ -30,7 +30,7 @@ html:root:root .site-header-glass,
 html:root:root .tapwash-employee-dock,
 html:root:root .admin-nav-glass,
 html:root:root .employee-nav-glass {
-  background-color: color-mix(in oklch, var(--color-card) 94%, transparent) !important;
+  background-color: color-mix(in oklch, var(--color-card) 97%, transparent) !important;
   background-image: none !important;
   -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
   backdrop-filter: blur(24px) saturate(140%) !important;
