@@ -2,12 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 
 type Row = any;
-type Data = { tasks: Row[]; payments: Row[]; requests: Row[]; support: Row[]; messages: Row[]; presence: Row[]; roles: Row[]; profiles: Row[] };
+type Data = { tasks: Row[]; payments: Row[]; requests: Row[]; support: Row[]; messages: Row[]; presence: Row[]; roles: Row[]; profiles: Row[]; bookings: Row[]; visitors: Row[]; events: Row[] };
 type Kind = "orders" | "payments" | "support" | "staff";
 type Problem = { key: string; kind: Kind; title: string; sub: string; to: string; toLabel: string; urgent?: boolean };
 
@@ -21,11 +22,11 @@ export function AdminProblems() {
   const [filter, setFilter] = useState<"all" | Kind>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [data, setData] = useState<Data>({ tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [] });
+  const [data, setData] = useState<Data>({ tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [] });
 
   const load = useCallback(async () => {
     setLoading(true);
-    const names = ["tasks", "payments", "requests", "support", "messages", "presence", "roles", "profiles"];
+    const names = ["tasks", "payments", "requests", "support", "messages", "presence", "roles", "profiles", "bookings", "visitors", "events"];
     const results = await Promise.all([
       db.from("employee_tasks").select("*").order("updated_at", { ascending: false }).limit(300),
       db.from("payments").select("*").order("created_at", { ascending: false }).limit(300),
@@ -34,9 +35,12 @@ export function AdminProblems() {
       db.from("customer_messages").select("*").eq("is_read", false).order("created_at", { ascending: false }).limit(200),
       db.from("employee_presence").select("*").limit(500),
       db.from("user_roles").select("user_id").eq("role", "employee"),
-      db.from("profiles").select("id,full_name").limit(2000),
+      db.from("profiles").select("id,full_name,created_at").limit(2000),
+      db.from("booking_requests").select("id,status,payment_status,payment_method,created_at").order("created_at", { ascending: false }).limit(300),
+      db.from("user_presence").select("user_id,last_seen_at").limit(500),
+      db.from("order_events").select("id,task_id,action,to_value,note,created_at").order("created_at", { ascending: false }).limit(12),
     ]);
-    const next: any = { tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [] };
+    const next: any = { tasks: [], payments: [], requests: [], support: [], messages: [], presence: [], roles: [], profiles: [], bookings: [], visitors: [], events: [] };
     const errors: string[] = [];
     results.forEach((r: any, i: number) => { next[names[i]!] = r.data ?? []; if (r.error) errors.push(String(r.error.message)); });
     setData(next);
@@ -85,6 +89,31 @@ export function AdminProblems() {
     return out;
   }, [data, pick]);
 
+  const cairoToday = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+  const isToday = (v: any) => Boolean(v) && new Date(String(v)).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }) === cairoToday;
+  const nowMs = Date.now();
+  const in10Days = nowMs + 10 * 24 * 60 * 60 * 1000;
+  const openTasks = (data.tasks ?? []).filter((t: Row) => OPEN_TASK.includes(String(t.status ?? "").toLowerCase()));
+  const tilesAction: { n: number; label: string; to: string; tone: string }[] = [
+    { n: (data.bookings ?? []).filter((b: Row) => String(b.status) === "pending").length, label: pick("Pending booking requests", "طلبات حجز معلقة"), to: "/admin/booking-requests", tone: "hot" },
+    { n: (data.bookings ?? []).filter((b: Row) => String(b.payment_status) === "awaiting_proof").length + (data.payments ?? []).filter((p: Row) => String(p.status) === "pending").length, label: pick("Payments to confirm", "مدفوعات تحتاج تأكيد"), to: "/admin/payments", tone: "amber" },
+    { n: (data.requests ?? []).filter((r: Row) => String(r.status) === "pending").length, label: pick("Subscription requests", "طلبات اشتراك"), to: "/admin/payments", tone: "amber" },
+    { n: (data.messages ?? []).length, label: pick("Support messages", "رسائل دعم"), to: "/admin/messages", tone: "blue" },
+  ];
+  const tilesToday: { n: number; label: string; to: string; tone: string }[] = [
+    { n: (data.tasks ?? []).filter((t: Row) => String(t.status ?? "").toLowerCase() === "completed" && isToday(t.updated_at ?? t.created_at)).length, label: pick("Completed today", "تم اليوم"), to: "/admin/live-orders", tone: "green" },
+    { n: openTasks.filter((t: Row) => t.scheduled_at && isToday(t.scheduled_at)).length, label: pick("Executing today", "قيد التنفيذ اليوم"), to: "/admin/live-orders", tone: "blue" },
+    { n: openTasks.filter((t: Row) => t.scheduled_at && new Date(String(t.scheduled_at)).getTime() > nowMs && new Date(String(t.scheduled_at)).getTime() <= in10Days).length, label: pick("Scheduled in 10 days", "مجدولة خلال 10 أيام"), to: "/admin/scheduled-orders", tone: "" },
+    { n: openTasks.filter((t: Row) => String(t.status ?? "").toLowerCase() === "in_progress").length, label: pick("In progress now", "جارية الآن"), to: "/admin/live-orders", tone: "blue" },
+  ];
+  const tilesCustomers: { n: number; label: string; to: string; tone: string }[] = [
+    { n: (data.profiles ?? []).filter((p: Row) => isToday(p.created_at)).length, label: pick("New customers today", "عملاء جدد اليوم"), to: "/admin/customers", tone: "" },
+    { n: (data.visitors ?? []).filter((v: Row) => nowMs - new Date(String(v.last_seen_at)).getTime() < 5 * 60 * 1000).length, label: pick("Active now", "نشطون الآن"), to: "/admin/customer-monitor", tone: "green" },
+  ];
+  const tileTone = (tone: string) => tone === "hot" ? "border-destructive/40 bg-destructive/5 text-destructive" : tone === "amber" ? "text-amber-600" : tone === "blue" ? "text-primary" : tone === "green" ? "text-green-600" : "";
+  const tile = (t: { n: number; label: string; to: string; tone: string }) => <Link key={t.label} to={t.to as any} className={`panel block p-4 transition hover:border-primary/40 ${t.tone === "hot" ? "border-destructive/40 bg-destructive/5" : ""}`}><div className={`text-3xl font-bold ${tileTone(t.tone)}`}>{t.n}</div><div className="mt-1 text-sm text-muted-foreground">{t.label}</div></Link>;
+  const sectionHead = (title: string, n?: number) => <div className="mt-6 mb-2 flex items-center gap-2"><h3 className="text-sm font-bold">{title}</h3>{n !== undefined ? <Badge variant="secondary">{n}</Badge> : null}<div className="h-px flex-1 bg-border" /></div>;
+  const eventText = (e: Row) => { const note = e.note ? ` · ${e.note}` : ""; return pick(`${e.action ?? "update"}${e.to_value ? " → " + e.to_value : ""}`, `${e.action ?? "تحديث"}${e.to_value ? " → " + e.to_value : ""}`) + note; };
   const count = (k: Kind) => problems.filter((p) => p.kind === k).length;
   const shown = problems.filter((p) => filter === "all" || p.kind === filter);
   const tabs: { id: "all" | Kind; label: string }[] = [
@@ -102,7 +131,16 @@ export function AdminProblems() {
   ];
 
   return <div>
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-2xl font-bold">{pick("Problems", "المشاكل")}</h2><p className="mt-1 text-sm text-muted-foreground">{pick(`Orders count as stuck after ${STUCK_MINUTES} minutes without an update. Refreshes every minute.`, `الأوردر يعتبر واقف بعد ${STUCK_MINUTES} دقيقة بدون تحديث. بتتحدث كل دقيقة.`)}</p></div><Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={`me-1.5 size-4 ${loading ? "animate-spin" : ""}`} />{pick("Refresh", "تحديث")}</Button></div>
+    <div className="mb-6"><h2 className="font-display text-2xl font-bold">{pick("Dashboard", "لوحة الإدارة")}</h2><p className="mt-1 text-sm text-muted-foreground">{pick("Live status of requests, orders and customers. Tap any number to open its list.", "حالة الطلبات والأوردرات والعملاء لحظة بلحظة. اضغط على أي رقم لفتح قائمته.")}</p></div>
+    {sectionHead(pick("Needs action", "يحتاج إجراء"), tilesAction.reduce((a, t) => a + t.n, 0))}
+    <div className="grid grid-cols-2 gap-3">{tilesAction.map(tile)}</div>
+    {sectionHead(pick("Today", "حركة اليوم"))}
+    <div className="grid grid-cols-2 gap-3">{tilesToday.map(tile)}</div>
+    {sectionHead(pick("Customers", "العملاء"))}
+    <div className="grid grid-cols-2 gap-3">{tilesCustomers.map(tile)}</div>
+    {sectionHead(pick("Latest activity", "آخر الأحداث"))}
+    <div className="panel divide-y">{data.events.length === 0 && !loading ? <p className="p-4 text-center text-sm text-muted-foreground">{pick("No activity yet.", "لا توجد أحداث بعد.")}</p> : null}{data.events.map((e: Row) => <div key={String(e.id)} className="flex items-start justify-between gap-3 p-3 text-sm"><span className="min-w-0 flex-1"><b>{eventText(e)}</b></span><span className="shrink-0 text-xs text-muted-foreground">{e.created_at ? new Date(String(e.created_at)).toLocaleString() : "—"}</span></div>)}</div>
+    <div className="mt-10 mb-6 flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-2xl font-bold">{pick("Problems", "المشاكل")}</h2><p className="mt-1 text-sm text-muted-foreground">{pick(`Orders count as stuck after ${STUCK_MINUTES} minutes without an update. Refreshes every minute.`, `الأوردر يعتبر واقف بعد ${STUCK_MINUTES} دقيقة بدون تحديث. بتتحدث كل دقيقة.`)}</p></div><Button variant="outline" onClick={() => void load()} disabled={loading}><RefreshCw className={`me-1.5 size-4 ${loading ? "animate-spin" : ""}`} />{pick("Refresh", "تحديث")}</Button></div>
     {error ? <div className="mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</div> : null}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{cards.map((c) => <div key={c.kind} className="panel p-4"><div className={`text-3xl font-bold ${c.color}`}>{count(c.kind)}</div><div className="mt-1 text-sm text-muted-foreground">{c.label}</div></div>)}</div>
     <div className="mt-5 flex gap-2 overflow-x-auto pb-1">{tabs.map((tab) => <button key={tab.id} type="button" onClick={() => setFilter(tab.id)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${filter === tab.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>{tab.label}</button>)}</div>
