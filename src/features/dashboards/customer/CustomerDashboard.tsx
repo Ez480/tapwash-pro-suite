@@ -20,10 +20,11 @@ type EmployeeInfo = { employee_id: string | null; job_title: string | null; full
 const orderStages = [
   { key: "pending", en: "Your order has been received", ar: "تم استلام طلبك", icon: "📥" },
   { key: "confirmed", en: "Your order has been confirmed", ar: "تم تأكيد طلبك", icon: "✅" },
-  { key: "picked_up", en: "Your car has been received", ar: "تم استلام سيارتك", icon: "🔑" }, { key: "on_the_way", en: "TapWash is on the way", ar: "TapWash في الطريق", icon: "🚗" },
-  { key: "arrived", en: "TapWash has arrived", ar: "تم وصول TapWash", icon: "📍" },
+  { key: "on_the_way", en: "TapWash is on the way", ar: "TapWash في الطريق", icon: "🚗" },
+  { key: "arrived", en: "TapWash has arrived", ar: "تم الوصول", icon: "📍" },
+  { key: "picked_up", en: "Your car has been received", ar: "تم استلام سيارتك", icon: "🔑" },
   { key: "in_progress", en: "Service has started", ar: "بدء التنفيذ", icon: "✨" },
-  { key: "completed", en: "Delivered and complete", ar: "تم التسليم وإنهاء طلبك", icon: "🏁" },
+  { key: "completed", en: "Finished", ar: "تم الانتهاء", icon: "🏁" },
 ];
 const activationStages = [
   { key: "received", en: "Your request has been received", ar: "تم استلام طلبك", icon: "📥" },
