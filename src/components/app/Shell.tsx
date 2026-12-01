@@ -99,9 +99,6 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
       "html.dark body .public-menu-glass{background:rgba(28,30,34,.52)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f4f7!important}",
       "html body .public-menu-glass>button{display:none!important}",
       "html body .public-menu-glass nav a.bg-primary{background-color:var(--color-primary)!important;border-color:transparent!important}",
-      "html body .public-menu-glass nav a:not(.bg-primary){border-radius:0!important}",
-      "html body .public-menu-glass nav a{border-bottom:1px solid rgba(15,23,42,.12)!important}",
-      "html.dark body .public-menu-glass nav a{border-bottom:1px solid rgba(255,255,255,.14)!important}",
     ].join("\n");
   },[]);
   const line=dark?"1px solid rgba(255,255,255,.14)":"1px solid rgba(15,23,42,.12)";
@@ -123,7 +120,7 @@ export function AdminNav({items,mode="all"}:{items:{to:string;label:string;icon:
     {mode!=="desktop"&&<div className="lg:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={pick("Open admin menu","فتح قائمة الإدارة")} className="border-white/30 bg-primary text-white hover:bg-primary/90"><span className="text-xl leading-none">☰</span></Button></SheetTrigger>
-        <SheetContent side={dir==="rtl"?"right":"left"} className="public-menu-glass isolate flex w-[min(88vw,320px)] flex-col overflow-hidden border-0 p-5 shadow-lg">
+        <SheetContent side={dir==="rtl"?"right":"left"} className="public-menu-glass admin-menu-sheet isolate flex w-[min(88vw,320px)] flex-col overflow-hidden border-0 p-5 shadow-lg">
           {brandMobile}<div className="flex-1 overflow-y-auto overscroll-contain">{renderLinks(()=>setOpen(false))}</div>
         </SheetContent>
       </Sheet>
