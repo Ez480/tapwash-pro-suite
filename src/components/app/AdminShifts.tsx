@@ -25,7 +25,7 @@ export function AdminShifts() {
     const [emp, sh, tk] = await Promise.all([
       (supabase as any).rpc("admin_list_employees"),
       (supabase as any).from("employee_shifts").select("*").gte("started_at", start).lte("started_at", end).order("started_at", { ascending: false }),
-      (supabase as any).from("employee_tasks").select("id,employee_id,status,payment_method,collection_amount,amount,created_at,scheduled_at").or(`and(scheduled_at.gte.${start},scheduled_at.lte.${end}),and(scheduled_at.is.null,created_at.gte.${start},created_at.lte.${end})`),
+      (supabase as any).from("employee_tasks").select("id,employee_id,status,payment_method,collection_amount,created_at,scheduled_at").or(`and(scheduled_at.gte.${start},scheduled_at.lte.${end}),and(scheduled_at.is.null,created_at.gte.${start},created_at.lte.${end})`),
     ]);
     setEmployees((emp.data ?? []).filter((e: any) => e.user_id && e.status !== "inactive"));
     setShiftError(!!sh.error);
@@ -50,7 +50,7 @@ export function AdminShifts() {
       userId: e.user_id, name: e.full_name || e.email || "—",
       shift: shifts.find((s: any) => s.employee_id === e.user_id && !s.ended_at) ?? null,
       orders: mine.length,
-      collection: done.reduce((sum: number, t: any) => sum + Number(t.collection_amount ?? t.amount ?? 0), 0),
+      collection: done.reduce((sum: number, t: any) => sum + Number(t.collection_amount ?? 0), 0),
       cash: mine.filter((t: any) => t.payment_method === "cash").length,
       electronic: mine.filter((t: any) => t.payment_method && t.payment_method !== "cash").length,
     };
