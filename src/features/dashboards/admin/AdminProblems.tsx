@@ -119,7 +119,7 @@ export function AdminProblems() {
     { n: (data.profiles ?? []).filter((p: Row) => isToday(p.created_at)).length, label: pick("New customers today", "عملاء جدد اليوم"), to: "/admin/customers", tone: "" },
     { n: (data.visitors ?? []).filter((v: Row) => nowMs - new Date(String(v.last_seen_at)).getTime() < 5 * 60 * 1000).length, label: pick("Active now", "نشطون الآن"), to: "/admin/customer-monitor", tone: "green" },
   ];
-  const tileTone = (tone: string) => tone === "hot" ? "border-destructive/40 bg-destructive/5 text-destructive" : tone === "amber" ? "text-amber-600" : tone === "blue" ? "text-primary" : tone === "green" ? "text-green-600" : "";
+  const tileTone = (tone: string) => tone === "hot" ? "text-destructive" : tone === "amber" ? "text-amber-600" : tone === "blue" ? "text-primary" : tone === "green" ? "text-green-600" : "";
   const tile = (t: { n: number; label: string; to: string; tone: string }) => <Link key={t.label} to={t.to as any} className={`panel block p-4 transition hover:border-primary/40 ${t.tone === "hot" ? "border-destructive/40 bg-destructive/5" : ""}`}><div className={`text-3xl font-bold ${tileTone(t.tone)}`}>{t.n}</div><div className="mt-1 text-sm text-muted-foreground">{t.label}</div></Link>;
   const sectionHead = (title: string, n?: number) => <div className="mt-6 mb-2 flex items-center gap-2"><h3 className="text-sm font-bold">{title}</h3>{n !== undefined ? <Badge variant="secondary">{n}</Badge> : null}<div className="h-px flex-1 bg-border" /></div>;
   const eventText = (e: Row) => { const note = e.note ? ` · ${e.note}` : ""; return pick(`${e.action ?? "update"}${e.to_value ? " → " + e.to_value : ""}`, `${e.action ?? "تحديث"}${e.to_value ? " → " + e.to_value : ""}`) + note; };
