@@ -22,8 +22,9 @@ type Point = { lat: number; lng: number };
 type Employee = { id: string; full_name: string };
 type DeliveryLog = { id: string; task_id: string; previous_status: string; new_status: string; changed_by: string; changed_at: string };
 const DELIVERY_STATES = [
-  { value: "picked_up", label: "تم الاستلام" },
   { value: "on_the_way", label: "في الطريق" },
+  { value: "arrived", label: "تم الوصول" },
+  { value: "picked_up", label: "تم استلام السيارة" },
   { value: "delivered", label: "تم التسليم" },
   { value: "cancelled", label: "إلغاء" },
 ];
@@ -128,7 +129,7 @@ function LiveOrdersPage() {
   const etaMinutes = distance == null ? null : Math.max(2, Math.round(distance / 30 * 60));
   const selectedLogs = logs.filter(log => log.task_id === selected).slice(0, 10);
   const statusLabel = (value: string) => ({ pending: "قيد الانتظار", accepted: "تم الاستلام", in_progress: "جاري التنفيذ", completed: "مكتمل" } as Record<string, string>)[value] ?? value;
-  const deliveryLabel = (value: string) => ({ not_started: "لم يبدأ", picked_up: "تم الاستلام", on_the_way: "في الطريق", delivered: "تم التسليم", cancelled: "ملغي" } as Record<string, string>)[value] ?? value;
+  const deliveryLabel = (value: string) => ({ not_started: "لم يبدأ", on_the_way: "في الطريق", arrived: "تم الوصول", picked_up: "تم استلام السيارة", delivered: "تم التسليم", cancelled: "ملغي" } as Record<string, string>)[value] ?? value;
 
   const isFinished = (task: Task) => ["completed", "cancelled"].includes(String(task["status"]));
   const setDeliveryStatus = async (task: Task, nextStatus: string) => {
