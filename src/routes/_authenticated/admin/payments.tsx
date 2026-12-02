@@ -54,7 +54,7 @@ function AdminPayments() {
     if (!requestId || String(row["status"] ?? "") !== "pending" || String(row["payment_status"] ?? "") !== "pending") return;
     if (!window.confirm(pick("Cancel this payment request? The customer can send a new one.", "إلغاء طلب الدفع ده؟ العميل يقدر يبعت طلب جديد."))) return;
     const now = new Date().toISOString();
-    const { error: requestError } = await (supabase as any).from("subscription_requests").update({ status: "cancelled", payment_status: "cancelled", updated_at: now }).eq("id", requestId).eq("status", "pending").eq("payment_status", "pending");
+    const { error: requestError } = await (supabase as any).from("subscription_requests").update({ status: "cancelled", updated_at: now }).eq("id", requestId).eq("status", "pending").eq("payment_status", "pending");
     if (requestError) return void toast.error(friendlyError(requestError.message));
     const { error: paymentError } = await (supabase as any).from("payments").update({ status: "cancelled" }).eq("reference", "subscription_request:" + requestId).eq("status", "pending");
     if (paymentError) return void toast.error(friendlyError(paymentError.message));
