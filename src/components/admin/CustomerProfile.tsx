@@ -24,6 +24,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const [subs, setSubs] = useState<Row[]>([]);
   const [log, setLog] = useState<Row[]>([]);
   const [logReady, setLogReady] = useState(true);
+  const [cardBlocked, setCardBlocked] = useState(false);
   const [loading, setLoading] = useState(false);
   const id = customer ? String(customer.id) : "";
 
@@ -32,15 +33,17 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
     let alive = true;
     setTab("updates"); setLoading(true);
     void (async () => {
-      const [c, t, s, l] = await Promise.all([
+      const [c, t, s, l, nc] = await Promise.all([
         db.from("cars").select("*").eq("customer_id", id),
         db.from("employee_tasks").select("*").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
         db.from("subscriptions").select("*, packages(title_en,title_ar)").eq("customer_id", id).order("created_at", { ascending: false }),
         db.from("customer_change_log").select("*").eq("customer_id", id).order("created_at", { ascending: false }).limit(100),
+        db.from("nfc_cards").select("status").eq("customer_id", id),
       ]);
       if (!alive) return;
       setCars(c.data ?? []); setTasks(t.data ?? []); setSubs(s.data ?? []); setLog(l.data ?? []);
       setLogReady(!l.error);
+      setCardBlocked(((nc.data ?? []) as Row[]).some((x) => x.status === "blocked"));
       setLoading(false);
     })();
     return () => { alive = false; };
@@ -64,7 +67,8 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   };
   const details = (e: Row) => e.action === "update" ? Object.entries(e.changes ?? {}).map(([k, v]: [string, any]) => ({ k, from: v?.from, to: v?.to })) : [];
   const orders = tasks.filter((t) => !["completed", "cancelled"].includes(String(t.status ?? "").toLowerCase()));
-  const scheduledTasks = orders.filter((t) => t.scheduled_at && new Date(String(t.scheduled_at)).getTime() > Date.now() && ["pending", "accepted", "scheduled"].includes(String(t.status ?? "pending").toLowerCase()));
+  const scheduledTasks = orders.filter((t) => t.scheduled_at).sort((a, b) => new Date(String(a.scheduled_at)).getTime() - new Date(String(b.scheduled_at)).getTime());
+  const cairoDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { numberingSystem: "latn", timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
   const otherOrders = orders.filter((t) => !scheduledTasks.includes(t));
   const archivedTasks = tasks.filter((t) => ["completed", "cancelled"].includes(String(t.status ?? "").toLowerCase()));
   const activeSubs = subs.filter((s) => String(s.status) === "active");
@@ -78,7 +82,9 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   ];
   const subRow = (s: Row) => { const pkg = s.packages as Row; return <div key={String(s.id)} className="rounded-xl border p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>{pkg ? pick(pkg.title_en ?? "", pkg.title_ar ?? "") : "—"}</b><Badge variant={String(s.status) === "active" ? "default" : "outline"}>{String(s.status)}</Badge></div><div className="mt-1 text-muted-foreground">{pick("Washes", "الغسلات")}: {String(s.used_washes ?? 0)} / {String(s.total_washes ?? 0)} · {pick("Ends", "ينتهي")}: {s.end_date ? fmtDate(String(s.end_date)) : "—"}</div></div>; };
   const taskRow = (t: Row) => <div key={String(t.id)} className="rounded-xl border p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{t.created_at ? fmtDate(String(t.created_at)) : "—"} · {Number(t.collection_amount ?? t.amount ?? 0).toFixed(2)} EGP · {t.payment_status ?? "—"}</div></div>;
-  const scheduledTaskRow = (t: Row) => <div key={String(t.id)} className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{pick("Scheduled for", "مجدول في")}: {t.scheduled_at ? new Date(String(t.scheduled_at)).toLocaleString() : "—"}</div></div>;
+  const cardStopped = cardBlocked ? <Badge variant="destructive">{pick("Card stopped", "الكارت متوقف")}</Badge> : null;
+  const scheduledTable = <div className="overflow-x-auto rounded-xl border"><table className="w-full text-sm"><thead><tr className="bg-muted text-xs text-muted-foreground"><th className="p-2 text-start">{pick("Order", "رقم الأوردر")}</th><th className="p-2 text-start">{pick("Scheduled for", "مجدول في")}</th><th className="p-2 text-start">{pick("Status", "الحالة")}</th></tr></thead><tbody>{scheduledTasks.map((t) => <tr key={String(t.id)} className="border-t"><td className="p-2 font-bold"><Link to="/admin/scheduled-orders" search={{ date: cairoDay(String(t.scheduled_at)), q: String(t.serial_number ?? t.id) }} className="text-primary underline">#{t.serial_number ?? String(t.id).slice(0, 8)}</Link></td><td className="p-2 text-muted-foreground">{new Date(String(t.scheduled_at)).toLocaleString()}</td><td className="p-2"><div className="flex flex-wrap items-center gap-1"><Badge variant="outline">{String(t.status ?? "pending")}</Badge>{cardStopped}</div></td></tr>)}</tbody></table></div>;
+  const archivedRow = (t: Row) => <Link key={String(t.id)} to="/admin/archive" search={{ q: String(t.serial_number ?? t.id) }} className="block rounded-xl border p-3 text-sm hover:bg-muted"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{t.created_at ? fmtDate(String(t.created_at)) : "—"} · {Number(t.collection_amount ?? t.amount ?? 0).toFixed(2)} EGP · {t.payment_status ?? "—"}</div></Link>;
   const empty = (txt: string) => <p className="rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">{txt}</p>;
 
   return <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -89,6 +95,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
             {customer.avatar_url ? <img src={String(customer.avatar_url)} alt="" className="size-12 rounded-full object-cover" /> : <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-bold text-primary">{String(customer.full_name ?? "—").trim().charAt(0) || "—"}</span>}
             <span className="min-w-0 flex-1 text-start"><span className="block truncate text-lg">{customer.full_name || "—"}</span><span className="block truncate text-xs font-normal text-muted-foreground" dir="ltr">{[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}</span></span>
             <Badge variant={customer.status === "active" ? "default" : "destructive"}>{customer.status === "active" ? pick("Active", "نشط") : pick("Suspended", "موقوف")}</Badge>
+            {cardStopped}
           </DialogTitle>
           <DialogDescription className="text-start">{[customer.address_text, pick("Joined", "انضم") + " " + (customer.created_at ? fmtDate(String(customer.created_at)) : "—")].filter(Boolean).join(" · ")}</DialogDescription>
         </DialogHeader>
@@ -107,9 +114,9 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
           </div>)}
         </div> : null}
         {tab === "cars" ? <div className="space-y-2">{cars.length === 0 && !loading ? empty(pick("No cars.", "مفيش سيارات.")) : null}{cars.map((c) => <div key={String(c.id)} className="rounded-xl border p-3 text-sm"><b>{[c.brand, c.model].filter(Boolean).join(" ") || "—"}</b><div className="mt-1 text-muted-foreground">{pick("Color", "اللون")}: {val(c.color)} · {pick("Plate", "اللوحة")}: {val(c.plate_number)}{c.notes ? ` · ${c.notes}` : ""}</div></div>)}</div> : null}
-        {tab === "orders" ? <div className="space-y-2">{orders.length === 0 && !loading ? empty(pick("No open orders.", "مفيش أوردرات مفتوحة.")) : null}{scheduledTasks.length > 0 ? <div className="space-y-2"><p className="text-xs font-bold text-muted-foreground">{pick("Scheduled orders", "أوردرات مجدولة")}</p>{scheduledTasks.map(scheduledTaskRow)}</div> : null}{otherOrders.map(taskRow)}</div> : null}
+        {tab === "orders" ? <div className="space-y-2">{orders.length === 0 && !loading ? empty(pick("No open orders.", "مفيش أوردرات مفتوحة.")) : null}{scheduledTasks.length > 0 ? <div className="space-y-2"><p className="text-xs font-bold text-muted-foreground">{pick("Scheduled orders", "أوردرات مجدولة")}</p>{scheduledTable}</div> : null}{otherOrders.map(taskRow)}</div> : null}
         {tab === "subscription" ? <div className="space-y-2">{activeSubs.length === 0 && !loading ? empty(pick("No active subscription.", "مفيش اشتراك نشط.")) : null}{activeSubs.map(subRow)}</div> : null}
-        {tab === "archive" ? <div className="space-y-2">{archivedSubs.length === 0 && archivedTasks.length === 0 && !loading ? empty(pick("Nothing archived for this customer.", "مفيش أرشيف للعميل ده.")) : null}{archivedSubs.map(subRow)}{archivedTasks.map(taskRow)}<Button asChild variant="outline" className="w-full"><Link to="/admin/archive">{pick("Open the full archive", "فتح الأرشيف الكامل")}</Link></Button></div> : null}
+        {tab === "archive" ? <div className="space-y-2">{archivedSubs.length === 0 && archivedTasks.length === 0 && !loading ? empty(pick("Nothing archived for this customer.", "مفيش أرشيف للعميل ده.")) : null}{archivedSubs.map(subRow)}{archivedTasks.map(archivedRow)}<Button asChild variant="outline" className="w-full"><Link to="/admin/archive">{pick("Open the full archive", "فتح الأرشيف الكامل")}</Link></Button></div> : null}
         <ResetLinkButton email={customer.email as string | null} />
       </> : null}
     </DialogContent>

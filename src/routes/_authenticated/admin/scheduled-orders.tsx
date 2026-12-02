@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useAdminTable } from "@/lib/data";
 
-export const Route = createFileRoute("/_authenticated/admin/scheduled-orders")({ component: AdminScheduledOrders });
+export const Route = createFileRoute("/_authenticated/admin/scheduled-orders")({ validateSearch: (search: Record<string, unknown>) => ({ q: typeof search["q"] === "string" ? search["q"] : undefined, date: typeof search["date"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search["date"]) ? search["date"] : undefined }), component: AdminScheduledOrders });
 
 function cairoToday() {
   return new Intl.DateTimeFormat("en-CA", { numberingSystem: "latn", timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -26,9 +26,10 @@ function cairoDayBounds(date: string) {
 
 function AdminScheduledOrders() {
   const { pick, fmtDate } = useI18n();
-  const [selectedDate, setSelectedDate] = useState(cairoToday());
+  const initialSearch = (Route.useSearch as any)();
+  const [selectedDate, setSelectedDate] = useState(initialSearch.date ?? cairoToday());
   const [tasks, setTasks] = useState<any[]>([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState<string>(initialSearch.q ?? "");
   const [loading, setLoading] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<CancelTarget>(null);
   const reloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
