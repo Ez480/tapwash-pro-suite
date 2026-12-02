@@ -58,6 +58,13 @@ function AdminPayments() {
     if (requestError) return void toast.error(friendlyError(requestError.message));
     const { error: paymentError } = await (supabase as any).from("payments").update({ status: "cancelled" }).eq("reference", "subscription_request:" + requestId).eq("status", "pending");
     if (paymentError) return void toast.error(friendlyError(paymentError.message));
+    const { data: linkedSubs, error: subError } = await (supabase as any).from("subscriptions").update({ status: "cancelled", updated_at: now }).eq("request_id", requestId).eq("status", "pending").select("id");
+    if (subError) return void toast.error(friendlyError(subError.message));
+    const subIds = ((linkedSubs ?? []) as any[]).map((x) => x.id);
+    if (subIds.length) {
+      const { error: subPayError } = await (supabase as any).from("payments").update({ status: "cancelled" }).in("subscription_id", subIds).eq("status", "pending");
+      if (subPayError) return void toast.error(friendlyError(subPayError.message));
+    }
     toast.success(pick("Payment request cancelled.", "تم إلغاء طلب الدفع."));
     refresh();
   };
