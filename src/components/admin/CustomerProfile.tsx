@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,9 +75,9 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
     if (data === "not_cancellable") { toast.error(pick("This package is already cancelled or expired.", "الباقة دي اتلغت أو انتهت قبل كده.")); closeCancel(); setReload((n) => n + 1); return; }
     toast.error(pick("Could not cancel the package.", "تعذر إلغاء الباقة."));
   };
-  const cancelDialog = cancelSub && typeof document !== "undefined" ? createPortal(
-    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={closeCancel}>
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border bg-background p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+  const cancelDialog = cancelSub ? (
+    <div className="space-y-2">
+      <div className="rounded-2xl border border-destructive/40 p-4">
         <h3 className="text-lg font-bold">{pick("Cancel package", "إلغاء الباقة")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{pick("Open scheduled orders of this package will be cancelled and moved to the archive. The NFC card is not changed.", "الأوردرات المجدولة المفتوحة للباقة دي هتتلغي وتتنقل للأرشيف. كارت الـNFC مش هيتغير.")}</p>
         <div className="mt-4 space-y-4">
@@ -89,7 +89,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
           <Button variant="outline" className="flex-1" disabled={cancelBusy} onClick={closeCancel}>{pick("Back", "رجوع")}</Button>
         </div>
       </div>
-    </div>, document.body) : null;
+    </div>) : null;
 
   const label = (k: string) => pick(FIELD_EN[k] ?? k, FIELD_AR[k] ?? k);
   const who = (role: string) => role === "admin" ? pick("Admin", "الإدارة") : role === "customer" ? pick("Customer", "العميل") : pick("System", "النظام");
@@ -146,7 +146,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
           <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{orders.length}</div><div className="text-[11px] text-muted-foreground">{pick("Open orders", "أوردر مفتوح")}</div></div>
           <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{activeSubs.length > 0 ? pick("Active", "نشط") : "—"}</div><div className="text-[11px] text-muted-foreground">{pick("Subscription", "الاشتراك")}</div></div>
         </div>
-        <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={tab === x.id ? "flex-1 shrink-0 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "flex-1 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold text-foreground"}>{x.label}</button>)}</div>
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={tab === x.id ? "flex-1 shrink-0 whitespace-nowrap rounded-lg bg-primary px-2 py-2 text-xs font-bold text-primary-foreground" : "flex-1 shrink-0 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold text-foreground"}>{x.label}</button>)}</div>
         {loading ? <p className="text-sm text-muted-foreground">{pick("Loading…", "جاري التحميل…")}</p> : null}
         {tab === "updates" ? <div className="space-y-3">
           {!logReady ? empty(pick("The edit log is not switched on yet. Edits will appear here once it is.", "سجل التعديلات لسه متفعلش. التعديلات هتظهر هنا أول ما يتفعل.")) : null}
@@ -157,10 +157,11 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
         </div> : null}
         {tab === "cars" ? <div className="space-y-2">{cars.length === 0 && !loading ? empty(pick("No cars.", "مفيش سيارات.")) : null}{cars.map((c) => <div key={String(c.id)} className="rounded-xl border p-3 text-sm"><b>{[c.brand, c.model].filter(Boolean).join(" ") || "—"}</b><div className="mt-1 text-muted-foreground">{pick("Color", "اللون")}: {val(c.color)} · {pick("Plate", "اللوحة")}: {val(c.plate_number)}{c.notes ? ` · ${c.notes}` : ""}</div></div>)}</div> : null}
         {tab === "orders" ? <div className="space-y-2">{orders.length === 0 && !loading ? empty(pick("No open orders.", "مفيش أوردرات مفتوحة.")) : null}{scheduledTasks.length > 0 ? <div className="space-y-2"><p className="text-xs font-bold text-muted-foreground">{pick("Scheduled orders", "أوردرات مجدولة")}</p>{scheduledTable}</div> : null}{otherOrders.map(taskRow)}</div> : null}
-        {tab === "subscription" ? <div className="space-y-2">{activeSubs.length === 0 && !loading ? empty(pick("No active subscription.", "مفيش اشتراك نشط.")) : null}{activeSubs.map(subRow)}</div> : null}
+        {tab === "subscription" && cancelDialog ? cancelDialog : null}
+        {tab === "subscription" && !cancelDialog ? <div className="space-y-2">{activeSubs.length === 0 && !loading ? empty(pick("No active subscription.", "مفيش اشتراك نشط.")) : null}{activeSubs.map(subRow)}</div> : null}
         {tab === "archive" ? <div className="space-y-2">{archivedSubs.length === 0 && archivedTasks.length === 0 && !loading ? empty(pick("Nothing archived for this customer.", "مفيش أرشيف للعميل ده.")) : null}{archivedSubs.map(subRow)}{archivedTasks.map(archivedRow)}<Button asChild variant="outline" className="w-full"><Link to="/admin/archive">{pick("Open the full archive", "فتح الأرشيف الكامل")}</Link></Button></div> : null}
         <ResetLinkButton email={customer.email as string | null} />
-        {cancelDialog}
+
       </> : null}
     </DialogContent>
   </Dialog>;
