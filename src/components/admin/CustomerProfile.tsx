@@ -88,7 +88,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const empty = (txt: string) => <p className="rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">{txt}</p>;
 
   return <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
-    <DialogContent style={solidDialogStyle} className="max-h-[90vh] overflow-y-auto border sm:max-w-2xl">
+    <DialogContent style={solidDialogStyle} className="max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-y-auto border sm:max-w-2xl">
       {customer ? <>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
