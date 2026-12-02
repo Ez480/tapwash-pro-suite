@@ -149,7 +149,7 @@ function NfcCardLookup() {
       p_wash_type: defaults?.last_order?.wash_type || "car_wash",
     });
     setSaving(false);
-    if (bookingError) return void toast.error(bookingError.message);
+    if (bookingError) return void toast.error(String(bookingError.message).toLowerCase().includes("blocked") ? pick("This card is stopped. Please contact TapWash.", "الكارت ده موقوف. تواصل مع TapWash.") : bookingError.message);
     toast.success(pick("Booking request sent successfully. Management will confirm it.", "تم إرسال طلب الحجز بنجاح، وسيقوم المدير بتأكيده."));
     setTime("");
     setDate(today);
