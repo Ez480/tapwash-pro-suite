@@ -1,5 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,12 +30,18 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
   const [logReady, setLogReady] = useState(true);
   const [cardBlocked, setCardBlocked] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [cancelSub, setCancelSub] = useState<Row | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelPw, setCancelPw] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
   const id = customer ? String(customer.id) : "";
 
   useEffect(() => {
     if (!id) return;
     let alive = true;
-    setTab("updates"); setLoading(true);
+    if (reload === 0) setTab("updates");
+    setLoading(true);
     void (async () => {
       const [c, t, s, l, nc] = await Promise.all([
         db.from("cars").select("*").eq("customer_id", id),
@@ -47,7 +57,39 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, [id, db]);
+  }, [id, db, reload]);
+
+  const closeCancel = () => { setCancelSub(null); setCancelReason(""); setCancelPw(""); };
+  const submitCancel = async () => {
+    if (cancelBusy || !cancelSub) return;
+    if (!cancelReason.trim()) { toast.error(pick("Write the cancellation reason.", "اكتب سبب الإلغاء.")); return; }
+    if (!cancelPw) { toast.error(pick("Enter the cancel password.", "اكتب كلمة سر الإلغاء.")); return; }
+    setCancelBusy(true);
+    const { data, error } = await db.rpc("cancel_subscription_with_password", { p_subscription: cancelSub.id, p_password: cancelPw, p_reason: cancelReason.trim() });
+    setCancelBusy(false);
+    if (error) { toast.error(error.message); return; }
+    if (data === "ok") { toast.success(pick("Package cancelled. Open orders moved to the archive.", "تم إلغاء الباقة ونقل الأوردرات المفتوحة للأرشيف.")); closeCancel(); setReload((n) => n + 1); return; }
+    if (data === "wrong_password") { toast.error(pick("Wrong cancel password.", "كلمة سر الإلغاء غلط.")); setCancelPw(""); return; }
+    if (data === "locked") { toast.error(pick("Too many wrong attempts. Try again in 10 minutes.", "محاولات غلط كتير. جرّب بعد 10 دقايق.")); return; }
+    if (data === "no_password") { toast.error(pick("Set the cancel password first from Settings.", "حدد كلمة سر الإلغاء الأول من الإعدادات.")); return; }
+    if (data === "not_cancellable") { toast.error(pick("This package is already cancelled or expired.", "الباقة دي اتلغت أو انتهت قبل كده.")); closeCancel(); setReload((n) => n + 1); return; }
+    toast.error(pick("Could not cancel the package.", "تعذر إلغاء الباقة."));
+  };
+  const cancelDialog = cancelSub && typeof document !== "undefined" ? createPortal(
+    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={closeCancel}>
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border bg-background p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-bold">{pick("Cancel package", "إلغاء الباقة")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{pick("Open scheduled orders of this package will be cancelled and moved to the archive. The NFC card is not changed.", "الأوردرات المجدولة المفتوحة للباقة دي هتتلغي وتتنقل للأرشيف. كارت الـNFC مش هيتغير.")}</p>
+        <div className="mt-4 space-y-4">
+          <div className="space-y-2"><Label>{pick("Cancellation reason", "سبب الإلغاء")}</Label><Input value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} placeholder={pick("Reason", "السبب")} /></div>
+          <div className="space-y-2"><Label>{pick("Cancel password", "كلمة سر الإلغاء")}</Label><Input type="password" autoComplete="off" value={cancelPw} onChange={(e) => setCancelPw(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void submitCancel(); }} /></div>
+        </div>
+        <div className="mt-6 flex gap-2">
+          <Button variant="destructive" className="flex-1" disabled={cancelBusy} onClick={() => void submitCancel()}>{pick("Confirm cancel", "تأكيد الإلغاء")}</Button>
+          <Button variant="outline" className="flex-1" disabled={cancelBusy} onClick={closeCancel}>{pick("Back", "رجوع")}</Button>
+        </div>
+      </div>
+    </div>, document.body) : null;
 
   const label = (k: string) => pick(FIELD_EN[k] ?? k, FIELD_AR[k] ?? k);
   const who = (role: string) => role === "admin" ? pick("Admin", "الإدارة") : role === "customer" ? pick("Customer", "العميل") : pick("System", "النظام");
@@ -80,11 +122,11 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
     { id: "subscription", label: pick("Subscription", "الاشتراك") },
     { id: "archive", label: pick("Archive", "الأرشيف") },
   ];
-  const subRow = (s: Row) => { const pkg = s.packages as Row; return <div key={String(s.id)} className="rounded-xl border p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>{pkg ? pick(pkg.title_en ?? "", pkg.title_ar ?? "") : "—"}</b><Badge variant={String(s.status) === "active" ? "default" : "outline"}>{String(s.status)}</Badge></div><div className="mt-1 text-muted-foreground">{pick("Washes", "الغسلات")}: {String(s.used_washes ?? 0)} / {String(s.total_washes ?? 0)} · {pick("Ends", "ينتهي")}: {s.end_date ? fmtDate(String(s.end_date)) : "—"}</div></div>; };
+  const subRow = (s: Row) => { const pkg = s.packages as Row; return <div key={String(s.id)} className="rounded-xl border p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>{pkg ? pick(pkg.title_en ?? "", pkg.title_ar ?? "") : "—"}</b><Badge variant={String(s.status) === "active" ? "default" : "outline"}>{String(s.status)}</Badge></div><div className="mt-1 text-muted-foreground">{pick("Washes", "الغسلات")}: {String(s.used_washes ?? 0)} / {String(s.total_washes ?? 0)} · {pick("Ends", "ينتهي")}: {s.end_date ? fmtDate(String(s.end_date)) : "—"}</div>{String(s.status) === "active" ? <Button type="button" variant="destructive" size="sm" className="mt-3 w-full sm:w-auto" onClick={() => setCancelSub(s)}>{pick("Cancel package", "إلغاء الباقة")}</Button> : null}</div>; };
   const taskRow = (t: Row) => <div key={String(t.id)} className="rounded-xl border p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{t.created_at ? fmtDate(String(t.created_at)) : "—"} · {Number(t.collection_amount ?? t.amount ?? 0).toFixed(2)} EGP · {t.payment_status ?? "—"}</div></div>;
   const cardStopped = cardBlocked ? <Badge variant="destructive">{pick("Card stopped", "الكارت متوقف")}</Badge> : null;
   const scheduledTable = <div className="overflow-x-auto rounded-xl border"><table className="w-full text-sm"><thead><tr className="bg-muted text-xs text-muted-foreground"><th className="p-2 text-start">{pick("Order", "رقم الأوردر")}</th><th className="p-2 text-start">{pick("Scheduled for", "مجدول في")}</th><th className="p-2 text-start">{pick("Status", "الحالة")}</th></tr></thead><tbody>{scheduledTasks.map((t) => <tr key={String(t.id)} className="border-t"><td className="p-2 font-bold"><Link to="/admin/scheduled-orders" search={{ date: cairoDay(String(t.scheduled_at)), q: String(t.serial_number ?? t.id) }} className="text-primary underline">#{t.serial_number ?? String(t.id).slice(0, 8)}</Link></td><td className="p-2 text-muted-foreground">{new Date(String(t.scheduled_at)).toLocaleString()}</td><td className="p-2"><div className="flex flex-wrap items-center gap-1"><Badge variant="outline">{String(t.status ?? "pending")}</Badge>{cardStopped}</div></td></tr>)}</tbody></table></div>;
-  const archivedRow = (t: Row) => <Link key={String(t.id)} to="/admin/archive" search={{ q: String(t.serial_number ?? t.id) }} className="block rounded-xl border p-3 text-sm hover:bg-muted"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{t.created_at ? fmtDate(String(t.created_at)) : "—"} · {Number(t.collection_amount ?? t.amount ?? 0).toFixed(2)} EGP · {t.payment_status ?? "—"}</div></Link>;
+  const archivedRow = (t: Row) => <Link key={String(t.id)} to="/admin/archive" search={{ q: String(t.serial_number ?? t.id) }} className="block rounded-xl border p-3 text-sm hover:bg-muted"><div className="flex items-center justify-between gap-2"><b>#{t.serial_number ?? String(t.id).slice(0, 8)} {t.title ?? ""}</b><Badge variant="outline">{String(t.status ?? "pending")}</Badge></div><div className="mt-1 text-muted-foreground">{t.created_at ? fmtDate(String(t.created_at)) : "—"} · {Number(t.collection_amount ?? t.amount ?? 0).toFixed(2)} EGP · {t.payment_status ?? "—"}{t.cancelled_at ? " · " + pick("Cancelled", "أُلغي") + " " + fmtDate(String(t.cancelled_at)) : ""}</div></Link>;
   const empty = (txt: string) => <p className="rounded-xl bg-muted p-4 text-center text-sm text-muted-foreground">{txt}</p>;
 
   return <Dialog open={Boolean(customer)} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -104,7 +146,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
           <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{orders.length}</div><div className="text-[11px] text-muted-foreground">{pick("Open orders", "أوردر مفتوح")}</div></div>
           <div className="rounded-xl bg-muted p-2.5 text-center"><div className="text-lg font-bold">{activeSubs.length > 0 ? pick("Active", "نشط") : "—"}</div><div className="text-[11px] text-muted-foreground">{pick("Subscription", "الاشتراك")}</div></div>
         </div>
-        <div className="grid grid-cols-5 gap-1 rounded-xl bg-muted p-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={tab === x.id ? "rounded-lg bg-primary px-1 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg px-1 py-2 text-xs font-semibold text-foreground"}>{x.label}</button>)}</div>
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1">{tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} className={tab === x.id ? "flex-1 shrink-0 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "flex-1 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold text-foreground"}>{x.label}</button>)}</div>
         {loading ? <p className="text-sm text-muted-foreground">{pick("Loading…", "جاري التحميل…")}</p> : null}
         {tab === "updates" ? <div className="space-y-3">
           {!logReady ? empty(pick("The edit log is not switched on yet. Edits will appear here once it is.", "سجل التعديلات لسه متفعلش. التعديلات هتظهر هنا أول ما يتفعل.")) : null}
@@ -118,6 +160,7 @@ export function CustomerProfileDialog({ customer, onClose }: { customer: Row | n
         {tab === "subscription" ? <div className="space-y-2">{activeSubs.length === 0 && !loading ? empty(pick("No active subscription.", "مفيش اشتراك نشط.")) : null}{activeSubs.map(subRow)}</div> : null}
         {tab === "archive" ? <div className="space-y-2">{archivedSubs.length === 0 && archivedTasks.length === 0 && !loading ? empty(pick("Nothing archived for this customer.", "مفيش أرشيف للعميل ده.")) : null}{archivedSubs.map(subRow)}{archivedTasks.map(archivedRow)}<Button asChild variant="outline" className="w-full"><Link to="/admin/archive">{pick("Open the full archive", "فتح الأرشيف الكامل")}</Link></Button></div> : null}
         <ResetLinkButton email={customer.email as string | null} />
+        {cancelDialog}
       </> : null}
     </DialogContent>
   </Dialog>;
