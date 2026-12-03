@@ -15,8 +15,8 @@ function point(o: TrackOrder) {
 export function MobileTrackMap({ order, driver }: { order: TrackOrder; driver?: DriverPoint }) {
   const { pick } = useI18n();
   const dest = point(order);
-  return <div className="sm:hidden -mx-5 -mt-5 mb-5 overflow-hidden rounded-t-3xl border-b border-white/40">
-    {dest ? <DeliveryMap destination={dest} height="300px" /> : <div className="flex h-[220px] flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
+  return <div className="mb-5 overflow-hidden rounded-2xl border border-sky-200/50 bg-white/35 shadow-sm backdrop-blur-xl dark:border-sky-300/10 dark:bg-slate-950/25">
+    {dest ? <DeliveryMap destination={dest} driver={driver} height="clamp(260px, 38vw, 420px)" /> : <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground dark:bg-slate-950/25"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
   </div>;
 }
 
