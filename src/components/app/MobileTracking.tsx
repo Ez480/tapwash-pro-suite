@@ -5,13 +5,14 @@ import { useI18n } from "@/lib/i18n";
 
 type TrackOrder = { id: string; latitude?: number | null; longitude?: number | null; address?: string | null; scheduled_at?: string | null; customer_name?: string | null };
 type TrackContact = { employee_name: string | null; employee_phone: string | null } | null | undefined;
+type DriverPoint = { lat: number; lng: number; updatedAt?: string | null; accuracy?: number | null } | null;
 
 function point(o: TrackOrder) {
   const lat = Number(o.latitude), lng = Number(o.longitude);
   return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0 ? { lat, lng } : null;
 }
 
-export function MobileTrackMap({ order }: { order: TrackOrder }) {
+export function MobileTrackMap({ order, driver }: { order: TrackOrder; driver?: DriverPoint }) {
   const { pick } = useI18n();
   const dest = point(order);
   return <div className="sm:hidden -mx-5 -mt-5 mb-5 overflow-hidden rounded-t-3xl border-b border-white/40">
@@ -25,7 +26,7 @@ export function MobileCourierCard({ order, contact }: { order: TrackOrder; conta
   const phone = contact?.employee_phone || null;
   const digits = phone ? phone.replace(/[^0-9]/g, "") : "";
   const initial = (name || "T").trim().slice(0, 1).toUpperCase();
-  return <div className="sm:hidden mt-5 rounded-3xl border border-white/55 bg-white/70 p-4 shadow-[0_16px_36px_-24px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
+  return <div className="mt-5 rounded-2xl border border-white/55 bg-white/65 p-4 shadow-[0_16px_36px_-24px_rgba(15,23,42,.45)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/35">
     <p className="mb-3 text-sm font-bold">{pick("Courier details", "بيانات الدليفري")}</p>
     <div className="flex items-center gap-3">
       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_10px_22px_-10px_rgba(37,99,235,.7)]">{initial}</div>
