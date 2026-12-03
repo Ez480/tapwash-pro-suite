@@ -11,7 +11,7 @@ const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
 
 const css = [
-  ".twe{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#07080b;font-family:'IBM Plex Sans Arabic',Manrope,system-ui,sans-serif;transition:opacity .35s ease}",
+  ".twe{position:fixed;inset:0;z-index:999999000;overflow:hidden;background:#07080b;font-family:'IBM Plex Sans Arabic',Manrope,system-ui,sans-serif;transition:opacity .35s ease}",
   ".twe.twe-out{opacity:0;pointer-events:none}",
   ".twe-layer{position:absolute;inset:0;transition:opacity .6s ease}",
   ".twe-layer.twe-hide{opacity:0;pointer-events:none}",
