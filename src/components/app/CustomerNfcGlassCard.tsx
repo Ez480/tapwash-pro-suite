@@ -14,7 +14,7 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
     : null;
 
   return (
-    <section className="tapwash-nfc-card relative mt-4 overflow-hidden rounded-[1.75rem] border border-white/45 bg-gradient-to-br from-cyan-400/15 via-sky-500/10 to-blue-600/15 p-3 shadow-lg sm:mt-5 sm:p-4 lg:col-span-2 lg:mx-auto lg:mt-6 lg:max-w-md" dir="ltr">
+    <section className="tapwash-nfc-card relative mt-4 overflow-hidden rounded-[1.75rem] border border-white/45 bg-gradient-to-br from-cyan-400/15 via-sky-500/10 to-blue-600/15 p-3 shadow-lg sm:mt-5 sm:p-4 lg:col-span-5 lg:mx-auto lg:mt-6 lg:max-w-md" dir="ltr">
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-primary/10" />
 
       <div className="relative rounded-[1.4rem] border border-white/35 bg-white/25 p-4 shadow-md dark:border-white/10 dark:bg-white/[0.06] sm:p-5">
