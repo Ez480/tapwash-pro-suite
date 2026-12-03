@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Car, CreditCard, Droplets, Globe2, Loader2, MapPin, Moon, Sparkles, Sun } from "lucide-react";
+import { CalendarDays, Car, CreditCard, Droplets, Globe2, Loader2, MapPin, MessageCircle, Moon, Sparkles, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -165,6 +165,10 @@ function NfcCardLookup() {
   const amount = Number(defaults?.last_order?.amount ?? 0);
   const subscriptionStatus = String(result?.subscription?.status ?? "").toLowerCase();
   const subscriptionActive = subscriptionStatus === "active";
+  const cardBlocked = String(result?.card?.status ?? "").toLowerCase() === "blocked";
+  const waNumber = String((settings as any)?.whatsapp ?? "").replace(/[^\d]/g, "");
+  const supportHref = waNumber ? "https://wa.me/" + waNumber : (settings as any)?.phone ? "tel:" + String((settings as any).phone) : "/contact";
+  const supportExternal = waNumber.length > 0;
   const subscriptionLabel = subscriptionActive ? pick("Active", "نشط") : pick("Suspended", "موقوف");
   const subscriptionDot = subscriptionActive ? "bg-blue-500" : "bg-red-500";
   const packageName = result?.subscription?.package ? pick(result.subscription.package.title_en ?? "Package", result.subscription.package.title_ar ?? "الباقة") : pick("No active package", "لا توجد باقة نشطة");
@@ -228,7 +232,8 @@ function NfcCardLookup() {
       </div>
     </div>
 
-    <div className="mt-6 rounded-3xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-2xl dark:bg-white/5 sm:p-6">
+    {cardBlocked && <div className="mt-6 rounded-3xl border border-red-500/50 bg-red-500/10 p-5 text-center shadow-2xl backdrop-blur-2xl sm:p-6"><p className="text-lg font-black text-red-600 dark:text-red-400">{pick("This card is stopped", "الكارت ده موقوف")}</p><p className="mt-2 text-sm text-muted-foreground">{pick("Booking is temporarily paused for this card. Please contact customer service.", "الحجز متوقف مؤقتاً للكارت ده. لو سمحت تواصل مع خدمة العملاء.")}</p><a href={supportHref} target={supportExternal ? "_blank" : undefined} rel="noreferrer" className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90"><MessageCircle className="size-4" />{pick("Customer service", "خدمة العملاء")}</a></div>}
+    <div className={cardBlocked ? "hidden" : "mt-6 rounded-3xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-2xl dark:bg-white/5 sm:p-6"}>
       <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Sparkles className="size-6" /></span><div><p className="text-sm font-medium text-primary">TapWash NFC</p><h2 className="text-xl font-black">{pick("Book your next wash", "احجز ميعاد الغسيل")}</h2></div></div>
       <p className="mt-4 text-xs text-muted-foreground">{pick("You are booking directly from your NFC card. No login is required.", "أنت بتحجز مباشرة من كارت NFC، ومش محتاج تسجيل دخول.")}</p>
       {amount > 0 && <p className="mt-3 font-bold text-primary">{pick("Previous service amount", "قيمة الخدمة السابقة")}: {amount} EGP</p>}
