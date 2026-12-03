@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
+import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
@@ -25,7 +25,7 @@ export function useSignOut(){const queryClient=useQueryClient();const navigate=u
 export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
   const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
   return <><header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 pt-2.5 text-foreground shadow-lg backdrop-blur-2xl sm:px-4 sm:pt-0",mobileEmployee&&"px-1 sm:px-4")}>
-    <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16")}>
+    <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16",!isAdmin&&!isEmployee&&!!user&&"hidden sm:flex")}>
       {!!roles&&!isAdmin&&!isEmployee&&!!user&&<><CustomerDrawer/><RatingPrompt/></>}
       <Link to="/" aria-label={pick("Home","الرئيسية")} className={cn("flex min-w-0 shrink-0 items-center gap-2 rounded-xl px-1 py-1",isAdminArea&&"hidden")}>
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-transparent">
@@ -57,7 +57,27 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
         <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("logout")} title={t("logout")} className={cn(toolbarButton,"size-9")}><LogOut className="size-4"/></Button></>}
       </div>
     </div>
-  </header>{!isAdmin&&!isEmployee&&!!user&&<MobileTabBar/>}</>;
+  {!isAdmin&&!isEmployee&&!!user&&<MobileTopRow/>}</header>{!isAdmin&&!isEmployee&&!!user&&<MobileTabBar/>}</>;
+}
+
+function MobileTopRow(){
+  const {pick}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();
+  const raw=(user as any)?.user_metadata?.full_name||user?.email||"T";
+  const initial=String(raw).trim().slice(0,1).toUpperCase();
+  return <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
+    <div className="flex items-center gap-2">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>
+      <NotificationCenter/>
+      <LanguageToggle/>
+    </div>
+    <div className="relative flex items-center">
+      <Link to="/" aria-label={pick("Home","الرئيسية")} className="flex size-11 items-center justify-center rounded-full border border-white/60 bg-white/70 shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-8 object-contain" />
+      </Link>
+      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="absolute -bottom-1 -start-1 flex size-6 items-center justify-center rounded-full border border-white/70 bg-white/95 text-primary shadow-sm dark:border-white/15 dark:bg-slate-900/95">{mode==="dark"?<Sun className="size-3"/>:<Moon className="size-3"/>}</button>
+    </div>
+  </div>;
+}
 }
 
 export function StatCard({label,value,hint,tone="default"}:{label:string;value:ReactNode;hint?:string;tone?:"default"|"primary"|"ink"}){return <div className={cn("animate-fade-up rounded-2xl border p-6 shadow-sm backdrop-blur-xl",tone==="primary"&&"border-sky-300/45 bg-sky-200/35 dark:border-sky-400/20 dark:bg-sky-400/10",tone==="ink"&&"border-amber-300/45 bg-amber-200/35 dark:border-amber-400/20 dark:bg-amber-400/10",tone==="default"&&"border-white/50 bg-white/40 dark:border-white/10 dark:bg-white/5")}><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</p><p className="mt-3 font-display text-3xl font-extrabold text-foreground">{value}</p>{hint&&<p className="mt-1 text-xs text-muted-foreground">{hint}</p>}</div>;}
