@@ -21,9 +21,10 @@ const glassIcon = "inline-flex size-8 shrink-0 items-center justify-center round
 const toolbarButton = "shrink-0 rounded-xl border border-white/45 bg-white/30 text-foreground shadow-sm backdrop-blur-xl hover:bg-white/55 dark:border-white/10 dark:bg-white/[0.07] dark:hover:bg-white/10";
 
 export function useSignOut(){const queryClient=useQueryClient();const navigate=useNavigate();return async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();navigate({to:"/login",replace:true});};}
+function useMediaMin(query:string){const [m,setM]=useState(()=>typeof window!=="undefined"&&window.matchMedia(query).matches);useEffect(()=>{const q=window.matchMedia(query);const on=()=>setM(q.matches);on();q.addEventListener("change",on);return()=>q.removeEventListener("change",on);},[query]);return m;}
 
 export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
-  const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
+  const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";const isDesktop=useMediaMin("(min-width: 640px)");
   return <><header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 pt-2.5 text-foreground shadow-lg backdrop-blur-2xl sm:px-4 sm:pt-0",mobileEmployee&&"px-1 sm:px-4")}>
     <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16",!isAdmin&&!isEmployee&&!!user&&"hidden sm:flex")}>
       {!!roles&&!isAdmin&&!isEmployee&&!!user&&<><CustomerDrawer/><RatingPrompt/></>}
@@ -50,7 +51,7 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
             </PopoverContent></Popover>
         </div>:<>
         <div className="flex h-9 items-center gap-1">
-          <NotificationCenter/>
+          {isDesktop&&<NotificationCenter/>}
           <LanguageToggle/>
           <ThemeToggle/>
         </div>
@@ -61,13 +62,13 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
 }
 
 function MobileTopRow(){
-  const {pick}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();
+  const {pick}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();const isDesktop=useMediaMin("(min-width: 640px)");
   const raw=(user as any)?.user_metadata?.full_name||user?.email||"T";
   const initial=String(raw).trim().slice(0,1).toUpperCase();
   return <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
     <div className="flex items-center gap-2">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>
-      <NotificationCenter/>
+      {!isDesktop&&<NotificationCenter/>}
       <LanguageToggle/>
     </div>
     <div className="relative flex items-center">
