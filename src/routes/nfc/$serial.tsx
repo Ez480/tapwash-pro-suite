@@ -169,8 +169,8 @@ function NfcCardLookup() {
   const waNumber = String((settings as any)?.whatsapp ?? "").replace(/[^\d]/g, "");
   const supportHref = waNumber ? "https://wa.me/" + waNumber : (settings as any)?.phone ? "tel:" + String((settings as any).phone) : "/contact";
   const supportExternal = waNumber.length > 0;
-  const subscriptionLabel = subscriptionActive ? pick("Active", "نشط") : pick("Suspended", "موقوف");
-  const subscriptionDot = subscriptionActive ? "bg-blue-500" : "bg-red-500";
+  const subscriptionLabel = cardBlocked ? pick("Stopped", "موقوف") : subscriptionActive ? pick("Active", "نشط") : pick("Suspended", "موقوف");
+  const subscriptionDot = cardBlocked || !subscriptionActive ? "bg-red-500" : "bg-blue-500";
   const packageName = result?.subscription?.package ? pick(result.subscription.package.title_en ?? "Package", result.subscription.package.title_ar ?? "الباقة") : pick("No active package", "لا توجد باقة نشطة");
   const remainingWashes = Number(result?.subscription?.remaining_washes ?? 0);
 
@@ -232,7 +232,7 @@ function NfcCardLookup() {
       </div>
     </div>
 
-    {cardBlocked && <div className="mt-6 rounded-3xl border border-red-500/50 bg-red-500/10 p-5 text-center shadow-2xl backdrop-blur-2xl sm:p-6"><p className="text-lg font-black text-red-600 dark:text-red-400">{pick("This card is stopped", "الكارت ده موقوف")}</p><p className="mt-2 text-sm text-muted-foreground">{pick("Booking is temporarily paused for this card. Please contact customer service.", "الحجز متوقف مؤقتاً للكارت ده. لو سمحت تواصل مع خدمة العملاء.")}</p><a href={supportHref} target={supportExternal ? "_blank" : undefined} rel="noreferrer" className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90"><MessageCircle className="size-4" />{pick("Customer service", "خدمة العملاء")}</a></div>}
+    {cardBlocked && <div className="mt-6 rounded-3xl border border-red-500/50 bg-red-500/10 p-5 text-center shadow-2xl backdrop-blur-2xl sm:p-6"><p className="text-lg font-black text-red-600 dark:text-red-400">{pick("This card is stopped", "الكارت ده موقوف")}</p><p className="mt-2 text-sm text-muted-foreground">{pick("Booking is temporarily paused for this card. Please contact customer service.", "الحجز متوقف مؤقتاً للكارت ده. لو سمحت تواصل مع خدمة العملاء.")}</p><div className="mt-4 flex flex-wrap items-center justify-center gap-2"><a href="/support" className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90"><MessageCircle className="size-4" />{pick("Customer service", "خدمة العملاء")}</a>{supportExternal && <a href={supportHref} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 text-sm font-bold text-primary shadow-md transition hover:bg-primary/20"><MessageCircle className="size-4" />{pick("WhatsApp", "واتساب")}</a>}</div></div>}
     <div className={cardBlocked ? "hidden" : "mt-6 rounded-3xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-2xl dark:bg-white/5 sm:p-6"}>
       <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Sparkles className="size-6" /></span><div><p className="text-sm font-medium text-primary">TapWash NFC</p><h2 className="text-xl font-black">{pick("Book your next wash", "احجز ميعاد الغسيل")}</h2></div></div>
       <p className="mt-4 text-xs text-muted-foreground">{pick("You are booking directly from your NFC card. No login is required.", "أنت بتحجز مباشرة من كارت NFC، ومش محتاج تسجيل دخول.")}</p>
