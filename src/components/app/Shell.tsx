@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
 import { CustomerDrawer } from "@/components/app/CustomerDrawer";
+import { MobileTabBar } from "@/components/app/MobileTabBar";
 import { RatingPrompt } from "@/components/app/RatingPrompt";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -23,7 +24,7 @@ export function useSignOut(){const queryClient=useQueryClient();const navigate=u
 
 export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
   const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";
-  return <header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 text-foreground shadow-lg backdrop-blur-2xl sm:px-4",mobileEmployee&&"px-1 sm:px-4")}>
+  return <><header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 pt-2.5 text-foreground shadow-lg backdrop-blur-2xl sm:px-4 sm:pt-0",mobileEmployee&&"px-1 sm:px-4")}>
     <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16")}>
       {!!roles&&!isAdmin&&!isEmployee&&!!user&&<><CustomerDrawer/><RatingPrompt/></>}
       <Link to="/" aria-label={pick("Home","الرئيسية")} className={cn("flex min-w-0 shrink-0 items-center gap-2 rounded-xl px-1 py-1",isAdminArea&&"hidden")}>
@@ -56,7 +57,7 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
         <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("logout")} title={t("logout")} className={cn(toolbarButton,"size-9")}><LogOut className="size-4"/></Button></>}
       </div>
     </div>
-  </header>;
+  </header>{!isAdmin&&!isEmployee&&!!user&&<MobileTabBar/>}</>;
 }
 
 export function StatCard({label,value,hint,tone="default"}:{label:string;value:ReactNode;hint?:string;tone?:"default"|"primary"|"ink"}){return <div className={cn("animate-fade-up rounded-2xl border p-6 shadow-sm backdrop-blur-xl",tone==="primary"&&"border-sky-300/45 bg-sky-200/35 dark:border-sky-400/20 dark:bg-sky-400/10",tone==="ink"&&"border-amber-300/45 bg-amber-200/35 dark:border-amber-400/20 dark:bg-amber-400/10",tone==="default"&&"border-white/50 bg-white/40 dark:border-white/10 dark:bg-white/5")}><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</p><p className="mt-3 font-display text-3xl font-extrabold text-foreground">{value}</p>{hint&&<p className="mt-1 text-xs text-muted-foreground">{hint}</p>}</div>;}
