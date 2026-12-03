@@ -181,7 +181,7 @@ export function MyCars({ customerId }: { customerId?: string }) {
           {pick("No cars yet. Add your first car.", "لسه مفيش عربيات. ضيف أول عربية.")}
         </div>
       ) : (
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        <div className={cars.length === 1 ? "grid min-w-0 gap-3" : "grid min-w-0 gap-3 sm:grid-cols-2"}>
           {cars.map((car) => (
             <article key={car.id} className="min-w-0 rounded-xl border bg-card p-4">
               <div className="flex min-w-0 items-start justify-between gap-3">
