@@ -10,8 +10,8 @@ const css = [
   ".tw-tabbar{display:none}",
   "@media (max-width:639px){",
   "  body.tw-tabbar-on{padding-bottom:104px!important}",
-  "  .tw-tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;justify-content:space-around;height:64px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(252,253,255,.97);box-shadow:0 18px 40px -16px rgba(15,23,42,.42),0 4px 14px rgba(15,23,42,.10),0 0 0 .5px rgba(15,23,42,.06),inset 0 .5px 0 rgba(255,255,255,1);backdrop-filter:blur(34px) saturate(180%);-webkit-backdrop-filter:blur(34px) saturate(180%)}",
-  "  html.dark .tw-tabbar{background:rgba(24,26,30,.97);border-color:rgba(255,255,255,.16)}",
+  "  .tw-tabbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;justify-content:space-around;height:64px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);box-shadow:0 18px 40px -16px rgba(15,23,42,.42),0 4px 14px rgba(15,23,42,.10),0 0 0 .5px rgba(15,23,42,.06),inset 0 .5px 0 rgba(255,255,255,1);backdrop-filter:blur(34px) saturate(180%);-webkit-backdrop-filter:blur(34px) saturate(180%)}",
+  "  html.dark .tw-tabbar{background:rgba(28,30,34,.62);border-color:rgba(255,255,255,.16)}",
   "  .tw-tabbar .it{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;color:#475569;background:transparent;border:0;padding:0;transition:transform .18s ease,color .18s ease}",
   "  html.dark .tw-tabbar .it{color:#cbd5e1}",
   "  .tw-tabbar .it svg{width:26px;height:26px;stroke-width:1.8}",
@@ -33,7 +33,7 @@ export function MobileTabBar() {
 
   const items = [
     { key: "menu", icon: Menu, label: pick("Menu", "القائمة") },
-    { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard" },
+    { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
     { key: "tracking", icon: Package, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
     { key: "orders", icon: Receipt, label: pick("Previous orders and payments", "الطلبات والمدفوعات السابقة"), to: "/orders", hash: "previous" },
   ] as const;

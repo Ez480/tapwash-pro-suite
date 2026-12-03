@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, House, Info, Menu, MessageCircle, Package, Phone, RotateCcw, Tag, Wrench } from "lucide-react";
+import { ArrowRight, House, Info, LogOut, Menu, MessageCircle, Package, Phone, RotateCcw, Tag, Wrench } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 
@@ -48,7 +49,7 @@ export function CustomerDrawer() {
   const close = () => setOpen(false);
 
   return <>
-    <button type="button" onClick={() => setOpen(true)} aria-label={pick("Menu", "القائمة")} className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/30 text-foreground shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07]"><Menu className="size-5" /></button>
+    <button type="button" onClick={() => setOpen(true)} aria-label={pick("Menu", "القائمة")} className="hidden sm:flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/45 bg-white/30 text-foreground shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.07]"><Menu className="size-5" /></button>
     {typeof document !== "undefined" && createPortal(<>
     <div onClick={close} style={{ position: "fixed", inset: 0, zIndex: 59, background: "rgba(0,0,0,.35)", opacity: open ? 1 : 0, pointerEvents: open ? "auto" : "none", transition: "opacity .25s ease" }} />
     <div ref={panelRef} className="mobile-menu-glass" aria-hidden={!open} style={{ position: "fixed", top: 10, bottom: 10, insetInlineStart: 10, width: "min(86vw,310px)", zIndex: 60, padding: "20px 16px", display: "flex", flexDirection: "column", overflowY: "auto", transform: open ? "translateX(0)" : hidden, transition: "transform .28s ease", visibility: open ? "visible" : "hidden" }}>
@@ -60,6 +61,7 @@ export function CustomerDrawer() {
       <nav style={{ flex: 1 }}>
         {items.map((it) => <Link key={it.ar} to={it.to} {...("hash" in it ? { hash: it.hash } : {})} onClick={close} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 46, padding: "5px 10px", fontSize: 14, fontWeight: 600, borderBottom: line, textDecoration: "none" }}><it.icon className="size-[18px] opacity-80" /><span>{pick(it.en, it.ar)}</span></Link>)}
       </nav>
+      <button type="button" onClick={async () => { close(); await supabase.auth.signOut(); window.location.href = "/login"; }} style={{ marginTop: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "transparent", border: line, borderRadius: 20, padding: 12, fontWeight: 700, fontSize: 14, color: "#dc2626" }}><LogOut className="size-4" />{pick("Log out", "تسجيل الخروج")}</button>
       <Link to="/dashboard" onClick={close} style={{ marginTop: 18, background: dark ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.30)", border: dark ? "1px solid rgba(255,255,255,.18)" : "1px solid rgba(255,255,255,.55)", borderRadius: 20, padding: 12, textAlign: "center", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>{pick("My dashboard", "لوحتي")}</Link>
     </div>
     </>, document.body)}

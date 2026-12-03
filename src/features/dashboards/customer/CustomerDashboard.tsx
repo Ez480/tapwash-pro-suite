@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BriefcaseBusiness, CalendarClock, Droplets, Package, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -37,6 +37,36 @@ const requestStages = [
   { key: "confirmed", en: "Request confirmed", ar: "تم تأكيد الطلب", icon: "✅" },
   { key: "activated", en: "Activated", ar: "تم التفعيل", icon: "🎉" },
 ];
+function ProfileRow({ label, value }: { label: string; value: string }) {
+  return <div className="flex items-start justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0">
+    <span className="text-xs text-muted-foreground">{label}</span>
+    <span className="max-w-[62%] text-end font-semibold">{value}</span>
+  </div>;
+}
+
+function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; pick: (en: string, ar: string) => string }) {
+  const name = profile?.full_name || user?.email || "";
+  const initial = String(name).trim().slice(0, 1).toUpperCase();
+  return <div className="px-4 pb-4 pt-4 sm:hidden">
+    <h1 className="mb-4 text-xl font-black">{pick("My profile", "ملفي الشخصي")}</h1>
+    <div className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-[0_18px_38px_-28px_rgba(15,23,42,.6)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
+      <div className="flex flex-col items-center text-center">
+        {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="size-20 rounded-full object-cover" /> : <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-2xl font-bold text-white shadow-[0_12px_26px_-12px_rgba(37,99,235,.8)]">{initial}</div>}
+        <p className="mt-3 text-lg font-black">{name}</p>
+        <p className="text-xs text-muted-foreground">{user?.email}</p>
+        {profile?.phone ? <p className="mt-1 text-sm font-semibold" dir="ltr">{profile.phone}</p> : null}
+        <div className="mt-4 w-full"><ProfileEditor /></div>
+      </div>
+      <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4 text-sm">
+        <ProfileRow label={pick("Name", "الاسم")} value={profile?.full_name || "—"} />
+        <ProfileRow label={pick("Phone", "رقم التليفون")} value={profile?.phone || "—"} />
+        <ProfileRow label={pick("Address", "العنوان")} value={profile?.address || "—"} />
+      </div>
+    </div>
+    <div className="mt-5"><MyCars customerId={user?.id} /></div>
+  </div>;
+}
+
 function RequestTracker({ title, stageIndex, stages, pick }: { title: string; stageIndex: number; stages: { key: string; en: string; ar: string; icon: string }[]; pick: (en: string, ar: string) => string }) {
   return <section className="panel mt-6 overflow-hidden p-0"><div className="border-b bg-primary/5 p-6"><p className="text-xs uppercase tracking-widest text-muted-foreground">{title}</p></div><div className="space-y-3 p-6">{stages.map((stage, i) => { const done = i <= stageIndex; const activeStage = i === stageIndex; return <div key={stage.key} className="flex items-center gap-3"><div className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"}`}>{stage.icon}</div><div className={`flex-1 rounded-xl px-3 py-2 ${activeStage ? "bg-primary/10 font-bold" : done ? "text-foreground" : "text-muted-foreground"}`}><p>{pick(stage.en, stage.ar)}</p>{activeStage && <p className="mt-0.5 text-xs font-normal text-primary">{pick("Current status", "الحالة الحالية")}</p>}</div></div>; })}</div></section>;
 }
@@ -79,10 +109,12 @@ export function CustomerDashboard() {
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadOrder = async () => { const { data } = await (supabase as any).from("booking_requests").select("*").eq("customer_id", user.id).not("status", "in", "(closed,rejected,cancelled)").or("status.neq.completed,updated_at.gte." + new Date(Date.now() - 2 * 3600 * 1000).toISOString()).order("updated_at", { ascending: false }).limit(1).maybeSingle(); if (mounted) setCurrentOrder((cur: CurrentOrder | null) => data ?? (cur && cur["__sub"] ? cur : null)); }; void loadOrder(); const channel = supabase.channel(`customer-booking-order-${user.id}`).on("postgres_changes", { event: "*", schema: "public", table: "booking_requests", filter: `customer_id=eq.${user.id}` }, () => void loadOrder()).subscribe(); return () => { mounted = false; void supabase.removeChannel(channel); }; }, [user?.id]);
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadSubWash = async () => { const { data: w } = await (supabase as any).rpc("customer_current_wash"); if (!mounted) return; setCurrentOrder((cur: CurrentOrder | null) => { if (cur && !cur["__sub"]) return cur; if (w && w.id) return { __sub: true, id: w.id, serial_number: w.serial_number, title: w.title, status: w.stage, scheduled_at: w.scheduled_at, updated_at: w.updated_at, payment_method: "cash", payment_status: "paid" }; return null; }); }; void loadSubWash(); const timer = window.setInterval(() => void loadSubWash(), 30000); const ch = supabase.channel("customer-order-notices-" + user.id).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "customer_id=eq." + user.id }, () => void loadSubWash()).subscribe(); return () => { mounted = false; window.clearInterval(timer); void supabase.removeChannel(ch); }; }, [user?.id]);
   const statusLabel = (s?: string | null) => s === "active" ? t("active") : s === "expired" ? t("expired") : s === "cancelled" ? t("cancelled") : s === "pending" ? t("pending") : t("none"); const currentStage = orderStages.find(s => s.key === normalizeOrderStatus(currentOrder?.status)) ?? orderStages[0]; const currentIndex = Math.max(orderStages.findIndex(s => s.key === currentStage.key), 0);
+  const dashHash = useRouterState({ select: (st) => st.location.hash }); const mobileProfile = String(dashHash).replace("#", "") === "profile";
   const onlineOrderAwaiting = Boolean(currentOrder && String(currentOrder["payment_method"] ?? "cash") !== "cash" && String(currentOrder["payment_status"] ?? "") !== "paid");
   const onlineOrderStageIndex = currentOrder && String(currentOrder["payment_status"] ?? "") === "paid" ? 1 : 0;
   const requestStageIndex = pendingRequest ? (String(pendingRequest["payment_status"] ?? "") === "paid" ? 2 : 1) : 0;
-  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} /><div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-5 lg:items-start lg:gap-x-6">
+  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
+    <div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-5 lg:items-start lg:gap-x-6" + (mobileProfile ? " hidden sm:grid" : "")}>
     <div className="panel animate-fade-up flex flex-wrap items-center gap-5 p-6 lg:col-span-5">{profile?.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name || "avatar"} className="size-16 rounded-2xl object-cover" /> : <div className="surface-blue flex size-16 items-center justify-center rounded-2xl font-display text-xl font-bold shadow-luxe">{(profile?.full_name || user?.email || "T").slice(0, 1).toUpperCase()}</div>}<div className="min-w-0"><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("welcome_back")}</p><h2 className="truncate text-2xl font-bold">{profile?.full_name || user?.email}</h2><div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Badge variant={profile?.status === "active" ? "default" : "destructive"}>{profile?.status === "active" ? t("active") : t("suspended")}</Badge>{isEmployee && <Badge variant="secondary">{pick("Employee", "موظف")}</Badge>}{isAdmin && <Badge variant="secondary">{pick("Admin", "مدير")}</Badge>}{profile?.phone && <span>{profile.phone}</span>}</div></div><div className="ms-auto flex flex-wrap gap-2"><ProfileEditor /></div></div>
     <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} />
     <div className="lg:col-span-3">
