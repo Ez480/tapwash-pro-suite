@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import heroCar from "@/assets/hero-car.jpg";
 import { useSession } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
-import { ENTRY_POSTER_SRC, ENTRY_VIDEO_B64 } from "./entryAssets";
+import { ENTRY_LAST_SRC, ENTRY_POSTER_SRC, ENTRY_VIDEO_B64 } from "./entryAssets";
 
 const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
@@ -29,6 +29,8 @@ const css = [
   ".twe-btn{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:" + VIOLET + ";color:#17142b !important;font-weight:700;cursor:pointer;box-shadow:0 16px 30px -14px rgba(118,101,239,.6);-webkit-tap-highlight-color:transparent}",
   ".twe-btn:active{transform:scale(.985)}",
   ".twe-start{margin-top:auto;width:100%;height:58px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600}",
+  ".twe-last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .45s ease;pointer-events:none}",
+  ".twe-last.on{opacity:1}",
   ".twe-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;background:#07080b}",
   ".twe-lbody{position:absolute;left:28px;right:28px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}",
   ".twe-row{display:flex;gap:10px;align-items:center}",
@@ -68,6 +70,7 @@ export function EntryFlow() {
   const [step, setStep] = useState<"welcome" | "login">("welcome");
   const [closing, setClosing] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  const [held, setHeld] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const checked = useRef(false);
 
@@ -102,31 +105,36 @@ export function EntryFlow() {
   }, [show]);
 
   useEffect(() => {
-    if (step !== "login") return;
+    if (!show) return;
     const url = makeVideoUrl();
     setVideoUrl(url);
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
-  }, [step]);
+  }, [show]);
 
   useEffect(() => {
     const v = videoRef.current;
     if (step !== "login" || !v || !videoUrl) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = () => {
-      try {
-        v.currentTime = Math.max((v.duration || 2.6) - 0.05, 0);
-      } catch {
-        /* keep the poster */
-      }
-    };
     if (reduce) {
-      v.addEventListener("loadedmetadata", hold, { once: true });
+      setHeld(true);
       return;
     }
+    let playing = false;
+    const onPlaying = () => {
+      playing = true;
+    };
+    v.addEventListener("playing", onPlaying);
     const p = v.play();
-    if (p && typeof p.catch === "function") p.catch(() => hold());
+    if (p && typeof p.catch === "function") p.catch(() => setHeld(true));
+    const guard = window.setTimeout(() => {
+      if (!playing) setHeld(true);
+    }, 1800);
+    return () => {
+      window.clearTimeout(guard);
+      v.removeEventListener("playing", onPlaying);
+    };
   }, [step, videoUrl]);
 
   if (!show) return null;
@@ -182,9 +190,8 @@ export function EntryFlow() {
           </div>
         </div>
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
-          {step === "login" && (
-            <video ref={videoRef} className="twe-video" src={videoUrl || undefined} poster={ENTRY_POSTER_SRC} muted playsInline preload="auto" disablePictureInPicture />
-          )}
+          <video ref={videoRef} className="twe-video" src={videoUrl || undefined} poster={ENTRY_POSTER_SRC} muted playsInline preload="auto" disablePictureInPicture onEnded={() => setHeld(true)} />
+          <img className={held ? "twe-last on" : "twe-last"} src={ENTRY_LAST_SRC} alt="" />
           <div className="twe-lbody" dir="rtl">
             <div className="twe-row" dir="ltr">
               <button type="button" className="twe-btn twe-signin" onClick={() => finish(() => void navigate({ to: "/login" }))}>
