@@ -37,6 +37,12 @@ export function CustomerDrawer() {
     set("-webkit-backdrop-filter", blur);
   }, [dark, open]);
 
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener("tw:open-menu", openMenu);
+    return () => window.removeEventListener("tw:open-menu", openMenu);
+  }, []);
+
   const line = dark ? "1px solid rgba(255,255,255,.14)" : "1px solid rgba(15,23,42,.12)";
   const hidden = dir === "rtl" ? "translateX(130%)" : "translateX(-130%)";
   const close = () => setOpen(false);
