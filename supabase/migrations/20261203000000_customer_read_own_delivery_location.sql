@@ -1,22 +1,37 @@
 -- Customers may follow the courier assigned to their own booking only.
--- The employee_tasks.customer_id column references public.customers, not auth.users,
--- so ownership is verified through booking_requests.customer_id.
+-- Ownership checks run in a narrowly scoped SECURITY DEFINER helper because
+-- employee_tasks is not directly readable by customer accounts.
+create or replace function public.customer_owns_delivery_task(p_task_id uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.employee_tasks t
+    join public.booking_requests b on b.id = t.booking_request_id
+    where t.id = p_task_id
+      and b.customer_id = (select auth.uid())
+      and t.employee_id = (
+        select l.employee_id
+        from public.employee_locations l
+        where l.task_id = p_task_id
+      )
+  );
+$$;
+
+revoke all on function public.customer_owns_delivery_task(uuid) from public;
+grant execute on function public.customer_owns_delivery_task(uuid) to authenticated;
+
 drop policy if exists employee_locations_customer_own_order_select on public.employee_locations;
 
 create policy employee_locations_customer_own_order_select
   on public.employee_locations
   for select
   to authenticated
-  using (
-    exists (
-      select 1
-      from public.employee_tasks t
-      join public.booking_requests b on b.id = t.booking_request_id
-      where t.id = employee_locations.task_id
-        and b.customer_id = (select auth.uid())
-        and t.employee_id = employee_locations.employee_id
-    )
-  );
+  using (public.customer_owns_delivery_task(task_id));
 
 create or replace function public.customer_delivery_location(p_booking_request_id uuid)
 returns table (
