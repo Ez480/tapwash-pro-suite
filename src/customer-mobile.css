@@ -8,6 +8,7 @@
       linear-gradient(180deg, #fff 0%, #eef7ff 55%, #fdeff1 100%) !important;
   }
   html:root:root .customer-dashboard header.app-topbar-glass {
+    position: relative !important;
     background: transparent !important;
     background-image: none !important;
     border: 0 !important;
