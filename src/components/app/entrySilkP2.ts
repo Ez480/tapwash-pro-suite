@@ -1,0 +1,10 @@
+// Entry screen soft silk background (webp) part 2 of 2 (base64).
+export const SB2 = [
+  "UGQ/12TQodb9e4KtAyQTzp3kBHK1vjtybLCVP0024/3IwvtffaPymXFoMPx3I0WTdEE16i7zv+Y8MnFvjH+x0NCWr4gofa9vVef+GJgxF2JU9Xluo2uAVpxX",
+  "28D4LiC6wJRWLTz8JQRz83aZgtPu6tr2Tj2qTVkLPAsTy3/rjJJS1a2mBDWlTLBZnCjw2SuOc+tb1CWkth/qUBOaCtgLePzirLz1p8YdCobuVA3LeGnS5OPd",
+  "O37Z6yvsi2Qf7aMTHJAZJxcQF62PVy32xtk9zI8PhTApH+BMqjc6TEcas8FeFHUW1GxsBdInRJvAhE3DLkM9whIwzt3WjCAuxof9xb8iD3l6dIQPRHT2eBhH",
+  "eGwVzRRk0Yh4kD1zFpGzEFEan4E8XSGgQQK5uzhN1dEZ7Y19lkUVgu3HC1tp2ygg1FWDKSCpEbKPUfgeBOT1sPUpLCWQoeoHc6Jo09PCZEbF1wJwTuhc0igM",
+  "m1zCXu+OJOJRQh8hKpsZKKL0AFsUcdkC3XPitKFLbDTV289WpR2VYGiQiNG1RHF8XdCV5hTb9kYE+dX59x4RYhXgujz18m4ynrXwPeAjim+hJ/BUr1LAVi8w",
+  "l5FTGggB1zsd/bQAIHJyukOb+AFjSmjX+cEE3yyFISLYAHYIgrwQJxXn5J0tA/AN7OVNwCAmCQqunEmgOf5lbDxfdijhwmuZKqeNpBDpqjuhUuk4lRYC8GHN",
+  "Iucwi5M6QAjG6KJcQY9dj9S3bmkILwb9TvG3+Mg1BgAA"
+].join("");
