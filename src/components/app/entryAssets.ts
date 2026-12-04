@@ -1,17 +1,13 @@
-// Small clip (silk with the TapWash card), its sharp last frame and its first frame, embedded so no file is added to public/.
-import { Q0 } from "./entryQ0";
-import { Q1 } from "./entryQ1";
-import { Q2 } from "./entryQ2";
-import { Q3 } from "./entryQ3";
-import { Q4 } from "./entryQ4";
-import { Q5 } from "./entryQ5";
-import { Q6 } from "./entryQ6";
-import { Q7 } from "./entryQ7";
-import { Q8 } from "./entryQ8";
+// Entry screen silk background (native resolution of the original clip) and the TapWash mark used on the card, embedded so no file is added to public/.
+import { BG1 } from "./entryBgP1";
+import { BG2 } from "./entryBgP2";
+import { BG3 } from "./entryBgP3";
+import { BG4 } from "./entryBgP4";
+import { MK1 } from "./entryMkP1";
+import { MK2 } from "./entryMkP2";
+import { MK3 } from "./entryMkP3";
+import { MK4 } from "./entryMkP4";
+import { MK5 } from "./entryMkP5";
 
-const ALL = Q0 + Q1 + Q2 + Q3 + Q4 + Q5 + Q6 + Q7 + Q8;
-const PARTS = ALL.split("|");
-
-export const ENTRY_VIDEO_B64 = PARTS[0] ?? "";
-export const ENTRY_LAST_SRC = "data:image/webp;base64," + (PARTS[1] ?? "");
-export const ENTRY_POSTER_SRC = "data:image/webp;base64," + (PARTS[2] ?? "");
+export const ENTRY_BG_SRC = "data:image/webp;base64," + BG1 + BG2 + BG3 + BG4;
+export const ENTRY_MARK_SRC = "data:image/png;base64," + MK1 + MK2 + MK3 + MK4 + MK5;

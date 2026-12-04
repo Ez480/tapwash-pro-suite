@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import heroCar from "@/assets/hero-car.jpg";
 import { useSession } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
-import { ENTRY_LAST_SRC, ENTRY_POSTER_SRC, ENTRY_VIDEO_B64 } from "./entryAssets";
+import { useI18n } from "@/lib/i18n";
+import { ENTRY_BG_SRC, ENTRY_MARK_SRC } from "./entryAssets";
 
 const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
@@ -29,9 +30,23 @@ const css = [
   ".twe-btn{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:" + VIOLET + ";color:#17142b !important;font-weight:700;cursor:pointer;box-shadow:0 16px 30px -14px rgba(118,101,239,.6);-webkit-tap-highlight-color:transparent}",
   ".twe-btn:active{transform:scale(.985)}",
   ".twe-start{margin-top:auto;width:100%;height:58px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600}",
-  ".twe-last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .45s ease;pointer-events:none}",
-  ".twe-last.on{opacity:1}",
-  ".twe-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;background:#07080b}",
+  ".twe-stage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:calc(100vh * 720 / 1558);height:100vh}",
+  "@supports (height:1dvh){.twe-stage{width:calc(100dvh * 720 / 1558);height:100dvh}}",
+  "@media (max-aspect-ratio: 720/1558){.twe-stage{width:100vw;height:calc(100vw * 1558 / 720)}}",
+  ".twe-bg{position:absolute;inset:0;display:block;width:100%;height:100%;animation:tweBreath 22s ease-in-out infinite alternate}",
+  "@keyframes tweBreath{from{transform:scale(1)}to{transform:scale(1.014)}}",
+  ".twe-card{position:absolute;left:11.05%;top:31.35%;width:77.9%;height:22.45%;border-radius:20px;overflow:hidden;display:flex;align-items:center;container-type:size;background:radial-gradient(70% 90% at 100% 108%,rgba(64,120,240,.20) 0%,rgba(64,120,240,0) 66%),radial-gradient(55% 70% at 0% -6%,rgba(180,205,240,.13) 0%,rgba(180,205,240,0) 60%),linear-gradient(158deg,#22252d 0%,#15171d 26%,#0a0b0f 58%,#06070a 82%,#101219 100%);box-shadow:0 34px 64px -22px rgba(0,0,0,.95),0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}",
+  ".twe-card:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.015) 14%,rgba(255,255,255,0) 30%,rgba(0,0,0,.30) 100%);pointer-events:none}",
+  ".twe-card:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.055) 46%,rgba(255,255,255,0) 58%);pointer-events:none}",
+  ".twe-mark{position:absolute;left:6.5%;top:50%;transform:translateY(-50%);height:54%;width:auto}",
+  ".twe-word{position:absolute;left:34%;top:50%;transform:translateY(-50%);font-family:Outfit,sans-serif;font-weight:600;font-size:23px;font-size:7.8cqw;letter-spacing:.26em;background:linear-gradient(100deg,#eef3fa 0%,#c9d8ee 38%,#ffffff 62%,#b9cbe6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}",
+  ".twe-nfc{position:absolute;right:5%;top:15%;color:#c3d3ea}",
+  ".twe-sweep{position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:screen}",
+  ".twe-sweep.twe-sa{background:linear-gradient(102deg,transparent 38%,rgba(150,190,255,.13) 50%,transparent 62%);animation:tweSweepA 17s linear infinite}",
+  ".twe-sweep.twe-sb{background:linear-gradient(96deg,transparent 44%,rgba(255,255,255,.07) 52%,transparent 60%);animation:tweSweepB 26s linear infinite}",
+  "@keyframes tweSweepA{0%{transform:translate3d(-46%,0,0)}100%{transform:translate3d(46%,0,0)}}",
+  "@keyframes tweSweepB{0%{transform:translate3d(40%,0,0)}100%{transform:translate3d(-40%,0,0)}}",
+  "@media (prefers-reduced-motion: reduce){.twe-bg{animation:none}.twe-sweep{animation:none}}",
   ".twe-lbody{position:absolute;left:28px;right:28px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}",
   ".twe-row{display:flex;gap:10px;align-items:center}",
   ".twe-signin{flex:1;height:56px;font-size:17.5px}",
@@ -51,32 +66,19 @@ const GOOGLE = (
   </svg>
 );
 
-function makeVideoUrl() {
-  try {
-    const bin = atob(ENTRY_VIDEO_B64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
-  } catch {
-    return "";
-  }
-}
-
 export function EntryFlow() {
   const { user, ready } = useSession();
   const { mode } = useTheme();
+  const { dir, pick } = useI18n();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState<"welcome" | "login">("welcome");
   const [closing, setClosing] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");
-  const [held, setHeld] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const checked = useRef(false);
 
   useEffect(() => {
-    if (!ready || checked.current || typeof window === "undefined") return;
-    checked.current = true;
+    if (!ready || checked.done || typeof window === "undefined") return;
+    checked.done = true;
     if (user) return;
     if (window.location.pathname !== "/") return;
     if (!window.matchMedia("(max-width: 639px)").matches) return;
@@ -104,38 +106,6 @@ export function EntryFlow() {
     };
   }, [show]);
 
-  useEffect(() => {
-    if (!show) return;
-    const url = makeVideoUrl();
-    setVideoUrl(url);
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [show]);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (step !== "login" || !v || !videoUrl) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setHeld(true);
-      return;
-    }
-    let playing = false;
-    const onPlaying = () => {
-      playing = true;
-    };
-    v.addEventListener("playing", onPlaying);
-    const p = v.play();
-    if (p && typeof p.catch === "function") p.catch(() => setHeld(true));
-    const guard = window.setTimeout(() => {
-      if (!playing) setHeld(true);
-    }, 1800);
-    return () => {
-      window.clearTimeout(guard);
-      v.removeEventListener("playing", onPlaying);
-    };
-  }, [step, videoUrl]);
 
   if (!show) return null;
 
@@ -190,23 +160,31 @@ export function EntryFlow() {
           </div>
         </div>
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
-          <video ref={videoRef} className="twe-video" src={videoUrl || undefined} poster={ENTRY_POSTER_SRC} muted playsInline preload="auto" disablePictureInPicture onEnded={() => setHeld(true)} />
-          <img className={held ? "twe-last on" : "twe-last"} src={ENTRY_LAST_SRC} alt="" />
-          <div className="twe-lbody" dir="rtl">
+          <div className="twe-stage">
+            <img className="twe-bg" src={ENTRY_BG_SRC} alt="" />
+            <div className="twe-card">
+              <img className="twe-mark" src={ENTRY_MARK_SRC} alt="TapWash" />
+              <span className="twe-word">TAPWASH</span>
+              <svg className="twe-nfc" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M7 8a6 6 0 0 1 0 8M11 5a10 10 0 0 1 0 14M15 2a14 14 0 0 1 0 20" /></svg>
+            </div>
+          </div>
+          <div className="twe-sweep twe-sa" />
+          <div className="twe-sweep twe-sb" />
+          <div className="twe-lbody" dir={dir}>
             <div className="twe-row" dir="ltr">
               <button type="button" className="twe-btn twe-signin" onClick={() => finish(() => void navigate({ to: "/login" }))}>
-                تسجيل الدخول
+                {pick("Sign in", "تسجيل الدخول")}
               </button>
-              <button type="button" className="twe-btn twe-guest" aria-label="المتابعة كزائر" onClick={() => finish()}>
+              <button type="button" className="twe-btn twe-guest" aria-label={pick("Continue as guest", "المتابعة كزائر")} onClick={() => finish()}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17142b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </button>
             </div>
-            <div className="twe-or"><i />أو<i /></div>
-            <button type="button" className="twe-google" onClick={() => toast("تسجيل الدخول بحساب Google هيتفعّل قريبًا، استخدم تسجيل الدخول العادي دلوقتي")}>
+            <div className="twe-or"><i />{pick("or", "أو")}<i /></div>
+            <button type="button" className="twe-google" onClick={() => toast(pick("Signing in with Google is coming soon. Use the normal sign-in for now.", "تسجيل الدخول بحساب Google هيتفعّل قريبًا، استخدم تسجيل الدخول العادي دلوقتي"))}>
               {GOOGLE}
-              <span>المتابعة باستخدام Google</span>
+              <span>{pick("Continue with Google", "المتابعة باستخدام Google")}</span>
             </button>
           </div>
         </div>

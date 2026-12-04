@@ -2,7 +2,6 @@ import { formatDate } from "@/lib/format";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { useMySubscription } from "@/lib/data";
-import { QUIRKFY_LOGO } from "@/components/app/quirkfyLogo";
 
 export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards?: any[]; customerName?: string | null; remaining: number | null }) {
   const card = cards?.[0];
@@ -61,12 +60,6 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
           Tap NFC TapWash
         </Link>
 
-        <div className="mt-2 hidden items-center justify-center gap-1.5 sm:flex" dir="ltr">
-          <img src={QUIRKFY_LOGO} alt="Quirk.fy" className="h-3.5 w-auto object-contain dark:brightness-0 dark:invert" />
-          <p className="text-center text-[10px] font-bold tracking-wide text-muted-foreground">
-            Powered by Quirk.fy
-          </p>
-        </div>
       </div>
     </section>
   );
