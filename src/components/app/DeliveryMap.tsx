@@ -11,6 +11,7 @@ type DeliveryMapProps = {
   destination?: { lat: number; lng: number } | null;
   driver?: { lat: number; lng: number; updatedAt?: string | null; accuracy?: number | null } | null;
   height?: string;
+  bleed?: boolean;
 };
 
 let leafletPromise: Promise<any> | null = null;
@@ -47,7 +48,7 @@ function loadLeaflet() {
   return leafletPromise;
 }
 
-export function DeliveryMap({ destination, driver, height = "360px" }: DeliveryMapProps) {
+export function DeliveryMap({ destination, driver, height = "360px", bleed = false }: DeliveryMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<any>(null);
   const destinationMarkerRef = useRef<any>(null);
@@ -64,8 +65,11 @@ export function DeliveryMap({ destination, driver, height = "360px" }: DeliveryM
       .then((L) => {
         if (cancelled || !containerRef.current) return;
         if (!mapRef.current) {
-          mapRef.current = L.map(containerRef.current, { zoomControl: true, attributionControl: true });
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          mapRef.current = bleed
+            ? L.map(containerRef.current, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false })
+            : L.map(containerRef.current, { zoomControl: true, attributionControl: true });
+          if (bleed) L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19 }).addTo(mapRef.current);
+          else L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; OpenStreetMap contributors",
           }).addTo(mapRef.current);
@@ -155,6 +159,8 @@ export function DeliveryMap({ destination, driver, height = "360px" }: DeliveryM
     if (points.length > 1 && !map.__tapwashHadTwoPoints) { map.fitBounds(L.latLngBounds(points), { padding: [45, 45], maxZoom: 16 }); map.__tapwashHadTwoPoints = true; map.__tapwashInitialView = true; } else if (points.length === 1 && !map.__tapwashInitialView) { map.setView(points[0], 15); map.__tapwashInitialView = true; }
     setTimeout(() => map.invalidateSize(), 50);
   }
+
+  if (bleed) return <div className="relative h-full w-full bg-muted" style={{ height }}><div ref={containerRef} className="h-full w-full" aria-label="خريطة تتبع الدليفري" /></div>;
 
   return <div className="delivery-map-frame relative isolate z-0 overflow-hidden rounded-2xl border border-blue-200/70 bg-muted shadow-sm dark:border-blue-900/60" style={{ height }}>
     <div className="relative h-full w-full">
