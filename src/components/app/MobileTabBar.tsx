@@ -33,15 +33,15 @@ export function MobileTabBar() {
 
   const items = [
     { key: "menu", icon: Menu, label: pick("Menu", "القائمة") },
-    { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
     { key: "tracking", icon: Package, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
     { key: "orders", icon: Receipt, label: pick("Previous orders and payments", "الطلبات والمدفوعات السابقة"), to: "/orders", hash: "previous" },
+    { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
   ] as const;
 
   const activeIndex = pathname.startsWith("/orders")
-    ? (String(hash).replace("#", "") === "previous" ? 3 : 2)
+    ? (String(hash).replace("#", "") === "previous" ? 2 : 1)
     : pathname === "/dashboard"
-      ? 1
+      ? 3
       : -1;
 
   return <>
