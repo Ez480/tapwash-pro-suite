@@ -77,7 +77,7 @@ function MobileTopRow(){
     </div>
     <div dir="ltr" className="flex items-center gap-2">
       <Link to="/" aria-label={pick("Home","الرئيسية")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full">
-        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-7 object-contain" />
+        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-9 object-contain" />
       </Link>
       <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-primary dark:text-sky-300">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
     </div>
