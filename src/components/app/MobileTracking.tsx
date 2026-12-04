@@ -14,8 +14,8 @@ function point(o: TrackOrder) {
 export function MobileTrackMap({ order }: { order: TrackOrder }) {
   const { pick } = useI18n();
   const dest = point(order);
-  return <div className="sm:hidden -mx-5 -mt-5 mb-5 overflow-hidden rounded-t-3xl border-b border-white/40">
-    {dest ? <DeliveryMap destination={dest} height="300px" /> : <div className="flex h-[220px] flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
+  return <div className="sm:hidden -mx-4 -mt-8 mb-0 overflow-hidden border-b border-white/40">
+    {dest ? <DeliveryMap destination={dest} height="60vh" /> : <div className="flex h-[60vh] flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
   </div>;
 }
 
