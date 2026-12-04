@@ -1,3 +1,4 @@
+/* Customer page, phone only. */
 @media (max-width: 639px) {
   html:not(.dark) .customer-dashboard {
     background:
