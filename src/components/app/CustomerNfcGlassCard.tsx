@@ -18,7 +18,7 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-primary/10" />
 
       <div className="relative rounded-[1.4rem] border border-white/35 bg-white/25 p-4 shadow-md dark:border-white/10 dark:bg-white/[0.06] sm:p-5">
-        <div className="relative flex aspect-[1.586/1] w-full flex-col rounded-2xl border border-white/35 bg-white/20 p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.05] sm:p-5">
+        <div className="tw-card-face relative flex aspect-[1.586/1] w-full flex-col rounded-2xl border border-white/35 bg-white/20 p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.05] sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="relative flex size-11 shrink-0 items-center justify-center">
               <span className={`absolute -top-1 -end-1 size-2.5 rounded-full ${active ? "bg-blue-500" : "bg-red-500"} animate-pulse`} />
@@ -61,7 +61,7 @@ export function CustomerNfcGlassCard({ cards, customerName, remaining }: { cards
           Tap NFC TapWash
         </Link>
 
-        <div className="mt-2 flex items-center justify-center gap-1.5" dir="ltr">
+        <div className="mt-2 hidden items-center justify-center gap-1.5 sm:flex" dir="ltr">
           <img src={QUIRKFY_LOGO} alt="Quirk.fy" className="h-3.5 w-auto object-contain dark:brightness-0 dark:invert" />
           <p className="text-center text-[10px] font-bold tracking-wide text-muted-foreground">
             Powered by Quirk.fy

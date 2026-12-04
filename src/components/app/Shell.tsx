@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun } from "lucide-react";
+import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun, Languages } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { useIsAdmin, useSession, useUserRoles } from "@/lib/auth";
+import { useProfile } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const glassIcon = "inline-flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/50 bg-white/35 text-primary shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/10";
@@ -62,20 +63,23 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
 }
 
 function MobileTopRow(){
-  const {pick}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();const isDesktop=useMediaMin("(min-width: 640px)");
+  const {pick,lang,setLang}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();const isDesktop=useMediaMin("(min-width: 640px)");const queryClient=useQueryClient();const {data:profile}=useProfile(user?.id);
   const raw=(user as any)?.user_metadata?.full_name||user?.email||"T";
   const initial=String(raw).trim().slice(0,1).toUpperCase();
-  return <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
-    <div className="flex items-center gap-2">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>
-      {!isDesktop&&<NotificationCenter/>}
-      <LanguageToggle/>
+  const avatarUrl=(profile as any)?.avatar_url as string|undefined;
+  const nextLang=lang==="ar"?"en":"ar";
+  const changeLang=()=>{window.localStorage.setItem("tapwash.lang",nextLang);setLang(nextLang);if(user?.id){queryClient.setQueryData(["profile",user.id],(p:any)=>p?{...p,language:nextLang}:p);}};
+  return <div className="tw-mobile-top flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
+    <div className="flex items-center gap-2.5">
+      {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
+      {!isDesktop&&<div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/70 shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10"><NotificationCenter/></div>}
+      <button type="button" onClick={changeLang} aria-label={nextLang==="en"?"English":"العربية"} title={nextLang==="en"?"English":"العربية"} className="flex size-10 shrink-0 flex-col items-center justify-center gap-0 rounded-full border border-white/60 bg-white/70 text-foreground shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10"><Languages className="size-4"/><span className="text-[10px] font-extrabold leading-none">{nextLang==="en"?"EN":"ع"}</span></button>
     </div>
-    <div className="relative flex items-center">
-      <Link to="/" aria-label={pick("Home","الرئيسية")} className="flex size-11 items-center justify-center rounded-full border border-white/60 bg-white/70 shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
-        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-8 object-contain" />
+    <div dir="ltr" className="flex h-12 items-center gap-1 rounded-full border border-white/70 bg-white/75 p-1 shadow-[0_8px_22px_-12px_rgba(30,64,175,.5)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+      <Link to="/" aria-label={pick("Home","الرئيسية")} className="flex size-10 items-center justify-center rounded-full">
+        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-9 object-contain" />
       </Link>
-      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="absolute -bottom-1 -start-1 flex size-6 items-center justify-center rounded-full border border-white/70 bg-white/95 text-primary shadow-sm dark:border-white/15 dark:bg-slate-900/95">{mode==="dark"?<Sun className="size-3"/>:<Moon className="size-3"/>}</button>
+      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="flex size-9 items-center justify-center rounded-full bg-white text-primary shadow-sm dark:bg-slate-900/95">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
     </div>
   </div>;
 }
