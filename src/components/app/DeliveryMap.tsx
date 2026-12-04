@@ -68,7 +68,7 @@ export function DeliveryMap({ destination, driver, height = "360px", bleed = fal
           mapRef.current = bleed
             ? L.map(containerRef.current, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false })
             : L.map(containerRef.current, { zoomControl: true, attributionControl: true });
-          if (bleed) L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19 }).addTo(mapRef.current);
+          if (bleed) L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, className: "tw-muted-tiles" }).addTo(mapRef.current);
           else L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; OpenStreetMap contributors",

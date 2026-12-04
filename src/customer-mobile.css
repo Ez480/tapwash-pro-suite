@@ -63,6 +63,7 @@
   html.dark:root:root .tw-track-map .tw-top-circle {
     background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(120,175,255,.16) 55%, rgba(255,150,160,.12)) !important;
   }
+  .tw-muted-tiles { filter: grayscale(.85) saturate(.5) contrast(.82) brightness(1.12); }
   .tw-track-map-box { position: fixed; top: 0; left: 0; right: 0; z-index: 0; height: calc(100dvh - 380px); }
   .tw-track-spacer { height: calc(100dvh - 420px); }
   .tw-track-map .tw-track-sheet {
