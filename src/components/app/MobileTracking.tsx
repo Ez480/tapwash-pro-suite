@@ -1,4 +1,4 @@
-import { Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { DeliveryMap } from "@/components/app/DeliveryMap";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -14,8 +14,8 @@ function point(o: TrackOrder) {
 export function MobileTrackMap({ order }: { order: TrackOrder }) {
   const { pick } = useI18n();
   const dest = point(order);
-  return <div className="sm:hidden -mx-5 -mt-5 mb-5 overflow-hidden rounded-t-3xl border-b border-white/40">
-    {dest ? <DeliveryMap destination={dest} height="300px" /> : <div className="flex h-[220px] flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
+  return <div className="tw-track-map-box sm:hidden">
+    {dest ? <DeliveryMap bleed destination={dest} height="100%" /> : <div className="flex h-full flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
   </div>;
 }
 
@@ -25,8 +25,7 @@ export function MobileCourierCard({ order, contact }: { order: TrackOrder; conta
   const phone = contact?.employee_phone || null;
   const digits = phone ? phone.replace(/[^0-9]/g, "") : "";
   const initial = (name || "T").trim().slice(0, 1).toUpperCase();
-  return <div className="sm:hidden mt-5 rounded-3xl border border-white/55 bg-white/70 p-4 shadow-[0_16px_36px_-24px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
-    <p className="mb-3 text-sm font-bold">{pick("Courier details", "بيانات الدليفري")}</p>
+  return <div className="tw-track-card sm:hidden mt-3">
     <div className="flex items-center gap-3">
       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_10px_22px_-10px_rgba(37,99,235,.7)]">{initial}</div>
       <div className="min-w-0 flex-1">
@@ -38,17 +37,14 @@ export function MobileCourierCard({ order, contact }: { order: TrackOrder; conta
         <a href={"https://wa.me/" + digits} target="_blank" rel="noreferrer" aria-label={pick("Message the courier", "راسل الدليفري")} className="flex size-10 items-center justify-center rounded-full border border-primary/30 bg-white/80 text-primary shadow-sm dark:bg-white/10"><MessageCircle className="size-4" /></a>
       </div> : null}
     </div>
-    <div className="mt-4 space-y-2 border-t border-border/60 pt-3 text-sm">
-      <div className="flex items-start gap-2"><Clock3 className="mt-0.5 size-4 shrink-0 text-primary" /><div className="min-w-0"><p className="text-xs text-muted-foreground">{pick("Delivery time", "وقت التسليم")}</p><p className="font-semibold">{order.scheduled_at ? formatDateTime(order.scheduled_at) : pick("Not set yet", "لسه متحددش")}</p></div></div>
-      <div className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-primary" /><div className="min-w-0"><p className="text-xs text-muted-foreground">{pick("Your address", "عنوانك")}</p><p className="font-semibold">{order.address || pick("Not set yet", "لسه متحددش")}</p></div></div>
-    </div>
+
   </div>;
 }
 
 export function MobileOrderTimes({ expected, pickup }: { expected?: string | null; pickup?: string | null }) {
   const { pick } = useI18n();
   const dash = "—";
-  return <div className="order-3 sm:hidden mt-5 rounded-3xl border border-white/55 bg-white/70 p-4 shadow-[0_16px_36px_-24px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
+  return <div className="tw-track-card order-3 sm:hidden mt-3">
     <div className="space-y-2 text-sm">
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">{pick("Expected delivery time", "الوقت المتوقع للتسليم")}</span>
@@ -68,7 +64,7 @@ export function MobileTrackLine({ stages, index, pick }: { stages: TrackStage[];
   const cur = stages[Math.max(0, Math.min(index, stages.length - 1))];
   const list: TrackStage[] = [];
   for (const s of [stages[0], cur, stages[stages.length - 1]]) if (s && !list.some((x) => x.key === s.key)) list.push(s);
-  return <div className="order-4 sm:hidden relative mt-5 flex items-start justify-between">
+  return <div className="order-4 sm:hidden relative mt-4 flex items-start justify-between">
     <div className="absolute inset-x-8 top-[5px] h-px bg-border" />
     {list.map((s) => {
       const isCur = s.key === cur.key;
@@ -80,3 +76,19 @@ export function MobileTrackLine({ stages, index, pick }: { stages: TrackStage[];
     })}
   </div>;
 }
+
+export function MobileOrderDetails({ order, stage, payment }: { order: TrackOrder & { wash_type?: string | null }; stage: string; payment: string }) {
+  const { pick } = useI18n();
+  const dash = "—";
+  const row = (k: string, v: string) => <div className="flex items-start justify-between gap-4 border-t border-border/50 py-3 text-sm first:border-t-0"><span className="text-muted-foreground">{k}</span><span className="text-end font-bold">{v}</span></div>;
+  return <div className="tw-track-card order-6 sm:hidden mt-3">
+    <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{stage}</span>
+    <div className="mt-2">
+      {row(pick("Service", "الخدمة"), order.wash_type || pick("TapWash service", "خدمة TapWash"))}
+      {row(pick("Appointment", "الموعد"), order.scheduled_at ? formatDateTime(order.scheduled_at) : dash)}
+      {row(pick("Address", "العنوان"), order.address || dash)}
+      {row(pick("Payment", "الدفع"), payment)}
+    </div>
+  </div>;
+}
+
