@@ -226,7 +226,7 @@
 }
 
 /* Batch 2 performance */
-.dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+.dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -239,7 +239,7 @@
   -webkit-backdrop-filter: none !important;
 }
 @media (max-width: 768px), (hover: none) {
-  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -249,7 +249,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -269,4 +269,10 @@
   .dark body :is(.site-header-glass, .app-topbar-glass, .employee-topbar-glass, .mobile-menu-glass, .admin-nav-glass, .tapwash-nfc-card, [data-slot="dialog-content"], [data-slot="sheet-content"]) {
     background-color: var(--color-card);
   }
+}
+
+/* Bottom bar keeps the same frosted glass as the side drawer. */
+.dark body .tw-tabbar {
+  -webkit-backdrop-filter: blur(34px) saturate(160%) !important;
+  backdrop-filter: blur(34px) saturate(160%) !important;
 }
