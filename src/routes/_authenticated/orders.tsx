@@ -1,4 +1,5 @@
 import { formatDateTime, formatTime } from "@/lib/format";
+import "@/customer-mobile.css";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, Clock3, CreditCard, MapPin, PackageCheck, RotateCcw, Sparkles, Truck } from "lucide-react";
