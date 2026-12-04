@@ -81,7 +81,7 @@ export function EntryFlow() {
     if (window.location.pathname !== "/") return;
     if (!window.matchMedia("(max-width: 639px)").matches) return;
     try {
-      if (window.localStorage.getItem(KEY)) return;
+      if (window.sessionStorage.getItem(KEY)) return;
     } catch {
       return;
     }
@@ -154,7 +154,7 @@ export function EntryFlow() {
 
   const finish = (after?: () => void) => {
     try {
-      window.localStorage.setItem(KEY, "1");
+      window.sessionStorage.setItem(KEY, "1");
     } catch {
       /* ignore */
     }
@@ -166,7 +166,7 @@ export function EntryFlow() {
   return (
     <>
       <style>{css}</style>
-      <div className={closing ? "twe twe-out" : "twe"} dir="ltr">
+      <div className={closing ? "twe twe-out" : "twe"} dir="ltr" translate="no" lang="en">
         <div className={step === "welcome" ? "twe-layer" : "twe-layer twe-hide"} style={{ background: page }} aria-hidden={step !== "welcome"}>
           <div className="twe-hero">
             <img src={heroCar} alt="" />
