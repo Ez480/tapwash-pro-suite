@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Clock3, Menu, RotateCcw, User } from "lucide-react";
+import { ClipboardList, Menu, Package, User } from "lucide-react";
 import { useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
 
@@ -33,8 +33,8 @@ export function MobileTabBar() {
 
   const items = [
     { key: "menu", icon: Menu, label: pick("Menu", "القائمة") },
-    { key: "tracking", icon: Clock3, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
-    { key: "orders", icon: RotateCcw, label: pick("Previous orders and payments", "الطلبات والمدفوعات السابقة"), to: "/orders", hash: "previous" },
+    { key: "tracking", icon: Package, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
+    { key: "orders", icon: ClipboardList, label: pick("Previous orders and payments", "الطلبات والمدفوعات السابقة"), to: "/orders", hash: "previous" },
     { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
   ] as const;
 
