@@ -14,6 +14,8 @@ const css = [
   "  html.dark .tw-tabbar{background:rgba(28,30,34,.52);border-color:rgba(255,255,255,.12)}",
   "  .tw-tabbar .it{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;color:#0f172a;background:transparent;border:0;padding:0;transition:transform .18s ease,color .18s ease}",
   "  html.dark .tw-tabbar .it{color:#f2f4f7}",
+  "  html body .tw-tabbar{background:rgba(189,189,189,.675)!important}",
+  "  html.dark body .tw-tabbar{background:rgba(21,23,26,.688)!important}",
   "  .tw-tabbar .it svg{width:26px;height:26px;stroke-width:1.8}",
   "  .tw-tabbar .it.on{width:46px;height:46px;color:#fff;background:linear-gradient(135deg,#2563eb,#0ea5e9);box-shadow:0 12px 24px -10px rgba(37,99,235,.65)}",
   "  .tw-tabbar .it.on svg{width:26px;height:26px;stroke-width:2}",
