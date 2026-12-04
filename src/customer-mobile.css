@@ -17,14 +17,14 @@
     backdrop-filter: none !important;
   }
   html:root:root .customer-dashboard .tw-top-circle {
-    background: rgba(255,255,255,.66) !important;
+    background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(150,200,255,.66) 55%, rgba(255,186,192,.62)) !important;
     border: 0 !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
     backdrop-filter: blur(18px) saturate(150%) !important;
   }
   html.dark:root:root .customer-dashboard .tw-top-circle {
-    background: rgba(255,255,255,.10) !important;
+    background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(120,175,255,.16) 55%, rgba(255,150,160,.12)) !important;
   }
   .customer-dashboard .tapwash-nfc-card .tw-card-face {
     background:
