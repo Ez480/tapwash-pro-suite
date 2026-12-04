@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun, Languages } from "lucide-react";
+import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
@@ -72,14 +72,14 @@ function MobileTopRow(){
   return <div className="tw-mobile-top flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
     <div className="flex items-center gap-2.5">
       {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
-      {!isDesktop&&<div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/70 shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10"><NotificationCenter/></div>}
-      <button type="button" onClick={changeLang} aria-label={nextLang==="en"?"English":"العربية"} title={nextLang==="en"?"English":"العربية"} className="flex size-10 shrink-0 flex-col items-center justify-center gap-0 rounded-full border border-white/60 bg-white/70 text-foreground shadow-[0_8px_20px_-14px_rgba(15,23,42,.55)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10"><Languages className="size-4"/><span className="text-[10px] font-extrabold leading-none">{nextLang==="en"?"EN":"ع"}</span></button>
+      {!isDesktop&&<div className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full"><NotificationCenter/></div>}
+      <button type="button" onClick={changeLang} aria-label={nextLang==="en"?"English":"العربية"} title={nextLang==="en"?"English":"العربية"} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-foreground">{nextLang==="en"?"EN":"ع"}</button>
     </div>
-    <div dir="ltr" className="flex h-12 items-center gap-1 rounded-full border border-white/70 bg-white/75 p-1 shadow-[0_8px_22px_-12px_rgba(30,64,175,.5)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
-      <Link to="/" aria-label={pick("Home","الرئيسية")} className="flex size-10 items-center justify-center rounded-full">
-        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-9 object-contain" />
+    <div dir="ltr" className="flex items-center gap-2">
+      <Link to="/" aria-label={pick("Home","الرئيسية")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full">
+        <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-7 object-contain" />
       </Link>
-      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="flex size-9 items-center justify-center rounded-full bg-white text-primary shadow-sm dark:bg-slate-900/95">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
+      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-primary dark:text-sky-300">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
     </div>
   </div>;
 }
