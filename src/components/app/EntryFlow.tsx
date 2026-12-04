@@ -6,7 +6,7 @@ import heroCar from "@/assets/hero-car.jpg";
 import { useSession } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
-import { ENTRY_BG_SRC, ENTRY_MARK_SRC } from "./entryAssets";
+import { ENTRY_BG_SRC, ENTRY_CARD_SRC } from "./entryAssets";
 
 const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
@@ -33,27 +33,17 @@ const css = [
   ".twe-stage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:calc(100vh * 720 / 1558);height:100vh}",
   "@supports (height:1dvh){.twe-stage{width:calc(100dvh * 720 / 1558);height:100dvh}}",
   "@media (max-aspect-ratio: 720/1558){.twe-stage{width:100vw;height:calc(100vw * 1558 / 720)}}",
-  ".twe-bg{position:absolute;inset:0;display:block;width:100%;height:100%;animation:tweBreath 22s ease-in-out infinite alternate}",
-  "@keyframes tweBreath{from{transform:scale(1)}to{transform:scale(1.014)}}",
-  ".twe-card{position:absolute;left:11.05%;top:31.35%;width:77.9%;height:22.45%;border-radius:20px;overflow:hidden;display:flex;align-items:center;container-type:size;background:radial-gradient(70% 90% at 100% 108%,rgba(64,120,240,.20) 0%,rgba(64,120,240,0) 66%),radial-gradient(55% 70% at 0% -6%,rgba(180,205,240,.13) 0%,rgba(180,205,240,0) 60%),linear-gradient(158deg,#22252d 0%,#15171d 26%,#0a0b0f 58%,#06070a 82%,#101219 100%);box-shadow:0 34px 64px -22px rgba(0,0,0,.95),0 12px 26px -16px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}",
-  ".twe-card:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.015) 14%,rgba(255,255,255,0) 30%,rgba(0,0,0,.30) 100%);pointer-events:none}",
-  ".twe-card:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.055) 46%,rgba(255,255,255,0) 58%);pointer-events:none}",
-  ".twe-mark{position:absolute;left:6.5%;top:50%;transform:translateY(-50%);height:54%;width:auto}",
-  ".twe-word{position:absolute;left:34%;top:50%;transform:translateY(-50%);font-family:Outfit,sans-serif;font-weight:600;font-size:23px;font-size:7.8cqw;letter-spacing:.26em;background:linear-gradient(100deg,#eef3fa 0%,#c9d8ee 38%,#ffffff 62%,#b9cbe6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}",
-  ".twe-nfc{position:absolute;right:5%;top:15%;color:#c3d3ea}",
-  ".twe-sweep{position:absolute;inset:-30%;pointer-events:none;mix-blend-mode:screen}",
-  ".twe-sweep.twe-sa{background:linear-gradient(102deg,transparent 38%,rgba(150,190,255,.13) 50%,transparent 62%);animation:tweSweepA 17s linear infinite}",
-  ".twe-sweep.twe-sb{background:linear-gradient(96deg,transparent 44%,rgba(255,255,255,.07) 52%,transparent 60%);animation:tweSweepB 26s linear infinite}",
-  "@keyframes tweSweepA{0%{transform:translate3d(-46%,0,0)}100%{transform:translate3d(46%,0,0)}}",
-  "@keyframes tweSweepB{0%{transform:translate3d(40%,0,0)}100%{transform:translate3d(-40%,0,0)}}",
-  "@media (prefers-reduced-motion: reduce){.twe-bg{animation:none}.twe-sweep{animation:none}}",
+  ".twe-bg{position:absolute;inset:-6%;display:block;width:112%;height:112%;object-fit:cover;animation:tweDrift 44s ease-in-out infinite alternate}",
+  "@keyframes tweDrift{from{transform:translate3d(-2.6%,-1.6%,0) scale(1)}to{transform:translate3d(2.6%,1.8%,0) scale(1.05)}}",
+  ".twe-cardimg{position:absolute;left:50%;top:42.6%;width:87.8%;height:auto;transform:translate(-47.7%,-42.5%);pointer-events:none;user-select:none;-webkit-user-drag:none}",
+  "@media (prefers-reduced-motion: reduce){.twe-bg{animation:none}}",
   ".twe-lbody{position:absolute;left:28px;right:28px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}",
   ".twe-row{display:flex;gap:10px;align-items:center}",
-  ".twe-signin{flex:1;height:56px;font-size:17.5px}",
-  ".twe-guest{width:56px;height:56px;flex:0 0 56px;padding:0;background:linear-gradient(135deg,#e2dbe6 0%,#aca5d9 55%,#7665ef 100%)}",
+  ".twe-signin{flex:1;height:56px;font-size:17.5px;border:0}",
+  ".twe-guest{width:56px;height:56px;flex:0 0 56px;padding:0;border:0;background:linear-gradient(135deg,#e2dbe6 0%,#aca5d9 55%,#7665ef 100%)}",
   ".twe-or{margin:14px 0;display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.85);font-size:13px;font-weight:500}",
   ".twe-or i{flex:1;height:1px;background:rgba(255,255,255,.35)}",
-  ".twe-google{width:100%;height:52px;border-radius:999px;background:#fff;border:1px solid rgba(15,23,42,.12);color:#1f1f1f !important;font-family:inherit;font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+  ".twe-google{width:100%;height:52px;border-radius:999px;background:#fff;border:0;color:#1f1f1f !important;font-family:inherit;font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}",
   "@media (min-width:640px){.twe{display:none}}",
 ].join("\n");
 
@@ -162,14 +152,8 @@ export function EntryFlow() {
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
           <div className="twe-stage">
             <img className="twe-bg" src={ENTRY_BG_SRC} alt="" />
-            <div className="twe-card">
-              <img className="twe-mark" src={ENTRY_MARK_SRC} alt="TapWash" />
-              <span className="twe-word">TAPWASH</span>
-              <svg className="twe-nfc" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M7 8a6 6 0 0 1 0 8M11 5a10 10 0 0 1 0 14M15 2a14 14 0 0 1 0 20" /></svg>
-            </div>
+            <img className="twe-cardimg" src={ENTRY_CARD_SRC} alt="TapWash" draggable={false} />
           </div>
-          <div className="twe-sweep twe-sa" />
-          <div className="twe-sweep twe-sb" />
           <div className="twe-lbody" dir={dir}>
             <div className="twe-row" dir="ltr">
               <button type="button" className="twe-btn twe-signin" onClick={() => finish(() => void navigate({ to: "/login" }))}>

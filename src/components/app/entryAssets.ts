@@ -1,13 +1,14 @@
-// Entry screen silk background (native resolution of the original clip) and the TapWash mark used on the card, embedded so no file is added to public/.
-import { BG1 } from "./entryBgP1";
-import { BG2 } from "./entryBgP2";
-import { BG3 } from "./entryBgP3";
-import { BG4 } from "./entryBgP4";
-import { MK1 } from "./entryMkP1";
-import { MK2 } from "./entryMkP2";
-import { MK3 } from "./entryMkP3";
-import { MK4 } from "./entryMkP4";
-import { MK5 } from "./entryMkP5";
+// Entry screen assets, embedded so no file is added to public/.
+import { SB1 } from "./entrySilkP1";
+import { SB2 } from "./entrySilkP2";
+import { CD1 } from "./entryCardP1";
+import { CD2 } from "./entryCardP2";
+import { CD3 } from "./entryCardP3";
+import { CD4 } from "./entryCardP4";
+import { CD5 } from "./entryCardP5";
+import { CD6 } from "./entryCardP6";
+import { CD7 } from "./entryCardP7";
+import { CD8 } from "./entryCardP8";
 
-export const ENTRY_BG_SRC = "data:image/webp;base64," + BG1 + BG2 + BG3 + BG4;
-export const ENTRY_MARK_SRC = "data:image/png;base64," + MK1 + MK2 + MK3 + MK4 + MK5;
+export const ENTRY_BG_SRC = "data:image/webp;base64," + SB1 + SB2;
+export const ENTRY_CARD_SRC = "data:image/webp;base64," + CD1 + CD2 + CD3 + CD4 + CD5 + CD6 + CD7 + CD8;
