@@ -1,0 +1,28 @@
+@media (max-width: 639px) {
+  html:not(.dark) .customer-dashboard {
+    background:
+      radial-gradient(120% 55% at 90% 92%, rgba(255,120,130,.20), transparent 60%),
+      radial-gradient(110% 60% at 0% 0%, rgba(125,200,255,.55), transparent 60%),
+      radial-gradient(100% 60% at 100% 45%, rgba(160,215,255,.45), transparent 65%),
+      linear-gradient(180deg, #fff 0%, #eef7ff 55%, #fdeff1 100%) !important;
+  }
+  .customer-dashboard .app-topbar-glass {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face {
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(56,150,255,.55), transparent 55%),
+      radial-gradient(80% 70% at 5% 100%, rgba(120,200,255,.25), transparent 60%),
+      linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
+    border: 1px solid rgba(120,180,255,.35) !important;
+    box-shadow: 0 14px 34px rgba(10,20,50,.45), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face p { color: #fff !important; }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face p.text-muted-foreground,
+  .customer-dashboard .tapwash-nfc-card .tw-card-face svg { color: #9fb8e8 !important; }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face img { filter: brightness(1.4) saturate(1.2); }
+}
