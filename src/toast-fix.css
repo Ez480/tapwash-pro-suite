@@ -1,4 +1,22 @@
-/* sonner shifts the toaster left by the mobile offset in RTL; keep it centered */
+/* sonner mobile: toaster was 100% wide but shifted by the mobile offset, so toasts sat off-center (right-flush in LTR, left-flush in RTL). Pin a symmetric 12px box in both directions. */
 @media (max-width: 600px) {
-  [data-sonner-toaster][dir="rtl"] { left: var(--mobile-offset-left) !important; right: var(--mobile-offset-right) !important; }
+  [data-sonner-toaster],
+  [data-sonner-toaster][dir="rtl"],
+  [data-sonner-toaster][dir="ltr"] {
+    left: 12px !important;
+    right: 12px !important;
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+    transform: none !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast] {
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    direction: inherit;
+  }
 }
