@@ -746,7 +746,7 @@
 }
 
 /* Batch 2 performance */
-html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -754,12 +754,16 @@ html body :is(.site-header-glass, .app-topbar-glass, .employee-topbar-glass, .mo
   -webkit-backdrop-filter: blur(16px) saturate(130%) !important;
   backdrop-filter: blur(16px) saturate(130%) !important;
 }
+html body .tw-tabbar {
+  -webkit-backdrop-filter: blur(34px) saturate(160%) !important;
+  backdrop-filter: blur(34px) saturate(160%) !important;
+}
 html body .tapwash-nfc-card * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 @media (max-width: 768px), (hover: none) {
-  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -769,7 +773,7 @@ html body .tapwash-nfc-card * {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass) {
+  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
