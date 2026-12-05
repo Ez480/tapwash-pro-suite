@@ -109,7 +109,84 @@ function LoginPage() {
         .dark .auth-soft-secondary{background:rgba(26,54,79,.72);border-color:rgba(132,177,209,.24);color:#edf6ff}
         @media(max-width:480px){.auth-soft-panel{border-radius:26px!important}.auth-soft-input{height:46px!important}}
         @media(prefers-reduced-motion:reduce){.auth-soft-primary{transition:none}}
-      `}</style>
+      `}
+        /* Soft Glass Premium — complete auth treatment */
+        .auth-soft-page{
+          background-color:#edf5fb;
+          background-image:
+            radial-gradient(ellipse at 12% 18%,rgba(255,220,216,.78),transparent 31%),
+            radial-gradient(ellipse at 88% 14%,rgba(132,199,239,.58),transparent 34%),
+            radial-gradient(ellipse at 76% 86%,rgba(184,213,244,.72),transparent 32%),
+            repeating-linear-gradient(148deg,transparent 0 72px,rgba(255,255,255,.22) 73px 75px,transparent 76px 148px),
+            linear-gradient(135deg,#f8f1f0 0%,#edf6fc 48%,#e4f1fa 100%);
+        }
+        .auth-soft-panel{
+          position:relative;isolation:isolate;overflow:hidden;
+          border-radius:34px!important;
+          background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(244,250,255,.68))!important;
+          border:1px solid rgba(255,255,255,.96)!important;
+          box-shadow:0 24px 70px rgba(45,104,150,.16),0 4px 16px rgba(72,119,157,.06),inset 0 1px 0 #fff!important;
+          backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+        }
+        .auth-soft-panel:before{
+          content:"";position:absolute;z-index:-1;inset:0 0 auto;height:170px;pointer-events:none;
+          background:radial-gradient(ellipse at 50% 0%,rgba(128,198,237,.2),transparent 72%);
+        }
+        .auth-soft-panel h1{color:#183650;letter-spacing:-.035em}
+        .auth-soft-panel .text-muted-foreground{color:#698197}
+        .auth-soft-label{color:#3f607a!important;font-size:.875rem}
+        .auth-soft-input{
+          height:52px!important;border-radius:16px!important;
+          border:1px solid rgba(161,190,211,.48)!important;
+          background:rgba(249,252,255,.92)!important;
+          box-shadow:0 3px 10px rgba(70,115,150,.045),inset 0 1px 2px rgba(255,255,255,.95)!important;
+          padding-inline:17px!important;
+        }
+        .auth-soft-input:hover{border-color:rgba(74,160,211,.58)!important}
+        .auth-soft-primary{
+          height:54px;border-radius:16px!important;
+          background:linear-gradient(105deg,#167fbe 0%,#39a8df 58%,#69c5e9 100%)!important;
+          box-shadow:0 10px 22px rgba(33,137,194,.22)!important;
+          letter-spacing:.01em;
+        }
+        .auth-soft-secondary{
+          height:52px;border-radius:16px!important;
+          border:1px solid rgba(167,193,212,.65)!important;
+          background:rgba(255,255,255,.78)!important;
+          box-shadow:0 5px 14px rgba(66,109,143,.07)!important;
+        }
+        .auth-soft-panel button[aria-label*="password"],
+        .auth-soft-panel button[title*="password"],
+        .auth-soft-panel button[aria-label*="كلمة المرور"],
+        .auth-soft-panel button[title*="كلمة المرور"]{
+          color:#328fc3!important;border-radius:12px;
+        }
+        .auth-soft-link{color:#087fbd!important}
+        .dark .auth-soft-page{
+          background-color:#091a2c;
+          background-image:radial-gradient(ellipse at 10% 15%,rgba(63,91,133,.38),transparent 34%),radial-gradient(ellipse at 90% 12%,rgba(20,111,159,.28),transparent 34%),repeating-linear-gradient(148deg,transparent 0 72px,rgba(165,209,239,.035) 73px 75px,transparent 76px 148px),linear-gradient(135deg,#091827,#102a40 58%,#0b2136);
+        }
+        .dark .auth-soft-panel{
+          background:linear-gradient(145deg,rgba(22,46,68,.94),rgba(13,34,54,.9))!important;
+          border-color:rgba(154,197,224,.22)!important;
+          box-shadow:0 26px 76px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)!important;
+        }
+        .dark .auth-soft-panel h1{color:#f1f8ff}
+        .dark .auth-soft-panel .text-muted-foreground{color:#a9c0d3}
+        .dark .auth-soft-input{
+          background:rgba(5,20,35,.72)!important;border-color:rgba(134,177,207,.27)!important;
+          box-shadow:inset 0 1px 2px rgba(0,0,0,.18)!important;color:#f2f8fd!important;
+        }
+        .dark .auth-soft-label{color:#c5d9e8!important}
+        .dark .auth-soft-secondary{background:rgba(32,61,85,.8)!important;border-color:rgba(146,188,215,.28)!important;color:#eff8ff!important}
+        @media(max-width:640px){
+          .auth-soft-page{padding-top:14px;padding-bottom:14px}
+          .auth-soft-panel{border-radius:26px!important;padding:26px 20px!important}
+          .auth-soft-panel h1{font-size:26px}
+          .auth-soft-input{height:49px!important}
+        }
+
+      </style>
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 rounded-full px-2 py-1.5">
