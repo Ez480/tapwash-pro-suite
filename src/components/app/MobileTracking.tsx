@@ -91,7 +91,6 @@ export function MobileOrderDetails({ order, stage, payment }: { order: TrackOrde
       {row(pick("Payment", "الدفع"), payment)}
     </div>
   </div>;
-}  </div>;
 }
 
 export function MobileStatusRow({ stage, expected }: { stage: string; expected?: string | null }) {
