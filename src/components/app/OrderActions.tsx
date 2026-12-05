@@ -30,9 +30,9 @@ export function OrderActions({ orderId, status }: { orderId: string; status: str
     toast.success(pick("Cancellation request sent to management.", "تم إرسال طلب الإلغاء للإدارة."));
   };
 
-  return <div className="mt-4 flex flex-wrap items-center gap-2">
-    <Link to="/support" search={{ order: orderId }} className="inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold hover:bg-muted"><Headset className="size-4" />{pick("Customer service", "خدمة العملاء")}</Link>
-    {orderCanCancel(status) && !requested && <button type="button" onClick={() => void cancel()} disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-50"><XCircle className="size-4" />{pick("Request cancellation", "طلب إلغاء")}</button>}
-    {requested && <span className="inline-flex h-9 items-center rounded-full bg-amber-500/15 px-4 text-sm font-semibold text-amber-700 dark:text-amber-400">{pick("Cancellation requested", "تم طلب الإلغاء")}</span>}
+  return <div className="mt-4 flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch">
+    <Link to="/support" search={{ order: orderId }} className="inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold hover:bg-muted max-sm:h-11 max-sm:w-full max-sm:justify-center"><Headset className="size-4" />{pick("Customer support", "دعم العملاء")}</Link>
+    {orderCanCancel(status) && !requested && <button type="button" onClick={() => void cancel()} disabled={busy} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-50 max-sm:h-11 max-sm:w-full max-sm:justify-center"><XCircle className="size-4" />{pick("Request cancellation", "طلب إلغاء")}</button>}
+    {requested && <span className="inline-flex h-9 items-center rounded-full bg-amber-500/15 px-4 text-sm font-semibold text-amber-700 dark:text-amber-400 max-sm:h-11 max-sm:w-full max-sm:justify-center">{pick("Cancellation requested", "تم طلب الإلغاء")}</span>}
   </div>;
 }
