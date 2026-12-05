@@ -99,6 +99,7 @@ function WashDateCards({ lastWash, nextWash, fmtDate, pick }: { lastWash: string
   return <div className="mt-4 grid gap-4 sm:grid-cols-2">{items.map(({ icon: Icon, title, value, tone }) => <div key={title} className="panel flex items-center gap-4 p-5"><div className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${tone}`}><Icon className="size-6" /></div><div className="min-w-0"><p className="text-xs text-muted-foreground">{title}</p><p className="mt-1 truncate font-bold">{value}</p></div></div>)}</div>;
 }
 
+// deploy trigger 2026-12-05: rebuild after merge 35d658e
 export function CustomerDashboard() {
   const { t, pick, fmtDate, lang, setLang } = useI18n(); const { user } = useSession(); const { data: profile } = useProfile(user?.id); const { data: sub } = useMySubscription(user?.id); const { data: washes } = useMyWashes(user?.id); const { data: cards } = useMyCards(user?.id); const { data: roles } = useUserRoles(user?.id); const { data: employeeData, isLoading: employeeQueryLoading, refetch: refetchEmployee } = useMyEmployee(user?.id);
   const [currentOrder, setCurrentOrder] = useState<CurrentOrder | null>(null); const [nextSubscriptionWash, setNextSubscriptionWash] = useState<string | null>(null); const [employeeInfo, setEmployeeInfo] = useState<EmployeeInfo | null>(null); const [employeeLoading, setEmployeeLoading] = useState(false);
