@@ -186,6 +186,88 @@ function LoginPage() {
           .auth-soft-input{height:49px!important}
         }
 
+
+        /* Strong frosted-glass finish: visible background through the auth card */
+        .auth-soft-page{
+          background-color:#b9ddf7!important;
+          background-image:
+            radial-gradient(ellipse at 7% 18%,rgba(255,205,224,.94) 0%,rgba(255,205,224,0) 37%),
+            radial-gradient(ellipse at 91% 16%,rgba(95,184,244,.88) 0%,rgba(95,184,244,0) 40%),
+            radial-gradient(ellipse at 52% 100%,rgba(157,207,246,.82) 0%,rgba(157,207,246,0) 45%),
+            linear-gradient(125deg,#f9dfea 0%,#d9eafa 48%,#83c4f2 100%)!important;
+        }
+        .auth-soft-page:before{
+          width:150%;height:120%;left:-25%;bottom:-35%;top:auto;
+          border-radius:48%;filter:none;opacity:.95;
+          background:repeating-radial-gradient(ellipse at 42% 42%,
+            transparent 0 74px,
+            rgba(255,255,255,.58) 76px 78px,
+            rgba(111,190,239,.16) 80px 82px,
+            transparent 84px 132px);
+          transform:rotate(-13deg);
+        }
+        .auth-soft-page:after{
+          width:70vw;height:70vw;max-width:900px;max-height:900px;
+          right:-22vw;top:34%;border-radius:50%;
+          background:radial-gradient(circle,rgba(48,157,226,.2),rgba(255,255,255,0) 68%);
+          filter:blur(20px);
+        }
+        .auth-soft-panel{
+          background:linear-gradient(135deg,rgba(255,255,255,.48),rgba(231,244,255,.30))!important;
+          border:1px solid rgba(255,255,255,.82)!important;
+          box-shadow:0 28px 85px rgba(27,105,163,.22),
+            0 8px 26px rgba(255,255,255,.18),
+            inset 0 1.5px 0 rgba(255,255,255,.96),
+            inset 0 -1px 0 rgba(117,181,222,.2)!important;
+          -webkit-backdrop-filter:blur(36px) saturate(175%)!important;
+          backdrop-filter:blur(36px) saturate(175%)!important;
+        }
+        .auth-soft-panel:before{
+          height:100%;
+          background:
+            linear-gradient(118deg,rgba(255,255,255,.24),transparent 42%),
+            radial-gradient(ellipse at 85% 0%,rgba(100,190,244,.22),transparent 55%);
+        }
+        .auth-soft-input{
+          background:rgba(255,255,255,.58)!important;
+          border-color:rgba(255,255,255,.82)!important;
+          box-shadow:0 5px 16px rgba(35,111,163,.08),
+            inset 0 1px 0 rgba(255,255,255,.95)!important;
+          -webkit-backdrop-filter:blur(14px)!important;
+          backdrop-filter:blur(14px)!important;
+        }
+        .auth-soft-secondary{
+          background:rgba(255,255,255,.48)!important;
+          border-color:rgba(255,255,255,.82)!important;
+          -webkit-backdrop-filter:blur(14px)!important;
+          backdrop-filter:blur(14px)!important;
+        }
+        .dark .auth-soft-page{
+          background-image:
+            radial-gradient(ellipse at 7% 18%,rgba(100,68,112,.42),transparent 38%),
+            radial-gradient(ellipse at 91% 16%,rgba(26,117,171,.52),transparent 40%),
+            repeating-radial-gradient(ellipse at 42% 42%,transparent 0 74px,rgba(174,219,247,.07) 76px 78px,transparent 80px 132px),
+            linear-gradient(125deg,#172238 0%,#102b46 52%,#0b3a5b 100%)!important;
+        }
+        .dark .auth-soft-panel{
+          background:linear-gradient(135deg,rgba(20,43,65,.58),rgba(13,37,59,.42))!important;
+          border-color:rgba(211,237,255,.3)!important;
+          -webkit-backdrop-filter:blur(36px) saturate(160%)!important;
+          backdrop-filter:blur(36px) saturate(160%)!important;
+          box-shadow:0 28px 85px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2)!important;
+        }
+        .dark .auth-soft-input,.dark .auth-soft-secondary{
+          background:rgba(5,23,40,.48)!important;
+          border-color:rgba(185,220,244,.24)!important;
+        }
+        @media(max-width:640px){
+          .auth-soft-panel{
+            background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(231,244,255,.40))!important;
+            -webkit-backdrop-filter:blur(30px) saturate(165%)!important;
+            backdrop-filter:blur(30px) saturate(165%)!important;
+          }
+        }
+
       </style>
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
