@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { LanguageButton } from "@/components/app/LanguageButton";
 import { ArrowRight, Menu, Moon, Sun, House, Tag, Package, Wrench, Phone, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -35,9 +36,7 @@ export function LanguageToggle() {
 
 
   return <>
-    <div className="language-toggle-glass glass-soft flex size-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-full border border-white/45 bg-white/28 text-[9px] font-semibold shadow-[0_3px_12px_rgba(15,23,42,0.10)] backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[0_3px_14px_rgba(0,0,0,0.30)] sm:hidden">
-      {(["ar", "en"] as const).map((l) => <button type="button" key={l} onClick={() => changeLang(l)} aria-label={l === "ar" ? "العربية" : "English"} className={cn("flex h-[15px] w-[24px] items-center justify-center rounded-full leading-none transition-all", lang === l ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground")}>{l === "ar" ? "ع" : "EN"}</button>)}
-    </div>
+    <LanguageButton className="sm:hidden" />
     <div className="language-toggle-glass glass-soft hidden shrink-0 items-center rounded-full border border-white/45 bg-white/28 p-0.5 text-xs font-semibold shadow-[0_3px_12px_rgba(15,23,42,0.10)] backdrop-blur-xl dark:border-white/15 dark:bg-white/[0.07] dark:shadow-[0_3px_14px_rgba(0,0,0,0.30)] sm:flex">{(["ar", "en"] as const).map((l) => <button type="button" key={l} onClick={() => changeLang(l)} aria-label={l === "ar" ? "العربية" : "English"} className={cn("rounded-full px-2.5 py-1 transition-all", lang === l ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{l === "ar" ? "ع" : "EN"}</button>)}</div>
   </>;
 }
