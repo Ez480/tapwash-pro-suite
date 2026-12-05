@@ -28,7 +28,6 @@ export function PreviousWashesTable<T extends Row>({ orders, onReorder }: { orde
   </div>;
 }
 
-
 type CardRow = Row & { updated_at?: string | null };
 
 export function PreviousWashesCards<T extends CardRow>({ orders, onReorder }: { orders: T[]; onReorder: (o: T) => void }) {
