@@ -74,12 +74,12 @@
     padding: 10px 14px 140px !important;
     border: 0 !important;
     border-radius: 28px 28px 0 0 !important;
-    background: rgba(246,249,255,.95) !important;
+    background: rgba(246,249,255,.99) !important;
     box-shadow: 0 -14px 40px -18px rgba(15,23,42,.35) !important;
-    -webkit-backdrop-filter: blur(40px) saturate(160%) !important;
-    backdrop-filter: blur(40px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(120px) saturate(190%) !important;
+    backdrop-filter: blur(120px) saturate(190%) !important;
   }
-  html.dark .tw-track-map .tw-track-sheet { background: rgba(15,20,32,.95) !important; }
+  html.dark .tw-track-map .tw-track-sheet { background: rgba(15,20,32,.99) !important; }
   .tw-track-handle { background: rgba(100,116,139,.35); }
   .tw-track-map .tw-track-card {
     padding: 16px;
