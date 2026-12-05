@@ -61,7 +61,7 @@ function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; p
       <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4 text-sm">
         <ProfileRow label={pick("Name", "الاسم")} value={profile?.full_name || "—"} />
         <ProfileRow label={pick("Phone", "رقم التليفون")} value={profile?.phone || "—"} />
-        <ProfileRow label={pick("Address", "العنوان")} value={profile?.address || "—"} />
+        <ProfileRow label={pick("Address", "العنوان")} value={profile?.address_text || "—"} />
       </div>
     </div>
     <div className="mt-5"><MyCars customerId={user?.id} /></div>
