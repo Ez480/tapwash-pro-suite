@@ -889,3 +889,124 @@ html body .public-menu-glass {
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
 }
+
+
+/* Classic Luxury visual direction — public storefront and customer dashboard.
+   Keep the existing TapWash logo, NFC artwork, data flows and navigation intact. */
+.customer-site {
+  --primary: #b58a4b;
+  --primary-foreground: #111014;
+  --ring: #b58a4b;
+  --accent: #d1ad72;
+}
+html.dark .customer-site {
+  --background: #090a0d;
+  --foreground: #f5f0e7;
+  --card: #121318;
+  --card-foreground: #f5f0e7;
+  --secondary: #17181d;
+  --secondary-foreground: #eee5d6;
+  --muted: #191a20;
+  --muted-foreground: #aaa39a;
+  --border: rgba(196, 157, 99, .22);
+}
+html.dark .customer-site .site-header-glass {
+  background: rgba(8, 9, 12, .92) !important;
+  border-color: rgba(196, 157, 99, .24) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.28) !important;
+}
+html.dark .customer-site .surface-hero {
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(176,132,67,.14), transparent 42%),
+    linear-gradient(115deg, #090a0d 0%, #111217 58%, #17130e 100%) !important;
+  border-color: rgba(196,157,99,.24) !important;
+}
+html.dark .customer-site .surface-ink,
+html.dark .customer-site .panel,
+html.dark .customer-site article.panel {
+  background: linear-gradient(155deg, rgba(30,29,27,.98), rgba(15,16,19,.98)) !important;
+  border: 1px solid rgba(196,157,99,.24) !important;
+  color: #f5f0e7;
+  box-shadow: 0 18px 44px -32px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+.customer-site .surface-blue {
+  background: linear-gradient(135deg, #d8bd91, #a87d42) !important;
+  color: #17130d !important;
+}
+.customer-site .text-primary,
+.customer-site a:hover,
+.customer-site svg.text-primary {
+  color: #c5a16b !important;
+}
+.customer-site button[class*="bg-primary"],
+.customer-site a[class*="bg-primary"] {
+  background: linear-gradient(135deg, #ddc294, #a77b40) !important;
+  color: #17130d !important;
+  border-color: rgba(235,211,170,.55) !important;
+}
+.customer-site .surface-hero img:first-of-type {
+  border: 1px solid rgba(198,159,101,.30);
+  box-shadow: 0 28px 70px -38px rgba(0,0,0,.95), 0 0 0 1px rgba(255,255,255,.025);
+}
+.customer-site .panel,
+.customer-site article {
+  border-radius: 1.15rem;
+}
+html:not(.dark) .customer-site {
+  --primary: #98703a;
+  --primary-foreground: #fff;
+  --ring: #98703a;
+}
+html:not(.dark) .customer-site .surface-hero {
+  background: linear-gradient(120deg, #f4f0e8, #e9e2d5 58%, #f8f5ef) !important;
+}
+html:not(.dark) .customer-site .surface-ink {
+  background: linear-gradient(145deg, #29241d, #121317) !important;
+  color: #f7f1e7 !important;
+}
+html:not(.dark) .customer-site .panel,
+html:not(.dark) .customer-site article.panel {
+  border-color: rgba(152,112,58,.22) !important;
+  box-shadow: 0 16px 36px -30px rgba(35,27,16,.45) !important;
+}
+
+/* Customer portal: Smart Experience layout, with restrained Classic Luxury trim. */
+.customer-dashboard {
+  --primary: #bd965c;
+  --primary-foreground: #17130d;
+  --ring: #bd965c;
+  --accent: #d4b47d;
+  background: #0b0c10 !important;
+  color: #f3eee5;
+}
+html.dark .customer-dashboard .panel {
+  background: linear-gradient(145deg, rgba(31,29,26,.98), rgba(15,16,19,.98)) !important;
+  border: 1px solid rgba(194,157,101,.24) !important;
+  box-shadow: 0 18px 42px -32px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+html.dark .customer-dashboard .panel .text-primary,
+html.dark .customer-dashboard .text-primary { color: #d2b17b !important; }
+html.dark .customer-dashboard .panel [class*="bg-primary/"] { background-color: rgba(189,150,92,.15) !important; }
+html.dark .customer-dashboard .panel [class*="border-primary"] { border-color: rgba(194,157,101,.42) !important; }
+html.dark .customer-dashboard .tw-cust-welcome h2 { color: #f5efe5 !important; }
+html.dark .customer-dashboard .tw-cust-welcome p { color: #b9ad9b !important; }
+html.dark .customer-dashboard .app-topbar-glass {
+  background: rgba(11,12,16,.94) !important;
+  border-color: rgba(194,157,101,.22) !important;
+}
+html.dark .customer-dashboard .tw-tabbar {
+  background: rgba(24,23,21,.94) !important;
+  border-color: rgba(194,157,101,.35) !important;
+}
+html.dark .customer-dashboard .tw-tabbar .it.on {
+  background: linear-gradient(135deg,#d8bd91,#a77b40) !important;
+  color: #17130d !important;
+  box-shadow: 0 8px 22px rgba(167,123,64,.28) !important;
+}
+.customer-dashboard .cd-curtain { background: linear-gradient(145deg,#0b0c10,#15120e) !important; }
+.customer-dashboard .cd-curtain span { display: none !important; }
+html.dark .customer-dashboard .tapwash-nfc-card { filter: drop-shadow(0 16px 28px rgba(0,0,0,.38)); }
+.customer-dashboard .tw-track-map .tw-track-sheet,
+.customer-dashboard .delivery-map-frame [class*="bg-white"] {
+  border-color: rgba(194,157,101,.28) !important;
+}
