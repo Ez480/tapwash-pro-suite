@@ -109,7 +109,6 @@ function LoginPage() {
         .dark .auth-soft-secondary{background:rgba(26,54,79,.72);border-color:rgba(132,177,209,.24);color:#edf6ff}
         @media(max-width:480px){.auth-soft-panel{border-radius:26px!important}.auth-soft-input{height:46px!important}}
         @media(prefers-reduced-motion:reduce){.auth-soft-primary{transition:none}}
-      `}
         /* Soft Glass Premium — complete auth treatment */
         .auth-soft-page{
           background-color:#edf5fb;
