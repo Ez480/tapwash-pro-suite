@@ -187,6 +187,6 @@ export function TrackMapGL({ orderId, destination }: { orderId: string; destinat
   if (failed) return <DeliveryMap bleed destination={destination} height="100%" />;
   return <div className="relative h-full w-full bg-muted">
     <div ref={boxRef} className="h-full w-full" aria-label="خريطة تتبع الدليفري" />
-    <div className="pointer-events-none absolute end-2 z-[5] rounded bg-white/70 px-1.5 py-0.5 text-[10px] leading-none text-slate-600" style={{ top: "calc(env(safe-area-inset-top, 0px) + 6px)" }} dir="ltr">© OpenFreeMap © OpenStreetMap</div>
+    <div className="pointer-events-none absolute start-2 z-[5] rounded bg-white/60 px-1.5 py-0.5 text-[9px] leading-none text-slate-500/80" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 86px)" }} dir="ltr">© OpenFreeMap © OpenStreetMap</div>
   </div>;
 }

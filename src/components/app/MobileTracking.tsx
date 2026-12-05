@@ -42,18 +42,18 @@ export function MobileCourierCard({ order, contact }: { order: TrackOrder; conta
   </div>;
 }
 
-export function MobileOrderTimes({ expected, pickup }: { expected?: string | null; pickup?: string | null }) {
+export function MobileOrderTimes({ arrival, expected }: { arrival?: string | null; expected?: string | null }) {
   const { pick } = useI18n();
   const dash = "—";
-  return <div className="tw-track-card order-6 sm:hidden mt-3">
+  return <div className="tw-track-card order-5 sm:hidden mt-3">
     <div className="space-y-2 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-muted-foreground">{pick("Expected arrival time", "الوقت المتوقع للوصول")}</span>
+        <span className="font-semibold">{arrival || dash}</span>
+      </div>
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">{pick("Expected delivery time", "الوقت المتوقع للتسليم")}</span>
         <span className="font-semibold">{expected || dash}</span>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-muted-foreground">{pick("Courier pickup time", "وقت استلام الدليفري للطلب")}</span>
-        <span className="font-semibold">{pickup || dash}</span>
       </div>
     </div>
   </div>;
