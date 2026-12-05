@@ -1,5 +1,6 @@
+import { useEffect, useRef } from "react";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
-import { DeliveryMap } from "@/components/app/DeliveryMap";
+import { TrackMapGL } from "@/components/app/TrackMapGL";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
@@ -15,7 +16,7 @@ export function MobileTrackMap({ order }: { order: TrackOrder }) {
   const { pick } = useI18n();
   const dest = point(order);
   return <div className="tw-track-map-box sm:hidden">
-    {dest ? <DeliveryMap bleed destination={dest} height="100%" /> : <div className="flex h-full flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
+    {dest ? <TrackMapGL orderId={order.id} destination={dest} /> : <div className="flex h-full flex-col items-center justify-center gap-2 bg-white/40 px-6 text-center text-sm text-muted-foreground"><MapPin className="size-6 text-primary" />{pick("The map appears once the order has a saved location.", "الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.")}</div>}
   </div>;
 }
 
@@ -44,7 +45,7 @@ export function MobileCourierCard({ order, contact }: { order: TrackOrder; conta
 export function MobileOrderTimes({ expected, pickup }: { expected?: string | null; pickup?: string | null }) {
   const { pick } = useI18n();
   const dash = "—";
-  return <div className="tw-track-card order-3 sm:hidden mt-3">
+  return <div className="tw-track-card order-6 sm:hidden mt-3">
     <div className="space-y-2 text-sm">
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">{pick("Expected delivery time", "الوقت المتوقع للتسليم")}</span>
@@ -90,5 +91,43 @@ export function MobileOrderDetails({ order, stage, payment }: { order: TrackOrde
       {row(pick("Payment", "الدفع"), payment)}
     </div>
   </div>;
+}  </div>;
 }
 
+export function MobileStatusRow({ stage, expected }: { stage: string; expected?: string | null }) {
+  const { pick } = useI18n();
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const row = ref.current;
+    const sheet = row?.closest(".tw-track-sheet") as HTMLElement | null;
+    if (!row || !sheet) return;
+    const measure = () => {
+      const peek = Math.round(row.offsetTop + row.offsetHeight + 12);
+      if (document.documentElement.style.getPropertyValue("--tw-peek") !== peek + "px") {
+        document.documentElement.style.setProperty("--tw-peek", peek + "px");
+        window.dispatchEvent(new Event("tw-peek"));
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    const first = sheet.firstElementChild;
+    if (first) ro.observe(first);
+    sheet.querySelectorAll(":scope > div").forEach((el) => ro.observe(el));
+    let timer: number | undefined;
+    const snap = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const open = Math.max(0, sheet.offsetTop - 24);
+        const y = window.scrollY;
+        if (y > 4 && y < open) window.scrollTo({ top: y < open * 0.4 ? 0 : open, behavior: "smooth" });
+      }, 140);
+    };
+    window.addEventListener("scroll", snap, { passive: true });
+    return () => { window.removeEventListener("scroll", snap); ro.disconnect(); window.clearTimeout(timer); document.documentElement.style.removeProperty("--tw-peek"); };
+  }, []);
+  return <div ref={ref} className="order-3 sm:hidden mt-3 flex items-center justify-between gap-3 border-t border-border/50 pt-3">
+    <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{stage}</span>
+    {expected ? <span className="text-xs text-muted-foreground">{pick("Expected arrival", "الوصول المتوقع")} {expected}</span> : null}
+  </div>;
+}
