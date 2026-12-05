@@ -99,7 +99,7 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
           <div className="space-y-2"><Label>{t("full_name")}</Label><Input value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} /></div>
-          <div className="space-y-2"><Label>{t("phone")}</Label><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></div>
+          <div className="space-y-2"><Label>{t("phone")}</Label><Input dir="ltr" className="text-start" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></div>
           <div className="space-y-2"><Label>{pick("Address", "العنوان")}</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} /></div>
         </div>
         <DialogFooter><Button onClick={() => void saveProfile()} disabled={saving}>{saving ? pick("Saving…", "جاري الحفظ…") : t("save")}</Button></DialogFooter>
