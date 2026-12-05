@@ -20,14 +20,14 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
   const [passOpen, setPassOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [password, setPassword] = useState("");
-  const [form, setForm] = useState({ full_name: "", phone: "", avatar_url: "" });
+  const [form, setForm] = useState({ full_name: "", phone: "", address: "", avatar_url: "" });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!profile) return;
-    setForm({ full_name: profile.full_name ?? "", phone: profile.phone ?? "", avatar_url: profile.avatar_url ?? "" });
+    setForm({ full_name: profile.full_name ?? "", phone: profile.phone ?? "", address: profile.address ?? "", avatar_url: profile.avatar_url ?? "" });
     setPreview(profile.avatar_url ?? "");
   }, [profile]);
 
@@ -51,7 +51,7 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
         const uploaded = await uploadImage(avatarFile, `avatars/${user.id}`);
         avatarUrl = uploaded.url;
       }
-      const { error } = await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, avatar_url: avatarUrl }).eq("id", user.id);
+      const { error } = await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, address: form.address, avatar_url: avatarUrl }).eq("id", user.id);
       if (error) throw error;
       toast.success(t("saved"));
       setAvatarFile(null);
@@ -97,6 +97,7 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
           </div>
           <div className="space-y-2"><Label>{t("full_name")}</Label><Input value={form.full_name} onChange={e => setForm({ ...form, full_name: e.target.value })} /></div>
           <div className="space-y-2"><Label>{t("phone")}</Label><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></div>
+          <div className="space-y-2"><Label>{pick("Address", "العنوان")}</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} /></div>
         </div>
         <DialogFooter><Button onClick={() => void saveProfile()} disabled={saving}>{saving ? pick("Saving…", "جاري الحفظ…") : t("save")}</Button></DialogFooter>
       </DialogContent>
