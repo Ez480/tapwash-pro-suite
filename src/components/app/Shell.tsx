@@ -69,7 +69,7 @@ function MobileTopRow(){
   const initial=String(raw).trim().slice(0,1).toUpperCase();
   const avatarUrl=(profile as any)?.avatar_url as string|undefined;
 
-  return <div className="tw-mobile-top flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
+  return <div dir="ltr" className="tw-mobile-top flex flex-row-reverse items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
     <div dir="ltr" className="flex items-center gap-2.5">
       {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
       {!isDesktop&&<div className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full"><NotificationCenter/></div>}
