@@ -56,7 +56,6 @@ function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; p
         {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="size-20 rounded-full object-cover" /> : <div className="flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-2xl font-bold text-white shadow-[0_12px_26px_-12px_rgba(37,99,235,.8)]">{initial}</div>}
         <p className="mt-3 text-lg font-black">{name}</p>
         <p className="text-xs text-muted-foreground">{user?.email}</p>
-        {profile?.phone ? <p className="mt-1 text-sm font-semibold" dir="ltr">{profile.phone}</p> : null}
         <div className="mt-4 w-full"><ProfileEditor /></div>
       </div>
       <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4 text-sm">
