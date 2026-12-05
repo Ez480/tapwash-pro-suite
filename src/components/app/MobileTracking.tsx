@@ -4,7 +4,7 @@ import { TrackMapGL } from "@/components/app/TrackMapGL";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-type TrackOrder = { id: string; latitude?: number | null; longitude?: number | null; address?: string | null; scheduled_at?: string | null; customer_name?: string | null };
+type TrackOrder = { id: string; latitude?: number | null; longitude?: number | null; address?: string | null; scheduled_at?: string | null; customer_name?: string | null; amount?: number | null; payment_method?: string | null; payment_status?: string | null };
 type TrackContact = { employee_name: string | null; employee_phone: string | null } | null | undefined;
 
 function point(o: TrackOrder) {
@@ -79,16 +79,25 @@ export function MobileTrackLine({ stages, index, pick }: { stages: TrackStage[];
 }
 
 export function MobileOrderDetails({ order, stage, payment }: { order: TrackOrder & { wash_type?: string | null }; stage: string; payment: string }) {
-  const { pick } = useI18n();
+  const { pick, fmtMoney } = useI18n();
   const dash = "—";
   const row = (k: string, v: string) => <div className="flex items-start justify-between gap-4 border-t border-border/50 py-3 text-sm first:border-t-0"><span className="text-muted-foreground">{k}</span><span className="text-end font-bold">{v}</span></div>;
+  const paidState = String(order.payment_status || "").toLowerCase();
+  const method = String(order.payment_method || "").toLowerCase();
+  const payValue = paidState === "paid" || paidState === "confirmed" || paidState === "completed"
+    ? pick("Paid", "مدفوع")
+    : paidState === "awaiting_proof"
+      ? pick("Awaiting payment confirmation", "بانتظار تأكيد الدفع")
+      : method === "cash"
+        ? fmtMoney(order.amount)
+        : payment;
   return <div className="tw-track-card order-6 sm:hidden mt-3">
     <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{stage}</span>
     <div className="mt-2">
       {row(pick("Service", "الخدمة"), order.wash_type || pick("TapWash service", "خدمة TapWash"))}
       {row(pick("Appointment", "الموعد"), order.scheduled_at ? formatDateTime(order.scheduled_at) : dash)}
       {row(pick("Address", "العنوان"), order.address || dash)}
-      {row(pick("Payment", "الدفع"), payment)}
+      {row(pick("Payment", "الدفع"), payValue)}
     </div>
   </div>;
 }
