@@ -39,7 +39,7 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
       {!isAdmin&&user&&<Button asChild variant="ghost" size="sm" className={cn(toolbarButton,"h-9 px-2.5 sm:px-3")}><Link to="/orders" title={pick("My orders","طلباتي")}><ClipboardList className="size-4 sm:me-1.5"/><span className="hidden sm:inline">{pick("My orders","طلباتي")}</span></Link></Button>}
       <div className="mx-1 hidden h-7 w-px bg-border/60 md:block"/>
       {isAdminArea?<><Button type="button" variant="ghost" size="icon" onClick={()=>window.history.back()} aria-label={pick("Back","رجوع")} title={pick("Back","رجوع")} className={cn(toolbarButton,"size-8")}>{dir==="rtl"?<ChevronRight className="size-4"/>:<ChevronLeft className="size-4"/>}</Button><Button type="button" variant="ghost" size="icon" onClick={()=>window.history.forward()} aria-label={pick("Forward","تقدم")} title={pick("Forward","تقدم")} className={cn(toolbarButton,"size-8")}>{dir==="rtl"?<ChevronLeft className="size-4"/>:<ChevronRight className="size-4"/>}</Button><div className="min-w-0 flex-1 px-1 text-start leading-tight"><h1 className="truncate text-sm font-extrabold text-foreground">{title}</h1><p className="truncate text-[10px] text-muted-foreground">{pick("Admin panel","لوحة الإدارة")}</p></div></>:<h1 className="min-w-0 flex-1 truncate px-1 text-center text-xs font-bold text-muted-foreground sm:text-sm md:text-start">{title}</h1>}
-      <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-1.5">
+      <div dir="ltr" className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-1.5">
         {extra}
         {isAdmin&&isAdminArea&&<Button type="button" variant="ghost" size="sm" onClick={()=>navigate({to:"/admin/live-orders"})} aria-label="متابعة الأوردرات والدليفري Live" title="متابعة الأوردرات والدليفري Live" className={cn(toolbarButton,"h-9 px-2.5")}><Truck className="size-4 sm:me-1"/><span className="hidden lg:inline">Live</span></Button>}
         {isAdmin&&!isAdminArea&&<Button asChild variant="ghost" size="sm" className={cn(toolbarButton,"h-9 px-2.5")}><Link to="/admin" title={pick("Admin dashboard","لوحة المدير")}><ShieldCheck className="size-4 sm:me-1"/><span className="hidden lg:inline">{pick("Admin","المدير")}</span></Link></Button>}
@@ -70,7 +70,7 @@ function MobileTopRow(){
   const avatarUrl=(profile as any)?.avatar_url as string|undefined;
 
   return <div className="tw-mobile-top flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
-    <div className="flex items-center gap-2.5">
+    <div dir="ltr" className="flex items-center gap-2.5">
       {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
       {!isDesktop&&<div className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full"><NotificationCenter/></div>}
       <LanguageButton/>
