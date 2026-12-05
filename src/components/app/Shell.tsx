@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
 import { CustomerDrawer } from "@/components/app/CustomerDrawer";
+import { LanguageButton } from "@/components/app/LanguageButton";
 import { MobileTabBar } from "@/components/app/MobileTabBar";
 import { RatingPrompt } from "@/components/app/RatingPrompt";
 import { Button } from "@/components/ui/button";
@@ -67,13 +68,12 @@ function MobileTopRow(){
   const raw=(user as any)?.user_metadata?.full_name||user?.email||"T";
   const initial=String(raw).trim().slice(0,1).toUpperCase();
   const avatarUrl=(profile as any)?.avatar_url as string|undefined;
-  const nextLang=lang==="ar"?"en":"ar";
-  const changeLang=()=>{window.localStorage.setItem("tapwash.lang",nextLang);setLang(nextLang);if(user?.id){queryClient.setQueryData(["profile",user.id],(p:any)=>p?{...p,language:nextLang}:p);}};
+
   return <div className="tw-mobile-top flex items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
     <div className="flex items-center gap-2.5">
       {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
       {!isDesktop&&<div className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full"><NotificationCenter/></div>}
-      <button type="button" onClick={changeLang} aria-label={nextLang==="en"?"English":"العربية"} title={nextLang==="en"?"English":"العربية"} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-foreground">{nextLang==="en"?"EN":"ع"}</button>
+      <LanguageButton/>
     </div>
     <div dir="ltr" className="flex items-center gap-2">
       <Link to="/" aria-label={pick("Home","الرئيسية")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full">
