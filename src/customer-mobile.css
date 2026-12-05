@@ -79,7 +79,8 @@
     -webkit-backdrop-filter: blur(120px) saturate(190%) !important;
     backdrop-filter: blur(120px) saturate(190%) !important;
   }
-  html.dark .tw-track-map .tw-track-sheet { background: rgba(15,20,32,.99) !important; }
+  html.dark .tw-track-map .tw-track-sheet { background: #0f1420 !important; }
+  body.tw-tabbar-on:has(.tw-track-map) { padding-bottom: 0 !important; }
   .tw-track-handle { background: rgba(100,116,139,.35); }
   .tw-track-map .tw-track-card {
     padding: 16px;
