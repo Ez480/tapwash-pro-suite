@@ -39,10 +39,10 @@ const requestStages = [
   { key: "confirmed", en: "Request confirmed", ar: "تم تأكيد الطلب", icon: "✅" },
   { key: "activated", en: "Activated", ar: "تم التفعيل", icon: "🎉" },
 ];
-function ProfileRow({ label, value }: { label: string; value: string }) {
+function ProfileRow({ label, value, ltr = false }: { label: string; value: string; ltr?: boolean }) {
   return <div className="flex items-start justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0">
     <span className="text-xs text-muted-foreground">{label}</span>
-    <span className="max-w-[62%] text-end font-semibold">{value}</span>
+    <span dir={ltr ? "ltr" : undefined} className={"max-w-[62%] font-semibold" + (ltr ? "" : " text-end")}>{value}</span>
   </div>;
 }
 
@@ -60,7 +60,7 @@ function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; p
       </div>
       <div className="mt-5 space-y-2.5 border-t border-border/60 pt-4 text-sm">
         <ProfileRow label={pick("Name", "الاسم")} value={profile?.full_name || "—"} />
-        <ProfileRow label={pick("Phone", "رقم التليفون")} value={profile?.phone || "—"} />
+        <ProfileRow label={pick("Phone", "رقم التليفون")} value={profile?.phone || "—"} ltr={Boolean(profile?.phone)} />
         <ProfileRow label={pick("Address", "العنوان")} value={profile?.address_text || "—"} />
       </div>
     </div>
