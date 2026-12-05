@@ -10,7 +10,6 @@ import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
-import heroCar from "@/assets/hero-car.jpg";
 import { GOVERNORATES } from "@/lib/governorates";
 
 export const Route = createFileRoute("/login")({
@@ -89,8 +88,87 @@ function LoginPage() {
   };
 
   return (
-    <div className="auth-page-glass grid min-h-screen lg:grid-cols-2">
-      <div className="flex flex-col p-6 sm:p-10"><div className="flex items-center justify-between"><Link to="/" className="flex items-center gap-2.5"><span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-transparent p-0"><img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-10 object-contain" /></span><span className="font-display text-base font-bold">{t("brand")}</span></Link><div className="flex items-center gap-2"><LanguageToggle /><ThemeToggle /></div></div><div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12"><h1 className="animate-fade-up text-3xl font-bold">{mode === "in" ? t("login_title") : t("signup_title")}</h1><p className="mt-2 text-sm text-muted-foreground">{mode === "in" ? t("login_sub") : t("signup_sub")}</p><form onSubmit={submit} className="mt-8 space-y-4">{mode === "up" && <><div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="name">{pick("First name", "الاسم الأول")}</Label><Input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div><div className="space-y-2"><Label htmlFor="lastname">{pick("Last name", "اسم العائلة")}</Label><Input id="lastname" required value={form.last} onChange={(e) => setForm({ ...form, last: e.target.value })} /></div></div><div className="space-y-2"><Label htmlFor="phone">{pick("Phone number", "رقم الموبايل")}</Label><Input id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div><div className="grid grid-cols-2 gap-3"><div className="space-y-2"><Label htmlFor="birthdate">{pick("Birth date", "تاريخ الميلاد")}</Label><Input id="birthdate" type="date" required value={form.birthdate} onChange={(e) => setForm({ ...form, birthdate: e.target.value })} /></div><div className="space-y-2"><Label htmlFor="governorate">{pick("Governorate", "المحافظة")}</Label><select id="governorate" required value={form.governorate} onChange={(e) => setForm({ ...form, governorate: e.target.value })} className="h-10 w-full rounded-md border bg-background px-2 text-sm"><option value="">{pick("Choose", "اختر")}</option>{GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}</select></div></div></>}<div className="space-y-2"><Label htmlFor="email">{t("email")}</Label><Input id="email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div><div className="space-y-2"><div className="flex items-center justify-between"><Label htmlFor="password">{t("password")}</Label>{mode === "in" && <Link to="/reset-password" className="text-sm font-medium text-primary hover:underline">{pick("Forgot password?", "هل نسيت كلمة السر؟")}</Link>}</div><div className="relative"><Input id="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="pe-24" /><div className="absolute inset-y-0 end-2 flex items-center gap-1"><button type="button" onClick={() => setShowPassword((v) => !v)} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")} title={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button><button type="button" onClick={copyPassword} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={pick("Copy password", "نسخ كلمة المرور")} title={pick("Copy password", "نسخ كلمة المرور")}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</button></div></div></div><Button type="submit" size="lg" className="w-full" disabled={busy}>{mode === "in" ? t("sign_in") : t("sign_up")}</Button></form><div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div><Button variant="outline" size="lg" onClick={google} disabled={busy}>{t("google_sign_in")}</Button><p className="mt-8 text-center text-sm text-muted-foreground">{mode === "in" ? t("no_account") : t("have_account")} {" "}<button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="font-semibold text-primary hover:underline">{mode === "in" ? t("sign_up") : t("sign_in")}</button></p></div></div><div className="relative hidden lg:block"><img src={heroCar} alt={pick("TapWash detailing studio", "استوديو تاب واش")} width={1600} height={1200} className="size-full object-cover" /><div className="surface-ink absolute inset-0 opacity-45" /><div className="absolute bottom-12 start-12 end-12 text-ink-foreground"><p className="font-display text-3xl font-bold">{t("hero_badge")}</p><p className="mt-2 max-w-md opacity-70">{t("cta_sub")}</p></div></div>
+    <div className="auth-soft-page relative flex min-h-screen flex-col overflow-hidden px-4 py-5 sm:px-6 sm:py-8">
+      <style>{`
+        .auth-soft-page{isolation:isolate;background:radial-gradient(ellipse at 8% 12%,rgba(255,222,216,.92),transparent 34%),radial-gradient(ellipse at 91% 18%,rgba(165,211,244,.9),transparent 38%),radial-gradient(ellipse at 88% 88%,rgba(199,225,247,.82),transparent 34%),linear-gradient(135deg,#f8eeee 0%,#edf5fb 52%,#e6f1fb 100%);color:#172b45}
+        .auth-soft-page:before,.auth-soft-page:after{content:"";position:absolute;z-index:-1;border-radius:9999px;filter:blur(2px);pointer-events:none}
+        .auth-soft-page:before{width:340px;height:340px;left:-150px;bottom:4%;background:rgba(255,255,255,.42)}
+        .auth-soft-page:after{width:420px;height:420px;right:-190px;top:42%;background:rgba(124,190,235,.14)}
+        .auth-soft-panel{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.88);box-shadow:0 28px 75px rgba(67,112,151,.13),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+        .auth-soft-input{height:48px!important;border:1px solid rgba(190,207,222,.42)!important;border-radius:9999px!important;background:rgba(245,249,252,.88)!important;box-shadow:inset 4px 4px 10px rgba(139,159,178,.14),inset -4px -4px 10px rgba(255,255,255,.96)!important;padding-inline:18px!important;color:#243b55!important}
+        .auth-soft-input:focus-visible{outline:2px solid rgba(48,151,222,.28)!important;outline-offset:2px!important;border-color:rgba(55,157,222,.55)!important}
+        .auth-soft-primary{height:52px;border-radius:9999px;background:linear-gradient(105deg,#248bd0,#55b9ec);color:#fff;font-weight:700;box-shadow:0 12px 25px rgba(39,139,207,.24);transition:transform .2s,box-shadow .2s}
+        .auth-soft-primary:hover{transform:translateY(-1px);box-shadow:0 15px 28px rgba(39,139,207,.3)}
+        .auth-soft-secondary{height:50px;border-radius:9999px;border:1px solid rgba(184,204,220,.65);background:rgba(255,255,255,.7);color:#28445e;box-shadow:0 7px 18px rgba(74,112,145,.08)}
+        .auth-soft-label{color:#526b82;font-weight:600}
+        .auth-soft-link{color:#1688cb;font-weight:600}
+        .dark .auth-soft-page{background:radial-gradient(ellipse at 8% 12%,rgba(57,78,113,.42),transparent 36%),radial-gradient(ellipse at 91% 18%,rgba(24,100,151,.35),transparent 38%),linear-gradient(135deg,#0b1728 0%,#10253a 52%,#102c43 100%);color:#edf6ff}
+        .dark .auth-soft-panel{background:rgba(17,36,56,.82);border-color:rgba(132,177,209,.2);box-shadow:0 28px 75px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07)}
+        .dark .auth-soft-input{background:rgba(7,22,38,.72)!important;border-color:rgba(132,177,209,.22)!important;color:#eff7ff!important;box-shadow:inset 4px 4px 10px rgba(0,0,0,.2),inset -3px -3px 9px rgba(255,255,255,.025)!important}
+        .dark .auth-soft-label{color:#c0d5e7}
+        .dark .auth-soft-secondary{background:rgba(26,54,79,.72);border-color:rgba(132,177,209,.24);color:#edf6ff}
+        @media(max-width:480px){.auth-soft-panel{border-radius:26px!important}.auth-soft-input{height:46px!important}}
+        @media(prefers-reduced-motion:reduce){.auth-soft-primary{transition:none}}
+      `}</style>
+
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5 rounded-full px-2 py-1.5">
+          <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-10 object-contain sm:size-11" />
+          <span className="font-display text-lg font-bold tracking-tight sm:text-xl">{t("brand")}</span>
+        </Link>
+        <div className="flex items-center gap-2 rounded-full border border-white/60 bg-white/45 p-1 shadow-sm backdrop-blur-xl">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="relative z-10 flex flex-1 items-center justify-center py-8 sm:py-10">
+        <section className="auth-soft-panel w-full max-w-[520px] rounded-[32px] px-5 py-7 sm:px-10 sm:py-10">
+          <div className="mx-auto mb-7 max-w-sm text-center">
+            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/90 bg-white/65 shadow-[0_8px_22px_rgba(77,145,190,.13)]">
+              <img src="/icons/tapwash-logo.svg" alt="" className="size-10 object-contain" />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[30px]">{mode === "in" ? t("login_title") : t("signup_title")}</h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{mode === "in" ? t("login_sub") : t("signup_sub")}</p>
+          </div>
+
+          <form onSubmit={submit} className="space-y-4">
+            {mode === "up" && <>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="name">{pick("First name", "الاسم الأول")}</Label><Input className="auth-soft-input" id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="lastname">{pick("Last name", "اسم العائلة")}</Label><Input className="auth-soft-input" id="lastname" required value={form.last} onChange={(e) => setForm({ ...form, last: e.target.value })} /></div>
+              </div>
+              <div className="space-y-2"><Label className="auth-soft-label" htmlFor="phone">{pick("Phone number", "رقم الموبايل")}</Label><Input className="auth-soft-input" id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="birthdate">{pick("Birth date", "تاريخ الميلاد")}</Label><Input className="auth-soft-input" id="birthdate" type="date" required value={form.birthdate} onChange={(e) => setForm({ ...form, birthdate: e.target.value })} /></div>
+                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="governorate">{pick("Governorate", "المحافظة")}</Label><select id="governorate" required value={form.governorate} onChange={(e) => setForm({ ...form, governorate: e.target.value })} className="auth-soft-input w-full text-sm"><option value="">{pick("Choose", "اختر")}</option>{GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}</select></div>
+              </div>
+            </>}
+
+            <div className="space-y-2"><Label className="auth-soft-label" htmlFor="email">{t("email")}</Label><Input className="auth-soft-input" id="email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3"><Label className="auth-soft-label" htmlFor="password">{t("password")}</Label>{mode === "in" && <Link to="/reset-password" className="auth-soft-link text-xs hover:underline sm:text-sm">{pick("Forgot password?", "هل نسيت كلمة السر؟")}</Link>}</div>
+              <div className="relative">
+                <Input className="auth-soft-input pe-24" id="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                <div className="absolute inset-y-0 end-2 flex items-center gap-1">
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} className="rounded-full p-2 text-muted-foreground transition hover:bg-sky-100/70 hover:text-foreground dark:hover:bg-sky-900/40" aria-label={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")} title={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
+                  <button type="button" onClick={copyPassword} className="rounded-full p-2 text-muted-foreground transition hover:bg-sky-100/70 hover:text-foreground dark:hover:bg-sky-900/40" aria-label={pick("Copy password", "نسخ كلمة المرور")} title={pick("Copy password", "نسخ كلمة المرور")}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</button>
+                </div>
+              </div>
+            </div>
+            <Button type="submit" size="lg" className="auth-soft-primary w-full" disabled={busy}>{mode === "in" ? t("sign_in") : t("sign_up")}</Button>
+          </form>
+
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground"><span className="h-px flex-1 bg-border/70" />{t("or")}<span className="h-px flex-1 bg-border/70" /></div>
+          <Button variant="outline" size="lg" className="auth-soft-secondary w-full" onClick={google} disabled={busy}>{t("google_sign_in")}</Button>
+          <p className="mt-7 text-center text-sm leading-6 text-muted-foreground">
+            {mode === "in" ? t("no_account") : t("have_account")}{" "}
+            <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="auth-soft-link hover:underline">{mode === "in" ? t("sign_up") : t("sign_in")}</button>
+          </p>
+        </section>
+      </main>
+
+      <footer className="relative z-10 pb-1 text-center text-xs text-slate-500/80 dark:text-slate-400/75">TapWash · Premium Car-Wash Membership</footer>
     </div>
   );
 }
