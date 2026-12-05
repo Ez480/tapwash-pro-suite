@@ -6,7 +6,22 @@ import heroCar from "@/assets/hero-car.jpg";
 import { useSession } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
-import { ENTRY_BG_SRC, ENTRY_CARD_SRC } from "./entryAssets";
+import { ENTRY_VIDEO_A } from "./entryVideoA";
+import { ENTRY_VIDEO_B } from "./entryVideoB";
+import { ENTRY_VIDEO_C } from "./entryVideoC";
+
+const ENTRY_VIDEO_B64 = ENTRY_VIDEO_A + ENTRY_VIDEO_B + ENTRY_VIDEO_C;
+
+function makeVideoUrl() {
+  try {
+    const bin = atob(ENTRY_VIDEO_B64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+  } catch {
+    return "";
+  }
+}
 
 const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
@@ -30,13 +45,7 @@ const css = [
   ".twe-btn{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:" + VIOLET + ";color:#17142b !important;font-weight:700;cursor:pointer;box-shadow:0 16px 30px -14px rgba(118,101,239,.6);-webkit-tap-highlight-color:transparent}",
   ".twe-btn:active{transform:scale(.985)}",
   ".twe-start{margin-top:auto;width:100%;height:58px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600}",
-  ".twe-stage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:calc(100vh * 720 / 1558);height:100vh}",
-  "@supports (height:1dvh){.twe-stage{width:calc(100dvh * 720 / 1558);height:100dvh}}",
-  "@media (max-aspect-ratio: 720/1558){.twe-stage{width:100vw;height:calc(100vw * 1558 / 720)}}",
-  ".twe-bg{position:absolute;inset:-8%;display:block;width:116%;height:116%;object-fit:cover;will-change:transform;backface-visibility:hidden;animation:tweDrift 38s ease-in-out infinite alternate}",
-  "@keyframes tweDrift{from{transform:translate3d(-1.5%,-1.1%,0)}to{transform:translate3d(1.5%,1.3%,0)}}",
-  ".twe-cardimg{position:absolute;left:50%;top:42.6%;width:87.8%;height:auto;transform:translate(-47.7%,-42.5%);pointer-events:none;user-select:none;-webkit-user-drag:none}",
-  "@media (prefers-reduced-motion: reduce){.twe-bg{animation:none}}",
+  ".twe-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;background:#07080b}",
   ".twe-lbody{position:absolute;left:28px;right:28px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}",
   ".twe-row{display:flex;gap:10px;align-items:center}",
   ".twe-signin{flex:1;height:56px;font-size:17.5px;border:0}",
@@ -64,6 +73,8 @@ export function EntryFlow() {
   const [show, setShow] = useState(false);
   const [step, setStep] = useState<"welcome" | "login">("welcome");
   const [closing, setClosing] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const checked = useRef(false);
 
   useEffect(() => {
@@ -96,6 +107,28 @@ export function EntryFlow() {
     };
   }, [show]);
 
+
+  useEffect(() => {
+    if (step !== "login") return;
+    const url = makeVideoUrl();
+    setVideoUrl(url);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [step]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (step !== "login" || !v || !videoUrl) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      v.pause();
+      return;
+    }
+    v.muted = true;
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => undefined);
+  }, [step, videoUrl]);
 
   if (!show) return null;
 
@@ -150,25 +183,22 @@ export function EntryFlow() {
           </div>
         </div>
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
-          <div className="twe-stage">
-            <img className="twe-bg" src={ENTRY_BG_SRC} alt="" />
-            <img className="twe-cardimg" src={ENTRY_CARD_SRC} alt="TapWash" draggable={false} />
-          </div>
+          <video ref={videoRef} className="twe-video" src={videoUrl || undefined} muted playsInline autoPlay loop preload="auto" disablePictureInPicture aria-hidden="true" />
           <div className="twe-lbody" dir={dir}>
             <div className="twe-row" dir="ltr">
               <button type="button" className="twe-btn twe-signin" onClick={() => finish(() => void navigate({ to: "/login" }))}>
-                {pick("Sign in", "تسجيل الدخول")}
+                Sign in
               </button>
-              <button type="button" className="twe-btn twe-guest" aria-label={pick("Continue as guest", "المتابعة كزائر")} onClick={() => finish()}>
+              <button type="button" className="twe-btn twe-guest" aria-label="Continue as guest" onClick={() => finish()}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#17142b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </button>
             </div>
-            <div className="twe-or"><i />{pick("or", "أو")}<i /></div>
-            <button type="button" className="twe-google" onClick={() => toast(pick("Signing in with Google is coming soon. Use the normal sign-in for now.", "تسجيل الدخول بحساب Google هيتفعّل قريبًا، استخدم تسجيل الدخول العادي دلوقتي"))}>
+            <div className="twe-or"><i />or<i /></div>
+            <button type="button" className="twe-google" onClick={() => toast("Signing in with Google is coming soon. Use the normal sign-in for now.")}>
               {GOOGLE}
-              <span>{pick("Continue with Google", "المتابعة باستخدام Google")}</span>
+              <span>Continue with Google</span>
             </button>
           </div>
         </div>
