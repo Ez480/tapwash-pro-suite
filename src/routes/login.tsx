@@ -266,8 +266,7 @@ function LoginPage() {
             backdrop-filter:blur(30px) saturate(165%)!important;
           }
         }
-
-      </style>
+      `}</style>
 
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 rounded-full px-2 py-1.5">
