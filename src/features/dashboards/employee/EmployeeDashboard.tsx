@@ -17,6 +17,7 @@ import { useSession, useUserRoles } from "@/lib/auth";
 import { useAdminTable, useMyEmployee, useProfile } from "@/lib/data";
 import { uploadImage } from "@/lib/media";
 import { DeliveryMap } from "@/components/app/DeliveryMap";
+import { LanguageButton } from "@/components/app/LanguageButton";
 import { SupportChatThread } from "@/components/app/SupportChat";
 
 declare global { interface Window { NDEFReader?: any } }
@@ -473,7 +474,8 @@ export function EmployeeDashboard() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Button variant="outline" size="sm" className="rounded-full border-white/25 bg-white/15 px-3 text-white hover:bg-white/25 hover:text-white" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
+            <LanguageButton className="sm:hidden" />
+            <Button variant="outline" size="sm" className="hidden rounded-full border-white/25 bg-white/15 px-3 text-white hover:bg-white/25 hover:text-white sm:inline-flex" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
             <Button variant="ghost" size="icon" className="rounded-full bg-white/15 text-white hover:bg-white/25 hover:text-white" aria-label={pick("Log out", "تسجيل الخروج")} onClick={logout}><LogOut className="size-4" /></Button>
           </div>
         </div>
