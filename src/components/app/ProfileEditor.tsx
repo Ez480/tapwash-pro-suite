@@ -10,12 +10,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { uploadImage } from "@/lib/media";
 import { useI18n } from "@/lib/i18n";
 import { useProfile } from "@/lib/data";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth";
 
 export function ProfileEditor({ compact = false }: { compact?: boolean }) {
   const { pick, t } = useI18n();
   const { user } = useSession();
   const { data: profile } = useProfile(user?.id);
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -27,7 +29,7 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     if (!profile) return;
-    setForm({ full_name: profile.full_name ?? "", phone: profile.phone ?? "", address: profile.address ?? "", avatar_url: profile.avatar_url ?? "" });
+    setForm({ full_name: profile.full_name ?? "", phone: profile.phone ?? "", address: (profile as any).address_text ?? "", avatar_url: profile.avatar_url ?? "" });
     setPreview(profile.avatar_url ?? "");
   }, [profile]);
 
@@ -51,11 +53,12 @@ export function ProfileEditor({ compact = false }: { compact?: boolean }) {
         const uploaded = await uploadImage(avatarFile, `avatars/${user.id}`);
         avatarUrl = uploaded.url;
       }
-      const { error } = await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, address: form.address, avatar_url: avatarUrl }).eq("id", user.id);
+      const { error } = await (supabase as any).from("profiles").update({ full_name: form.full_name, phone: form.phone, address_text: form.address, avatar_url: avatarUrl }).eq("id", user.id);
       if (error) throw error;
       toast.success(t("saved"));
       setAvatarFile(null);
       setOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
       window.dispatchEvent(new CustomEvent("tapwash-profile-updated"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : pick("Could not save profile.", "تعذر حفظ الملف الشخصي."));
