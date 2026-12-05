@@ -6,23 +6,6 @@ import heroCar from "@/assets/hero-car.jpg";
 import { useSession } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
-import { ENTRY_VIDEO_A } from "./entryVideoA";
-import { ENTRY_VIDEO_B } from "./entryVideoB";
-import { ENTRY_VIDEO_C } from "./entryVideoC";
-
-const ENTRY_VIDEO_B64 = ENTRY_VIDEO_A + ENTRY_VIDEO_B + ENTRY_VIDEO_C;
-
-function makeVideoUrl() {
-  try {
-    const bin = atob(ENTRY_VIDEO_B64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
-  } catch {
-    return "";
-  }
-}
-
 const KEY = "tw-entry-v1";
 const VIOLET = "linear-gradient(90deg,#ebe3ea 0%,#e2dbe6 25%,#cbc4de 45%,#aca5d9 62%,#8e83eb 80%,#7665ef 100%)";
 
@@ -45,7 +28,27 @@ const css = [
   ".twe-btn{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:" + VIOLET + ";color:#17142b !important;font-weight:700;cursor:pointer;box-shadow:0 16px 30px -14px rgba(118,101,239,.6);-webkit-tap-highlight-color:transparent}",
   ".twe-btn:active{transform:scale(.985)}",
   ".twe-start{margin-top:auto;width:100%;height:58px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600}",
-  ".twe-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;background:#07080b}",
+  ".twe-silk{position:absolute;inset:0;overflow:hidden;background:radial-gradient(130% 100% at 18% 0%,#182140 0%,#0b1020 44%,#05070e 100%)}",
+  ".twe-blob{position:absolute;display:block;border-radius:50%;filter:blur(64px);will-change:transform}",
+  ".twe-blob.b1{left:-30%;top:-18%;width:96vw;height:96vw;opacity:.62;background:radial-gradient(circle at 50% 50%,rgba(108,92,252,.85),rgba(70,60,190,.16) 58%,transparent 70%);animation:twe-drift1 22s ease-in-out infinite alternate}",
+  ".twe-blob.b2{right:-34%;top:6%;width:92vw;height:92vw;opacity:.5;background:radial-gradient(circle at 50% 50%,rgba(56,178,255,.62),rgba(20,110,200,.12) 58%,transparent 70%);animation:twe-drift2 27s ease-in-out infinite alternate}",
+  ".twe-blob.b3{left:-22%;bottom:-30%;width:104vw;height:104vw;opacity:.46;background:radial-gradient(circle at 50% 50%,rgba(150,120,255,.6),rgba(80,60,200,.12) 56%,transparent 68%);animation:twe-drift3 33s ease-in-out infinite alternate}",
+  ".twe-blob.b4{right:-18%;bottom:-22%;width:70vw;height:70vw;opacity:.34;background:radial-gradient(circle at 50% 50%,rgba(72,214,255,.5),rgba(30,140,220,.1) 56%,transparent 68%);animation:twe-drift4 39s ease-in-out infinite alternate}",
+  ".twe-silk:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.15) 0%,rgba(4,6,12,.05) 42%,rgba(4,6,12,.72) 100%)}",
+  "@keyframes twe-drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(16vw,12vh,0) scale(1.22)}}",
+  "@keyframes twe-drift2{from{transform:translate3d(0,0,0) scale(1.08)}to{transform:translate3d(-18vw,10vh,0) scale(.9)}}",
+  "@keyframes twe-drift3{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(14vw,-14vh,0) scale(1.18)}}",
+  "@keyframes twe-drift4{from{transform:translate3d(0,0,0) scale(1.04)}to{transform:translate3d(-12vw,-10vh,0) scale(.94)}}",
+  ".twe-cardstage{position:absolute;left:0;right:0;top:24%;display:flex;justify-content:center;pointer-events:none}",
+  ".twe-card{position:relative;width:min(84vw,330px);aspect-ratio:1.72;border-radius:22px;background:linear-gradient(160deg,#111116 0%,#07070a 55%,#0b0b11 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 26px 60px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;animation:twe-settle .9s cubic-bezier(.2,.8,.2,1) both}",
+  "@keyframes twe-settle{from{opacity:0;transform:translateY(12px) scale(.965)}to{opacity:1;transform:none}}",
+  ".twe-card:before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(130% 100% at 10% -20%,rgba(126,164,255,.16),transparent 56%);pointer-events:none}",
+  ".twe-cardtop{display:flex;align-items:center;gap:10px;position:relative}",
+  ".twe-mark{width:40px;height:40px;object-fit:contain;display:block;filter:brightness(1.25) saturate(1.1) drop-shadow(0 0 14px rgba(90,150,255,.35))}",
+  ".twe-wordmark{font-family:Outfit,sans-serif;font-weight:600;font-size:19px;letter-spacing:.14em;color:#eef2fb}",
+  ".twe-wave{width:24px;height:24px;margin-left:auto;opacity:.85}",
+  ".twe-powered{margin-top:auto;text-align:center;font-size:10.5px;letter-spacing:.02em;color:rgba(255,255,255,.5)}",
+  "@media (prefers-reduced-motion: reduce){.twe-blob,.twe-card{animation:none !important}}",
   ".twe-lbody{position:absolute;left:28px;right:28px;bottom:calc(22px + env(safe-area-inset-bottom,0px))}",
   ".twe-row{display:flex;gap:10px;align-items:center}",
   ".twe-signin{flex:1;height:56px;font-size:17.5px;border:0}",
@@ -73,8 +76,6 @@ export function EntryFlow() {
   const [show, setShow] = useState(false);
   const [step, setStep] = useState<"welcome" | "login">("welcome");
   const [closing, setClosing] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const checked = useRef(false);
 
   useEffect(() => {
@@ -106,29 +107,6 @@ export function EntryFlow() {
       document.body.style.overflow = prev;
     };
   }, [show]);
-
-
-  useEffect(() => {
-    if (step !== "login") return;
-    const url = makeVideoUrl();
-    setVideoUrl(url);
-    return () => {
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [step]);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (step !== "login" || !v || !videoUrl) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      v.pause();
-      return;
-    }
-    v.muted = true;
-    const p = v.play();
-    if (p && typeof p.catch === "function") p.catch(() => undefined);
-  }, [step, videoUrl]);
 
   if (!show) return null;
 
@@ -183,7 +161,26 @@ export function EntryFlow() {
           </div>
         </div>
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
-          <video ref={videoRef} className="twe-video" src={videoUrl || undefined} muted playsInline autoPlay loop preload="auto" disablePictureInPicture aria-hidden="true" />
+          <div className="twe-silk" aria-hidden="true">
+            <span className="twe-blob b1" />
+            <span className="twe-blob b2" />
+            <span className="twe-blob b3" />
+            <span className="twe-blob b4" />
+          </div>
+          <div className="twe-cardstage" aria-hidden="true">
+            <div className="twe-card">
+              <div className="twe-cardtop">
+                <img className="twe-mark" src="/icons/tapwash-logo.svg" alt="" />
+                <span className="twe-wordmark">TAPWASH</span>
+                <svg className="twe-wave" viewBox="0 0 24 24" fill="none" stroke="#dfe6f2" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                  <path d="M8.6 8.4a5 5 0 0 1 0 7.2" />
+                  <path d="M12 5.6a9 9 0 0 1 0 12.8" />
+                  <path d="M15.4 2.9a13 13 0 0 1 0 18.2" />
+                </svg>
+              </div>
+              <span className="twe-powered">Powered by Quirk.fy</span>
+            </div>
+          </div>
           <div className="twe-lbody" dir={dir}>
             <div className="twe-row" dir="ltr">
               <button type="button" className="twe-btn twe-signin" onClick={() => finish(() => void navigate({ to: "/login" }))}>
