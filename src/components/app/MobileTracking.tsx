@@ -126,7 +126,6 @@ export function MobileStatusRow({ stage, expected }: { stage: string; expected?:
     return () => { window.removeEventListener("scroll", snap); ro.disconnect(); window.clearTimeout(timer); document.documentElement.style.removeProperty("--tw-peek"); };
   }, []);
   return <div ref={ref} className="order-3 sm:hidden mt-3 flex items-center justify-between gap-3 border-t border-border/50 pt-3">
-    <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{stage}</span>
     {expected ? <span className="text-xs text-muted-foreground">{pick("Expected arrival", "الوصول المتوقع")} {expected}</span> : null}
   </div>;
 }
