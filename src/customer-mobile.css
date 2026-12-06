@@ -136,3 +136,31 @@
     color: #f4eee4 !important;
   }
 }
+
+
+/* Editorial Classic Luxury layout — mobile-specific rhythm and card sizing. */
+@media (max-width: 767px) {
+  .customer-site .classic-hero { min-height:610px!important; }
+  .customer-site .classic-hero-image { object-position:62% center; }
+  .customer-site .classic-hero-shade { background:linear-gradient(90deg,rgba(5,5,7,.9),rgba(5,5,7,.55)),linear-gradient(0deg,rgba(5,5,7,.68),transparent 68%)!important; }
+  .customer-site .classic-hero h1 { font-size:3.45rem!important; }
+  .customer-site .classic-hero .max-w-2xl { max-width:100%; }
+  .customer-site .classic-hero-caption { display:none!important; }
+  .customer-site .classic-trust-strip>div { gap:18px 12px!important;padding-block:22px!important; }
+  .customer-site .classic-trust-strip>div>div { align-items:flex-start!important; }
+  .customer-site .classic-trust-strip p:first-child { font-size:12px!important; }
+  .customer-site .classic-trust-strip p:last-child { font-size:10px!important;line-height:1.5!important; }
+  .customer-site .classic-step-card { padding:22px!important; }
+  .customer-site .classic-package { padding:23px!important; }
+  .customer-site .classic-package-featured { transform:none!important; }
+  .customer-site .classic-offer img { height:175px!important; }
+  .customer-site .classic-membership-feature { margin-inline:16px!important;border-radius:24px!important; }
+  .customer-site .classic-membership-feature>div:first-child { padding:28px 24px!important; }
+  .customer-site .classic-membership-feature>div:last-child { min-height:220px!important; }
+  .customer-site .classic-final-cta { padding:26px!important;border-radius:24px!important; }
+  .customer-site .classic-page-hero>div { padding-top:52px!important;padding-bottom:54px!important; }
+  .customer-site .classic-page-hero h1 { font-size:2.7rem!important; }
+}
+@media (min-width:768px) and (max-width:1023px) {
+  .customer-site .classic-package-featured { transform:none!important; }
+}
