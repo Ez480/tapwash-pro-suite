@@ -849,3 +849,11 @@ html:root:root:root body [role="dialog"].public-menu-glass .tw-menu-share {
   cursor: pointer;
   text-align: start;
 }
+
+html:root:root:root body [role="dialog"].public-menu-glass .tw-menu-share {
+  box-sizing: border-box;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  padding: 6px 10px;
+  border-bottom: 0;
+}
