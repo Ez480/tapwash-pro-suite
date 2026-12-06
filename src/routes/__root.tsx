@@ -47,7 +47,7 @@ function BootSplash() {
   }, [fading]);
   if (done) return null;
   return (
-    <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 99999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "radial-gradient(120% 90% at 20% 0%, #1b2a4a 0%, #0b1220 45%, #05070c 100%)", opacity: fading ? 0 : 1, transform: fading ? "scale(1.02)" : "none", transition: "opacity 0.5s ease, transform 0.5s ease", pointerEvents: fading ? "none" : "auto" }}>
+    <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: 99999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#0b1220", opacity: fading ? 0 : 1, transform: fading ? "scale(1.02)" : "none", transition: "opacity 0.5s ease, transform 0.5s ease", pointerEvents: fading ? "none" : "auto" }}>
       <img src={SPLASH_LOGO_DATA_URI} alt="" width={96} height={96} style={{ width: 96, height: 96, objectFit: "contain" }} />
       <div style={{ marginTop: 20, color: "#f2f5fa", fontSize: 19, fontWeight: 600, letterSpacing: "0.24em", textIndent: "0.24em", fontFamily: "Outfit, system-ui, sans-serif" }}>TAPWASH</div>
       <div style={{ width: 34, height: 1, marginTop: 14, background: "linear-gradient(90deg, transparent, #c3a06a, transparent)" }} />
