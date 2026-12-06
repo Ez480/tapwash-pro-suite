@@ -8,7 +8,7 @@ type Pt = { lat: number; lng: number };
 const ML_VERSION = "4.7.1";
 const STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty";
 const STYLE_DARK = "https://tiles.openfreemap.org/styles/dark";
-const BLUE = "#2563eb";
+const ROUTE_GOLD = "#c3a06a";
 
 let mlPromise: Promise<any> | null = null;
 
@@ -71,8 +71,8 @@ function readPeek() {
   return Number.isFinite(v) ? v : 150;
 }
 
-const pinHtml = '<svg width="30" height="38" viewBox="0 0 24 30" style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))"><path d="M12 29C12 29 3 18.5 3 11.5a9 9 0 0 1 18 0C21 18.5 12 29 12 29z" fill="#ef4444" stroke="#fff" stroke-width="2"/><circle cx="12" cy="11.5" r="3.3" fill="#fff"/></svg>';
-const driverHtml = '<div style="width:38px;height:38px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,99,235,.5);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h5l3-8h-3M12 9H8"/></svg></div>';
+const pinHtml = '<svg width="30" height="38" viewBox="0 0 24 30" style="filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))"><path d="M12 29C12 29 3 18.5 3 11.5a9 9 0 0 1 18 0C21 18.5 12 29 12 29z" fill="#c3a06a" stroke="#fff" stroke-width="2"/><circle cx="12" cy="11.5" r="3.3" fill="#fff"/></svg>';
+const driverHtml = '<div style="width:38px;height:38px;border-radius:50%;background:#c3a06a;border:3px solid #fff;box-shadow:0 4px 10px rgba(195,160,106,.42);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h5l3-8h-3M12 9H8"/></svg></div>';
 
 export function TrackMapGL({ orderId, destination }: { orderId: string; destination: Pt }) {
   const { mode } = useTheme();
@@ -130,7 +130,7 @@ export function TrackMapGL({ orderId, destination }: { orderId: string; destinat
     else {
       map.addSource("tw-route", { type: "geojson", data });
       map.addLayer({ id: "tw-route-casing", type: "line", source: "tw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": dark ? "#0b1220" : "#ffffff", "line-width": 9, "line-opacity": 0.95 } });
-      map.addLayer({ id: "tw-route-line", type: "line", source: "tw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": dark ? "#5b9bff" : BLUE, "line-width": 5 } });
+      map.addLayer({ id: "tw-route-line", type: "line", source: "tw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ROUTE_GOLD, "line-width": 5 } });
     }
     const peek = readPeek() + 90;
     const sig = (drv ? bucket(drv) : "-") + "|" + peek;
