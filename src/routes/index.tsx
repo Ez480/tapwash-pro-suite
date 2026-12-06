@@ -52,7 +52,7 @@ function Home() {
 
   return (
     <SiteLayout>
-      <section className="relative overflow-hidden border-b border-border/70 bg-background">
+      <section className="tw-home-hero relative overflow-hidden border-b border-border/70 bg-background">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-9 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:py-20">
           <div className="max-w-xl">
             <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">
@@ -80,7 +80,7 @@ function Home() {
               width={1600}
               height={1200}
               fetchPriority="high"
-              className="aspect-[5/4] w-full object-cover"
+              className="tw-home-hero-image aspect-[5/4] w-full object-cover"
             />
           </div>
         </div>
