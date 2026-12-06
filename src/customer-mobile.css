@@ -266,3 +266,14 @@
   .customer-orders-glass .tw-track-sheet .text-foreground { color:#f3eee5!important; }
   .customer-orders-glass .tw-track-sheet .bg-background\/50 { background:rgba(255,255,255,.04)!important; }
 }
+
+@media (min-width:640px) {
+  .customer-orders-glass .tw-track-sheet { border-radius:24px!important; }
+  .customer-orders-glass .tw-track-sheet .text-muted-foreground { color:#b7aa96!important; }
+  .customer-orders-glass #previous table { color:#f3eee5; }
+  .customer-orders-glass #previous thead { background:rgba(195,160,106,.08); }
+  .customer-orders-glass #previous th,
+  .customer-orders-glass #previous td { border-color:rgba(195,160,106,.16)!important; }
+  .customer-orders-glass #previous tbody tr:hover { background:rgba(195,160,106,.05); }
+  .customer-orders-glass #previous button { border-radius:11px; }
+}
