@@ -8,11 +8,11 @@ import { deleteTestAccounts, probeEnv } from "@/lib/testcleanup.functions";
 export const Route = createFileRoute("/_authenticated/admin/test-cleanup")({ component: TestCleanup });
 
 type Probe = {
+  bindingCount: number;
+  processCount: number;
   hasUrl: boolean;
-  hasPublishable: boolean;
   hasServiceRole: boolean;
   supabaseNames: string[];
-  totalNames: number;
 };
 
 function TestCleanup() {
