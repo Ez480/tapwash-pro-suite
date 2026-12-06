@@ -145,7 +145,6 @@ export function EntryFlow() {
         </div>
         <div className={step === "login" ? "twe-layer" : "twe-layer twe-hide"} aria-hidden={step !== "login"}>
           <div className="twe-silk" aria-hidden="true" />
-          <div className="twe-ghost twe-ghost-2">Elegance</div>
           <div className="twe-cardstage" aria-hidden="true">
             <div className="twe-card">
               <img className="twe-face" src={ENTRY_CARD_SRC} alt="" />
