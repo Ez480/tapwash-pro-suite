@@ -7,7 +7,7 @@ import { useOffers, usePackages } from "@/lib/data";
 import { useSession } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
 import { MobileMenuTab } from "@/components/site/MobileMenuTab";
-const heroCar = "/hero-tapwash.jpg";
+const heroCar = "/hero-home-option1.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
