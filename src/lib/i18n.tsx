@@ -53,6 +53,27 @@ const dict = {
   egp: { en: "EGP", ar: "ج.م" },
   currency_month: { en: "/ month", ar: "/ شهرياً" },
 
+  // landing (lux) + auth pages
+  lux_ghost: { en: "Elegance", ar: "رقيًا" },
+  lux_eyebrow: { en: "NFC car care", ar: "عناية سيارات NFC" },
+  lux_h1_a: { en: "A more refined way", ar: "طريقة أكثر رقيًا" },
+  lux_h1_b: { en: "to ", ar: "للعناية " },
+  lux_h1_em: { en: "care", ar: "بعربيتك" },
+  lux_h1_c: { en: " for your car.", ar: "." },
+  lux_cta1: { en: "View packages", ar: "شوف الباقات" },
+  lux_cta2: { en: "Talk to us", ar: "كلمنا" },
+  lux_pkg_eyebrow: { en: "Membership", ar: "العضوية" },
+  lux_pkg_title: { en: "Packages", ar: "الباقات" },
+  lux_offers_eyebrow: { en: "Selected perks", ar: "مزايا مختارة" },
+  lux_offers_title: { en: "Current offers", ar: "العروض الحالية" },
+  lux_subscribe: { en: "Subscribe", ar: "اشترك" },
+  lux_view_offer: { en: "View offer", ar: "تفاصيل العرض" },
+  lux_foot_tag: { en: "NFC car care", ar: "عناية سيارات NFC" },
+  lux_members: { en: "Members", ar: "الأعضاء" },
+  lux_get_started: { en: "Get started", ar: "ابدأ" },
+  lux_login_lede: { en: "Sign in to manage your membership, book a wash, and keep every visit in one place.", ar: "سجّل الدخول لإدارة عضويتك وحجز غسلة ومتابعة كل زياراتك في مكان واحد." },
+  lux_signup_lede: { en: "A membership in a minute. Book washes, tap in with your NFC card, and track every visit.", ar: "عضوية في دقيقة. احجز غسلاتك، وادخل بكارت NFC، وتابع كل زيارة." },
+
   // home
   hero_badge: { en: "Egypt's first NFC car wash membership", ar: "أول عضوية غسيل سيارات NFC في مصر" },
   hero_cta: { en: "See packages", ar: "استعرض الباقات" },
@@ -222,7 +243,7 @@ type Ctx = {
 };
 
 const LangContext = createContext<Ctx | null>(null);
-const STORAGE_KEY = "tapwash.lang";
+const STORAGE_KEY = "tapwash.lang.v2";
 
 function safeDate(value: unknown): Date | null {
   if (value === null || value === undefined || value === "") return null;
@@ -232,7 +253,7 @@ function safeDate(value: unknown): Date | null {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("ar");
+  const [lang, setLangState] = useState<Lang>("en");
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
