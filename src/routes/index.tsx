@@ -86,13 +86,15 @@ function Home() {
       <section className="classic-section-band">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-5"><div><p className="classic-eyebrow">{pick("MEMBERSHIP COLLECTION","مجموعة العضويات")}</p><h2 className="mt-3 text-3xl font-semibold md:text-5xl">{t("featured_packages")}</h2><p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{pick("Choose the level of care that fits your lifestyle.","اختر مستوى العناية الذي يناسب أسلوب حياتك.")}</p></div><Button asChild variant="outline" className="rounded-full border-primary/40"><Link to="/packages">{pick("Explore all packages","استكشف كل الباقات")} <ArrowRight className="ms-2 size-4 rtl:rotate-180"/></Link></Button></div>
-          {active.length ? <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">{active.slice(0,3).map((p,i)=><PackageCard key={p.id} pkg={p} featured={i===1}/>)}</div> : <PreviewPackageCards/>}
+          {active.length > 0 && <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">{active.slice(0,3).map((p,i)=><PackageCard key={p.id} pkg={p} featured={i===1}/>)}</div>}
+          <div className={active.length ? "mt-12 border-t border-border/70 pt-10" : ""}><p className="classic-eyebrow mb-5">{pick("DESIGN CONCEPTS · PREVIEW ONLY","نماذج تصميمية · للمعاينة فقط")}</p><PreviewPackageCards/></div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-5"><div><p className="classic-eyebrow">{pick("SELECTED PRIVILEGES","امتيازات مختارة")}</p><h2 className="mt-3 text-3xl font-semibold md:text-5xl">{t("featured_offers")}</h2><p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{pick("Thoughtful extras and limited privileges for TapWash members.","مزايا إضافية وامتيازات محدودة لأعضاء TapWash.")}</p></div><Button asChild variant="ghost"><Link to="/offers">{t("view_all_offers")} <ArrowRight className="ms-2 size-4 rtl:rotate-180"/></Link></Button></div>
-        {liveOffers.length ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{liveOffers.map(o=><OfferCard key={o.id} offer={o}/>)}</div> : <PreviewOfferCards/>}
+        {liveOffers.length > 0 && <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{liveOffers.map(o=><OfferCard key={o.id} offer={o}/>)}</div>}
+        <div className={liveOffers.length ? "mt-12 border-t border-border/70 pt-10" : ""}><p className="classic-eyebrow mb-5">{pick("DESIGN CONCEPTS · PREVIEW ONLY","نماذج تصميمية · للمعاينة فقط")}</p><PreviewOfferCards/></div>
       </section>
 
       <section className="classic-membership-feature mx-auto my-8 grid max-w-7xl overflow-hidden rounded-[2rem] md:grid-cols-[.9fr_1.1fr]">
