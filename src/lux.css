@@ -643,6 +643,12 @@ html[dir="rtl"] .lux-auth-art .ph {
   filter: var(--photo-filter);
 }
 .lux-auth-art .lux-vig { position: absolute; inset: 0; background: var(--vig); }
+/* Light theme: the auth photo keeps its own contrast - no cream wash over it,
+   no washed-out filter. Same photo, same crop, just not fogged. */
+html:not(.dark) .lux-auth-art .ph img { filter: none; }
+html:not(.dark) .lux-auth-art .lux-vig {
+  background: radial-gradient(118% 100% at 46% 42%, rgba(7, 8, 11, 0) 38%, rgba(7, 8, 11, 0.55) 100%);
+}
 .lux-auth-art .lux-ghost {
   position: absolute;
   top: auto;

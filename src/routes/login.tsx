@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { GOVERNORATES } from "@/lib/governorates";
-const heroCar = "https://images.pexels.com/photos/10017335/pexels-photo-10017335.jpeg?auto=compress&cs=tinysrgb&w=1600";
+const heroCar = "/hero-auth.jpg";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
