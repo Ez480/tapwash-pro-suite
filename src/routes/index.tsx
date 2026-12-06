@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CreditCard, Nfc, ShieldCheck, Star, Timer, Sparkles, Crown, BadgeCheck } from "lucide-react";
+import { ArrowRight, CreditCard, Nfc, ShieldCheck, Star, Timer, BadgeCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/site/Chrome";
