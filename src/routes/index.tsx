@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOffers, usePackages } from "@/lib/data";
 import { useSession } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
+import { MobileMenuTab } from "@/components/site/MobileMenuTab";
 const heroCar = "/hero-tapwash.jpg";
 
 export const Route = createFileRoute("/")({
@@ -74,6 +75,7 @@ function Home() {
             </Link>
           </div>
         </div>
+        <MobileMenuTab />
       </header>
 
       <section className="lux-hero">
