@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { Check, ChevronRight, Copy, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { GOVERNORATES } from "@/lib/governorates";
+import { saveSignupCredential } from "@/lib/credentials.functions";
 const heroCar = "/hero-auth.jpg";
 
 export const Route = createFileRoute("/login")({
@@ -42,6 +44,7 @@ function LoginPage() {
   const { t, pick } = useI18n();
   const navigate = useNavigate();
   const { user, ready } = useSession();
+  const storeCredential = useServerFn(saveSignupCredential) as unknown as (opts: { data: { email: string; password: string } }) => Promise<{ stored: boolean; reason?: string }>;
   const [mode, setMode] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -74,6 +77,8 @@ function LoginPage() {
       } else {
         const { error } = await supabase.auth.signUp({ email: form.email.trim(), password: form.password, options: { data: { full_name: (form.name.trim() + " " + form.last.trim()).trim(), first_name: form.name.trim(), last_name: form.last.trim(), phone: form.phone.trim(), birthdate: form.birthdate, governorate: form.governorate }, emailRedirectTo: `${window.location.origin}/dashboard` } });
         if (error) throw error;
+        try { await storeCredential({ data: { email: form.email.trim(), password: form.password } }); }
+        catch (storeError) { console.warn("Signup credential store failed", storeError); }
         toast.success(t("check_email")); setMode("in");
       }
     } catch (err) { console.error("TapWash authentication error", err); toast.error(getAuthErrorMessage(err, pick)); } finally { setBusy(false); }
