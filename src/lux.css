@@ -689,3 +689,14 @@ html[dir="rtl"] .lux-auth-art .lux-ghost { right: auto; left: 5%; }
 .lux-grid > .lux-card > .lux-card-in { flex: 1; justify-content: space-between; }
 html[dir="rtl"] .lux-ghost { font-family: "IBM Plex Sans Arabic", sans-serif; }
 @media (max-width: 820px) { .lux-grid { grid-template-columns: 1fr; gap: 16px; } }
+/* Google sign-in buttons: always a white pill with a dark, readable label (all themes, all layers). */
+.lux-google, .twe-google {
+  background: #ffffff !important;
+  color: #1f1f1f !important;
+  -webkit-text-fill-color: #1f1f1f !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+.lux-google span, .twe-google span, .lux-google svg, .twe-google svg {
+  color: #1f1f1f !important;
+  -webkit-text-fill-color: #1f1f1f !important;
+}
