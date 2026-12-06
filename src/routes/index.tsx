@@ -1,29 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CreditCard, Nfc, ShieldCheck, Star, Timer } from "lucide-react";
+import { ArrowUpRight, CreditCard, Nfc, Timer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/site/Chrome";
 import { OfferCard, PackageCard } from "@/components/site/Cards";
 import { useI18n } from "@/lib/i18n";
-import { useOffers, usePackages, usePage } from "@/lib/data";
+import { useOffers, usePackages } from "@/lib/data";
 import { Reviews } from "@/components/site/Reviews";
 import heroCar from "@/assets/hero-car.jpg";
-import nfcKit from "@/assets/nfc-kit.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TapWash — NFC Car Wash Memberships in Cairo" },
+      { title: "TapWash — Premium Car Care Memberships" },
       {
         name: "description",
-        content:
-          "Tap your NFC card, keychain or sticker and drive off clean. Monthly car wash memberships across Cairo and Giza with real-time wash tracking.",
+        content: "A considered car-care experience, with TapWash memberships and personal NFC wash tracking.",
       },
-      { property: "og:title", content: "TapWash — NFC Car Wash Memberships in Cairo" },
-      {
-        property: "og:description",
-        content: "Monthly NFC car wash memberships with real-time wash tracking.",
-      },
+      { property: "og:title", content: "TapWash — Premium Car Care" },
+      { property: "og:description", content: "Premium car care, made effortless with TapWash." },
     ],
   }),
   component: Home,
@@ -31,149 +26,146 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t, pick } = useI18n();
-  const { data: page } = usePage("home");
   const { data: packages } = usePackages();
   const { data: offers } = useOffers();
 
   const active = (packages ?? []).filter((p) => p.status === "active");
   const todayStr = new Date().toISOString().slice(0, 10);
-  const liveOffers = (offers ?? []).filter((o) => o.status === "active" && (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) && (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr)).slice(0, 3);
+  const liveOffers = (offers ?? [])
+    .filter(
+      (o) =>
+        o.status === "active" &&
+        (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) &&
+        (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr),
+    )
+    .slice(0, 3);
 
   const steps = [
-    { icon: CreditCard, t: t("how_1_t"), d: t("how_1_d") },
-    { icon: Nfc, t: t("how_2_t"), d: t("how_2_d") },
-    { icon: Timer, t: t("how_3_t"), d: t("how_3_d") },
+    { icon: CreditCard, title: t("how_1_t"), description: t("how_1_d") },
+    { icon: Nfc, title: t("how_2_t"), description: t("how_2_d") },
+    { icon: Timer, title: t("how_3_t"), description: t("how_3_d") },
   ];
 
   return (
     <SiteLayout>
-      {/* Hero */}
-      <section className="surface-hero relative overflow-hidden">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-          <div>
-            <span className="animate-fade-in inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-              <Nfc className="size-3.5" /> {t("hero_badge")}
-            </span>
-            <h1 className="animate-fade-up mt-6 text-4xl font-extrabold text-balance-tight md:text-6xl">
-              TapWash
-            </h1>
-            <p className="animate-fade-up mt-5 max-w-xl text-lg text-muted-foreground">
-              {page
-                ? pick(page.subtitle_en, page.subtitle_ar)
-                : pick("NFC car care memberships.", "عضويات عناية بالسيارات بتقنية NFC.")}
-            </p>
-            <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-              {page ? pick(page.content_en, page.content_ar) : ""}
-            </p>
-            <div className="animate-fade-up mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/packages">
-                  {t("hero_cta")} <ArrowRight className="ms-1.5 size-4 rtl:rotate-180" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/contact">{t("hero_cta2")}</Link>
-              </Button>
-            </div>
-            <div className="mt-10 flex items-center gap-6 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-primary" /> {t("about_v1_t")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Star className="size-4 text-primary" /> 4.9 / 5
-              </span>
-            </div>
-          </div>
-          <div className="relative">
+      <div className="tw-home-page">
+        <section className="tw-home-hero relative overflow-hidden">
+          <div className="tw-home-hero-stage">
             <img
               src={heroCar}
-              alt={pick(
-                "Luxury black car being washed in a studio",
-                "سيارة سوداء فاخرة أثناء الغسيل في استوديو",
-              )}
+              alt={pick("A premium vehicle receiving professional car care", "سيارة فاخرة أثناء تلقي عناية احترافية")}
               width={1600}
               height={1200}
-              className="animate-fade-in w-full rounded-3xl object-cover shadow-luxe"
+              fetchPriority="high"
+              className="tw-home-hero-image"
             />
-            <img
-              src={nfcKit}
-              alt={pick("NFC card, keychain and sticker", "كارت وميدالية وستيكر NFC")}
-              loading="lazy"
-              width={1408}
-              height={1008}
-              className="animate-float absolute -bottom-8 start-0 hidden w-48 rounded-2xl border border-border object-cover shadow-luxe md:block"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-bold md:text-4xl">{t("how_title")}</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <div key={s.t} className="panel p-7">
-              <div className="surface-blue flex size-11 items-center justify-center rounded-2xl shadow-luxe">
-                <s.icon className="size-5" />
+            <div className="tw-home-hero-shade" />
+            <div className="tw-home-hero-content mx-auto w-full max-w-7xl px-5 sm:px-8">
+              <div className="tw-home-copy">
+                <p className="tw-home-eyebrow"><span />{t("home_eyebrow")}</p>
+                <h1>{t("home_title")}</h1>
+                <p className="tw-home-lead">{t("home_intro")}</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Button asChild size="lg" className="tw-home-primary-cta">
+                    <Link to="/packages">
+                      {t("hero_cta")}
+                      <ArrowUpRight className="ms-2 size-4 rtl:rotate-[-90deg]" />
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="outline" className="tw-home-secondary-cta">
+                    <Link to="/contact">{t("hero_cta2")}</Link>
+                  </Button>
+                </div>
               </div>
-              <p className="mt-5 text-xs font-bold tracking-widest text-primary">0{i + 1}</p>
-              <h3 className="mt-1 text-xl font-semibold">{s.t}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
+              <div className="tw-home-hero-note">
+                <span className="tw-home-note-rule" />
+                <span>{t("home_hero_note")}</span>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="tw-home-image-caption">
+              <span>TAPWASH</span><span>{t("home_image_caption")}</span>
+            </div>
+          </div>
+          <div className="tw-home-under-hero mx-auto grid w-full max-w-7xl gap-5 px-5 py-7 sm:grid-cols-3 sm:px-8">
+            <div><span>01</span><p>{t("home_pillar_1")}</p></div>
+            <div><span>02</span><p>{t("home_pillar_2")}</p></div>
+            <div><span>03</span><p>{t("home_pillar_3")}</p></div>
+          </div>
+        </section>
 
-      {/* Packages */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold md:text-4xl">{t("featured_packages")}</h2>
-          <Button asChild variant="ghost">
-            <Link to="/packages">
-              {t("hero_cta")} <ArrowRight className="ms-1.5 size-4 rtl:rotate-180" />
-            </Link>
-          </Button>
-        </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {active.map((p, i) => (
-            <PackageCard key={p.id} pkg={p} featured={i === 1} />
-          ))}
-        </div>
-      </section>
+        <section className="tw-home-process mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+          <div className="tw-home-section-heading">
+            <p className="tw-home-eyebrow"><span />{t("home_process_kicker")}</p>
+            <h2>{t("how_title")}</h2>
+            <p>{t("how_intro")}</p>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {steps.map((step, index) => (
+              <article key={step.title} className="tw-home-step">
+                <div className="tw-home-step-top">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <step.icon className="size-5" strokeWidth={1.5} />
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      {/* Offers */}
-      {liveOffers.length > 0 && (
-        <section className="border-y border-border bg-secondary/40">
-          <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-3xl font-bold md:text-4xl">{t("featured_offers")}</h2>
-              <Button asChild variant="ghost">
+        {active.length > 0 && (
+          <section className="tw-home-catalog">
+            <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+              <div className="tw-home-section-heading tw-home-section-heading-row">
+                <div>
+                  <p className="tw-home-eyebrow"><span />{t("home_memberships_kicker")}</p>
+                  <h2>{t("featured_packages")}</h2>
+                  <p>{t("home_packages_intro")}</p>
+                </div>
+                <Button asChild variant="outline" className="tw-home-outline-link">
+                  <Link to="/packages">{t("view_packages")}</Link>
+                </Button>
+              </div>
+              <div className="mt-10 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {active.slice(0, 3).map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {liveOffers.length > 0 && (
+          <section className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-24">
+            <div className="tw-home-section-heading tw-home-section-heading-row">
+              <div>
+                <p className="tw-home-eyebrow"><span />{t("home_offers_kicker")}</p>
+                <h2>{t("featured_offers")}</h2>
+                <p>{t("home_offers_intro")}</p>
+              </div>
+              <Button asChild variant="ghost" className="tw-home-outline-link">
                 <Link to="/offers">{t("view_all_offers")}</Link>
               </Button>
             </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {liveOffers.map((o) => (
-                <OfferCard key={o.id} offer={o} />
-              ))}
+            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {liveOffers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}
             </div>
+          </section>
+        )}
+
+        <div className="tw-home-reviews"><Reviews /></div>
+
+        <section className="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-8 md:pb-24">
+          <div className="tw-home-contact">
+            <div>
+              <p className="tw-home-eyebrow"><span />TAPWASH</p>
+              <h2>{t("home_contact_title")}</h2>
+              <p>{t("home_contact_intro")}</p>
+            </div>
+            <Button asChild size="lg" className="tw-home-primary-cta">
+              <Link to="/contact">{t("hero_cta2")}</Link>
+            </Button>
           </div>
         </section>
-      )}
-
-      <Reviews />
-
-      {/* CTA */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <div className="surface-blue flex flex-col items-start gap-6 rounded-3xl p-10 shadow-luxe md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-3xl font-bold">{t("cta_title")}</h2>
-            <p className="mt-2 max-w-xl opacity-85">{t("cta_sub")}</p>
-          </div>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/login">{t("get_started")}</Link>
-          </Button>
-        </div>
-      </section>
+      </div>
     </SiteLayout>
   );
 }
