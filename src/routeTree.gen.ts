@@ -12,45 +12,27 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as PackagesRouteImport } from './routes/packages'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedEmployeeTasksRouteImport } from './routes/_authenticated/employee-tasks'
-import { Route as AuthenticatedNfcReorderRouteImport } from './routes/_authenticated/nfc-reorder'
-import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
-import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
-import { Route as NfcSerialRouteImport } from './routes/nfc/$serial'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
-import { Route as AuthenticatedAdminArchiveRouteImport } from './routes/_authenticated/admin/archive'
-import { Route as AuthenticatedAdminBookingRequestsRouteImport } from './routes/_authenticated/admin/booking-requests'
 import { Route as AuthenticatedAdminCardsRouteImport } from './routes/_authenticated/admin/cards'
-import { Route as AuthenticatedAdminCashRouteImport } from './routes/_authenticated/admin/cash'
-import { Route as AuthenticatedAdminCustomerMonitorRouteImport } from './routes/_authenticated/admin/customer-monitor'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin/customers'
-import { Route as AuthenticatedAdminDailyRouteImport } from './routes/_authenticated/admin/daily'
-import { Route as AuthenticatedAdminEmployeeMonitorRouteImport } from './routes/_authenticated/admin/employee-monitor'
 import { Route as AuthenticatedAdminEmployeesRouteImport } from './routes/_authenticated/admin/employees'
-import { Route as AuthenticatedAdminLiveOrdersRouteImport } from './routes/_authenticated/admin/live-orders'
-import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
 import { Route as AuthenticatedAdminOffersRouteImport } from './routes/_authenticated/admin/offers'
 import { Route as AuthenticatedAdminPackagesRouteImport } from './routes/_authenticated/admin/packages'
 import { Route as AuthenticatedAdminPagesRouteImport } from './routes/_authenticated/admin/pages'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin/payments'
-import { Route as AuthenticatedAdminPaymentsArchiveRouteImport } from './routes/_authenticated/admin/payments-archive'
-import { Route as AuthenticatedAdminRatingsRouteImport } from './routes/_authenticated/admin/ratings'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin/reports'
-import { Route as AuthenticatedAdminScheduledOrdersRouteImport } from './routes/_authenticated/admin/scheduled-orders'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin/settings'
 import { Route as AuthenticatedAdminSubscriptionsRouteImport } from './routes/_authenticated/admin/subscriptions'
 import { Route as AuthenticatedAdminSupportRouteImport } from './routes/_authenticated/admin/support'
-import { Route as AuthenticatedAdminTasksRouteImport } from './routes/_authenticated/admin/tasks'
+import { Route as AuthenticatedAdminLiveOrdersRouteImport } from './routes/_authenticated/admin/live-orders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,11 +46,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BookRoute = BookRouteImport.update({
-  id: '/book',
-  path: '/book',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -91,11 +68,6 @@ const PackagesRoute = PackagesRouteImport.update({
   path: '/packages',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -111,98 +83,26 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedEmployeeTasksRoute =
-  AuthenticatedEmployeeTasksRouteImport.update({
-    id: '/employee-tasks',
-    path: '/employee-tasks',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedNfcReorderRoute = AuthenticatedNfcReorderRouteImport.update({
-  id: '/nfc-reorder',
-  path: '/nfc-reorder',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const NfcSerialRoute = NfcSerialRouteImport.update({
-  id: '/nfc/$serial',
-  path: '/nfc/$serial',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
-const AuthenticatedAdminArchiveRoute =
-  AuthenticatedAdminArchiveRouteImport.update({
-    id: '/archive',
-    path: '/archive',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminBookingRequestsRoute =
-  AuthenticatedAdminBookingRequestsRouteImport.update({
-    id: '/booking-requests',
-    path: '/booking-requests',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
 const AuthenticatedAdminCardsRoute = AuthenticatedAdminCardsRouteImport.update({
   id: '/cards',
   path: '/cards',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
-const AuthenticatedAdminCashRoute = AuthenticatedAdminCashRouteImport.update({
-  id: '/cash',
-  path: '/cash',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
-} as any)
-const AuthenticatedAdminCustomerMonitorRoute =
-  AuthenticatedAdminCustomerMonitorRouteImport.update({
-    id: '/customer-monitor',
-    path: '/customer-monitor',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
 const AuthenticatedAdminCustomersRoute =
   AuthenticatedAdminCustomersRouteImport.update({
     id: '/customers',
     path: '/customers',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminDailyRoute = AuthenticatedAdminDailyRouteImport.update({
-  id: '/daily',
-  path: '/daily',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
-} as any)
-const AuthenticatedAdminEmployeeMonitorRoute =
-  AuthenticatedAdminEmployeeMonitorRouteImport.update({
-    id: '/employee-monitor',
-    path: '/employee-monitor',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
 const AuthenticatedAdminEmployeesRoute =
   AuthenticatedAdminEmployeesRouteImport.update({
     id: '/employees',
     path: '/employees',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminLiveOrdersRoute =
-  AuthenticatedAdminLiveOrdersRouteImport.update({
-    id: '/live-orders',
-    path: '/live-orders',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminMessagesRoute =
-  AuthenticatedAdminMessagesRouteImport.update({
-    id: '/messages',
-    path: '/messages',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminNotificationsRoute =
@@ -234,28 +134,10 @@ const AuthenticatedAdminPaymentsRoute =
     path: '/payments',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminPaymentsArchiveRoute =
-  AuthenticatedAdminPaymentsArchiveRouteImport.update({
-    id: '/payments-archive',
-    path: '/payments-archive',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminRatingsRoute =
-  AuthenticatedAdminRatingsRouteImport.update({
-    id: '/ratings',
-    path: '/ratings',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
 const AuthenticatedAdminReportsRoute =
   AuthenticatedAdminReportsRouteImport.update({
     id: '/reports',
     path: '/reports',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminScheduledOrdersRoute =
-  AuthenticatedAdminScheduledOrdersRouteImport.update({
-    id: '/scheduled-orders',
-    path: '/scheduled-orders',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminSettingsRoute =
@@ -270,101 +152,64 @@ const AuthenticatedAdminSubscriptionsRoute =
     path: '/subscriptions',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const AuthenticatedAdminSupportRoute =
-  AuthenticatedAdminSupportRouteImport.update({
-    id: '/support',
-    path: '/support',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminTasksRoute = AuthenticatedAdminTasksRouteImport.update({
-  id: '/tasks',
-  path: '/tasks',
+const AuthenticatedAdminSupportRoute = AuthenticatedAdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedAdminLiveOrdersRoute = AuthenticatedAdminLiveOrdersRouteImport.update({
+  id: '/live-orders',
+  path: '/live-orders',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
   '/packages': typeof PackagesRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/employee-tasks': typeof AuthenticatedEmployeeTasksRoute
-  '/nfc-reorder': typeof AuthenticatedNfcReorderRoute
-  '/orders': typeof AuthenticatedOrdersRoute
-  '/support': typeof AuthenticatedSupportRoute
-  '/nfc/$serial': typeof NfcSerialRoute
-  '/admin/archive': typeof AuthenticatedAdminArchiveRoute
-  '/admin/booking-requests': typeof AuthenticatedAdminBookingRequestsRoute
   '/admin/cards': typeof AuthenticatedAdminCardsRoute
-  '/admin/cash': typeof AuthenticatedAdminCashRoute
-  '/admin/customer-monitor': typeof AuthenticatedAdminCustomerMonitorRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
-  '/admin/daily': typeof AuthenticatedAdminDailyRoute
-  '/admin/employee-monitor': typeof AuthenticatedAdminEmployeeMonitorRoute
   '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
-  '/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
-  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/offers': typeof AuthenticatedAdminOffersRoute
   '/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/admin/pages': typeof AuthenticatedAdminPagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/admin/payments-archive': typeof AuthenticatedAdminPaymentsArchiveRoute
-  '/admin/ratings': typeof AuthenticatedAdminRatingsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/admin/scheduled-orders': typeof AuthenticatedAdminScheduledOrdersRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/subscriptions': typeof AuthenticatedAdminSubscriptionsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
-  '/admin/tasks': typeof AuthenticatedAdminTasksRoute
+  '/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
   '/packages': typeof PackagesRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/employee-tasks': typeof AuthenticatedEmployeeTasksRoute
-  '/nfc-reorder': typeof AuthenticatedNfcReorderRoute
-  '/orders': typeof AuthenticatedOrdersRoute
-  '/support': typeof AuthenticatedSupportRoute
-  '/nfc/$serial': typeof NfcSerialRoute
-  '/admin/archive': typeof AuthenticatedAdminArchiveRoute
-  '/admin/booking-requests': typeof AuthenticatedAdminBookingRequestsRoute
   '/admin/cards': typeof AuthenticatedAdminCardsRoute
-  '/admin/cash': typeof AuthenticatedAdminCashRoute
-  '/admin/customer-monitor': typeof AuthenticatedAdminCustomerMonitorRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
-  '/admin/daily': typeof AuthenticatedAdminDailyRoute
-  '/admin/employee-monitor': typeof AuthenticatedAdminEmployeeMonitorRoute
   '/admin/employees': typeof AuthenticatedAdminEmployeesRoute
-  '/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
-  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/offers': typeof AuthenticatedAdminOffersRoute
   '/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/admin/pages': typeof AuthenticatedAdminPagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/admin/payments-archive': typeof AuthenticatedAdminPaymentsArchiveRoute
-  '/admin/ratings': typeof AuthenticatedAdminRatingsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/admin/scheduled-orders': typeof AuthenticatedAdminScheduledOrdersRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/subscriptions': typeof AuthenticatedAdminSubscriptionsRoute
   '/admin/support': typeof AuthenticatedAdminSupportRoute
-  '/admin/tasks': typeof AuthenticatedAdminTasksRoute
+  '/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -372,44 +217,26 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/book': typeof BookRoute
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/offers': typeof OffersRoute
   '/packages': typeof PackagesRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/employee-tasks': typeof AuthenticatedEmployeeTasksRoute
-  '/_authenticated/nfc-reorder': typeof AuthenticatedNfcReorderRoute
-  '/_authenticated/orders': typeof AuthenticatedOrdersRoute
-  '/_authenticated/support': typeof AuthenticatedSupportRoute
-  '/nfc/$serial': typeof NfcSerialRoute
-  '/_authenticated/admin/archive': typeof AuthenticatedAdminArchiveRoute
-  '/_authenticated/admin/booking-requests': typeof AuthenticatedAdminBookingRequestsRoute
   '/_authenticated/admin/cards': typeof AuthenticatedAdminCardsRoute
-  '/_authenticated/admin/cash': typeof AuthenticatedAdminCashRoute
-  '/_authenticated/admin/customer-monitor': typeof AuthenticatedAdminCustomerMonitorRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
-  '/_authenticated/admin/daily': typeof AuthenticatedAdminDailyRoute
-  '/_authenticated/admin/employee-monitor': typeof AuthenticatedAdminEmployeeMonitorRoute
   '/_authenticated/admin/employees': typeof AuthenticatedAdminEmployeesRoute
-  '/_authenticated/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
-  '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/offers': typeof AuthenticatedAdminOffersRoute
   '/_authenticated/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/_authenticated/admin/pages': typeof AuthenticatedAdminPagesRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
-  '/_authenticated/admin/payments-archive': typeof AuthenticatedAdminPaymentsArchiveRoute
-  '/_authenticated/admin/ratings': typeof AuthenticatedAdminRatingsRoute
   '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
-  '/_authenticated/admin/scheduled-orders': typeof AuthenticatedAdminScheduledOrdersRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/subscriptions': typeof AuthenticatedAdminSubscriptionsRoute
   '/_authenticated/admin/support': typeof AuthenticatedAdminSupportRoute
-  '/_authenticated/admin/tasks': typeof AuthenticatedAdminTasksRoute
+  '/_authenticated/admin/live-orders': typeof AuthenticatedAdminLiveOrdersRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -417,130 +244,76 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/book'
     | '/contact'
     | '/login'
     | '/offers'
     | '/packages'
-    | '/reset-password'
     | '/services'
     | '/admin'
     | '/dashboard'
-    | '/employee-tasks'
-    | '/nfc-reorder'
-    | '/orders'
-    | '/support'
-    | '/nfc/$serial'
-    | '/admin/archive'
-    | '/admin/booking-requests'
     | '/admin/cards'
-    | '/admin/cash'
-    | '/admin/customer-monitor'
     | '/admin/customers'
-    | '/admin/daily'
-    | '/admin/employee-monitor'
     | '/admin/employees'
-    | '/admin/live-orders'
-    | '/admin/messages'
     | '/admin/notifications'
     | '/admin/offers'
     | '/admin/packages'
     | '/admin/pages'
     | '/admin/payments'
-    | '/admin/payments-archive'
-    | '/admin/ratings'
     | '/admin/reports'
-    | '/admin/scheduled-orders'
     | '/admin/settings'
     | '/admin/subscriptions'
     | '/admin/support'
-    | '/admin/tasks'
+    | '/admin/live-orders'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/book'
     | '/contact'
     | '/login'
     | '/offers'
     | '/packages'
-    | '/reset-password'
     | '/services'
     | '/dashboard'
-    | '/employee-tasks'
-    | '/nfc-reorder'
-    | '/orders'
-    | '/support'
-    | '/nfc/$serial'
-    | '/admin/archive'
-    | '/admin/booking-requests'
     | '/admin/cards'
-    | '/admin/cash'
-    | '/admin/customer-monitor'
     | '/admin/customers'
-    | '/admin/daily'
-    | '/admin/employee-monitor'
     | '/admin/employees'
-    | '/admin/live-orders'
-    | '/admin/messages'
     | '/admin/notifications'
     | '/admin/offers'
     | '/admin/packages'
     | '/admin/pages'
     | '/admin/payments'
-    | '/admin/payments-archive'
-    | '/admin/ratings'
     | '/admin/reports'
-    | '/admin/scheduled-orders'
     | '/admin/settings'
     | '/admin/subscriptions'
     | '/admin/support'
-    | '/admin/tasks'
+    | '/admin/live-orders'
     | '/admin'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/about'
-    | '/book'
     | '/contact'
     | '/login'
     | '/offers'
     | '/packages'
-    | '/reset-password'
     | '/services'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
-    | '/_authenticated/employee-tasks'
-    | '/_authenticated/nfc-reorder'
-    | '/_authenticated/orders'
-    | '/_authenticated/support'
-    | '/nfc/$serial'
-    | '/_authenticated/admin/archive'
-    | '/_authenticated/admin/booking-requests'
     | '/_authenticated/admin/cards'
-    | '/_authenticated/admin/cash'
-    | '/_authenticated/admin/customer-monitor'
     | '/_authenticated/admin/customers'
-    | '/_authenticated/admin/daily'
-    | '/_authenticated/admin/employee-monitor'
     | '/_authenticated/admin/employees'
-    | '/_authenticated/admin/live-orders'
-    | '/_authenticated/admin/messages'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/offers'
     | '/_authenticated/admin/packages'
     | '/_authenticated/admin/pages'
     | '/_authenticated/admin/payments'
-    | '/_authenticated/admin/payments-archive'
-    | '/_authenticated/admin/ratings'
     | '/_authenticated/admin/reports'
-    | '/_authenticated/admin/scheduled-orders'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/subscriptions'
     | '/_authenticated/admin/support'
-    | '/_authenticated/admin/tasks'
+    | '/_authenticated/admin/live-orders'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -548,14 +321,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
   LoginRoute: typeof LoginRoute
   OffersRoute: typeof OffersRoute
   PackagesRoute: typeof PackagesRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
-  NfcSerialRoute: typeof NfcSerialRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -579,13 +349,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/book': {
-      id: '/book'
-      path: '/book'
-      fullPath: '/book'
-      preLoaderRoute: typeof BookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -616,13 +379,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PackagesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/services': {
       id: '/services'
       path: '/services'
@@ -644,60 +400,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/employee-tasks': {
-      id: '/_authenticated/employee-tasks'
-      path: '/employee-tasks'
-      fullPath: '/employee-tasks'
-      preLoaderRoute: typeof AuthenticatedEmployeeTasksRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/nfc-reorder': {
-      id: '/_authenticated/nfc-reorder'
-      path: '/nfc-reorder'
-      fullPath: '/nfc-reorder'
-      preLoaderRoute: typeof AuthenticatedNfcReorderRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/orders': {
-      id: '/_authenticated/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof AuthenticatedOrdersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/support': {
-      id: '/_authenticated/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof AuthenticatedSupportRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/nfc/$serial': {
-      id: '/nfc/$serial'
-      path: '/nfc/$serial'
-      fullPath: '/nfc/$serial'
-      preLoaderRoute: typeof NfcSerialRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/archive': {
-      id: '/_authenticated/admin/archive'
-      path: '/archive'
-      fullPath: '/admin/archive'
-      preLoaderRoute: typeof AuthenticatedAdminArchiveRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/booking-requests': {
-      id: '/_authenticated/admin/booking-requests'
-      path: '/booking-requests'
-      fullPath: '/admin/booking-requests'
-      preLoaderRoute: typeof AuthenticatedAdminBookingRequestsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/cards': {
@@ -707,20 +414,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCardsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/cash': {
-      id: '/_authenticated/admin/cash'
-      path: '/cash'
-      fullPath: '/admin/cash'
-      preLoaderRoute: typeof AuthenticatedAdminCashRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/customer-monitor': {
-      id: '/_authenticated/admin/customer-monitor'
-      path: '/customer-monitor'
-      fullPath: '/admin/customer-monitor'
-      preLoaderRoute: typeof AuthenticatedAdminCustomerMonitorRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
     '/_authenticated/admin/customers': {
       id: '/_authenticated/admin/customers'
       path: '/customers'
@@ -728,39 +421,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCustomersRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/daily': {
-      id: '/_authenticated/admin/daily'
-      path: '/daily'
-      fullPath: '/admin/daily'
-      preLoaderRoute: typeof AuthenticatedAdminDailyRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/employee-monitor': {
-      id: '/_authenticated/admin/employee-monitor'
-      path: '/employee-monitor'
-      fullPath: '/admin/employee-monitor'
-      preLoaderRoute: typeof AuthenticatedAdminEmployeeMonitorRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
     '/_authenticated/admin/employees': {
       id: '/_authenticated/admin/employees'
       path: '/employees'
       fullPath: '/admin/employees'
       preLoaderRoute: typeof AuthenticatedAdminEmployeesRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/live-orders': {
-      id: '/_authenticated/admin/live-orders'
-      path: '/live-orders'
-      fullPath: '/admin/live-orders'
-      preLoaderRoute: typeof AuthenticatedAdminLiveOrdersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/messages': {
-      id: '/_authenticated/admin/messages'
-      path: '/messages'
-      fullPath: '/admin/messages'
-      preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/notifications': {
@@ -798,32 +463,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/payments-archive': {
-      id: '/_authenticated/admin/payments-archive'
-      path: '/payments-archive'
-      fullPath: '/admin/payments-archive'
-      preLoaderRoute: typeof AuthenticatedAdminPaymentsArchiveRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/ratings': {
-      id: '/_authenticated/admin/ratings'
-      path: '/ratings'
-      fullPath: '/admin/ratings'
-      preLoaderRoute: typeof AuthenticatedAdminRatingsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
     '/_authenticated/admin/reports': {
       id: '/_authenticated/admin/reports'
       path: '/reports'
       fullPath: '/admin/reports'
       preLoaderRoute: typeof AuthenticatedAdminReportsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
-    '/_authenticated/admin/scheduled-orders': {
-      id: '/_authenticated/admin/scheduled-orders'
-      path: '/scheduled-orders'
-      fullPath: '/admin/scheduled-orders'
-      preLoaderRoute: typeof AuthenticatedAdminScheduledOrdersRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/settings': {
@@ -834,12 +478,6 @@ declare module '@tanstack/react-router' {
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/subscriptions': {
-      id: '/_authenticated/admin/subscriptions'
-      path: '/subscriptions'
-      fullPath: '/admin/subscriptions'
-      preLoaderRoute: typeof AuthenticatedAdminSubscriptionsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
-    }
     '/_authenticated/admin/support': {
       id: '/_authenticated/admin/support'
       path: '/support'
@@ -847,75 +485,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSupportRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/_authenticated/admin/tasks': {
-      id: '/_authenticated/admin/tasks'
-      path: '/tasks'
-      fullPath: '/admin/tasks'
-      preLoaderRoute: typeof AuthenticatedAdminTasksRouteImport
+    '/_authenticated/admin/live-orders': {
+      id: '/_authenticated/admin/live-orders'
+      path: '/live-orders'
+      fullPath: '/admin/live-orders'
+      preLoaderRoute: typeof AuthenticatedAdminLiveOrdersRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+      id: '/_authenticated/admin/subscriptions'
+      path: '/subscriptions'
+      fullPath: '/admin/subscriptions'
+      preLoaderRoute: typeof AuthenticatedAdminSubscriptionsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
   }
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
-  AuthenticatedAdminArchiveRoute: typeof AuthenticatedAdminArchiveRoute
-  AuthenticatedAdminBookingRequestsRoute: typeof AuthenticatedAdminBookingRequestsRoute
   AuthenticatedAdminCardsRoute: typeof AuthenticatedAdminCardsRoute
-  AuthenticatedAdminCashRoute: typeof AuthenticatedAdminCashRoute
-  AuthenticatedAdminCustomerMonitorRoute: typeof AuthenticatedAdminCustomerMonitorRoute
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
-  AuthenticatedAdminDailyRoute: typeof AuthenticatedAdminDailyRoute
-  AuthenticatedAdminEmployeeMonitorRoute: typeof AuthenticatedAdminEmployeeMonitorRoute
   AuthenticatedAdminEmployeesRoute: typeof AuthenticatedAdminEmployeesRoute
-  AuthenticatedAdminLiveOrdersRoute: typeof AuthenticatedAdminLiveOrdersRoute
-  AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminOffersRoute: typeof AuthenticatedAdminOffersRoute
   AuthenticatedAdminPackagesRoute: typeof AuthenticatedAdminPackagesRoute
   AuthenticatedAdminPagesRoute: typeof AuthenticatedAdminPagesRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
-  AuthenticatedAdminPaymentsArchiveRoute: typeof AuthenticatedAdminPaymentsArchiveRoute
-  AuthenticatedAdminRatingsRoute: typeof AuthenticatedAdminRatingsRoute
   AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
-  AuthenticatedAdminScheduledOrdersRoute: typeof AuthenticatedAdminScheduledOrdersRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminSubscriptionsRoute: typeof AuthenticatedAdminSubscriptionsRoute
   AuthenticatedAdminSupportRoute: typeof AuthenticatedAdminSupportRoute
-  AuthenticatedAdminTasksRoute: typeof AuthenticatedAdminTasksRoute
+  AuthenticatedAdminLiveOrdersRoute: typeof AuthenticatedAdminLiveOrdersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
-    AuthenticatedAdminArchiveRoute: AuthenticatedAdminArchiveRoute,
-    AuthenticatedAdminBookingRequestsRoute:
-      AuthenticatedAdminBookingRequestsRoute,
     AuthenticatedAdminCardsRoute: AuthenticatedAdminCardsRoute,
-    AuthenticatedAdminCashRoute: AuthenticatedAdminCashRoute,
-    AuthenticatedAdminCustomerMonitorRoute:
-      AuthenticatedAdminCustomerMonitorRoute,
     AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
-    AuthenticatedAdminDailyRoute: AuthenticatedAdminDailyRoute,
-    AuthenticatedAdminEmployeeMonitorRoute:
-      AuthenticatedAdminEmployeeMonitorRoute,
     AuthenticatedAdminEmployeesRoute: AuthenticatedAdminEmployeesRoute,
-    AuthenticatedAdminLiveOrdersRoute: AuthenticatedAdminLiveOrdersRoute,
-    AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminOffersRoute: AuthenticatedAdminOffersRoute,
     AuthenticatedAdminPackagesRoute: AuthenticatedAdminPackagesRoute,
     AuthenticatedAdminPagesRoute: AuthenticatedAdminPagesRoute,
     AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
-    AuthenticatedAdminPaymentsArchiveRoute:
-      AuthenticatedAdminPaymentsArchiveRoute,
-    AuthenticatedAdminRatingsRoute: AuthenticatedAdminRatingsRoute,
     AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
-    AuthenticatedAdminScheduledOrdersRoute:
-      AuthenticatedAdminScheduledOrdersRoute,
     AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
     AuthenticatedAdminSubscriptionsRoute: AuthenticatedAdminSubscriptionsRoute,
     AuthenticatedAdminSupportRoute: AuthenticatedAdminSupportRoute,
-    AuthenticatedAdminTasksRoute: AuthenticatedAdminTasksRoute,
+    AuthenticatedAdminLiveOrdersRoute: AuthenticatedAdminLiveOrdersRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
@@ -927,19 +544,11 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedEmployeeTasksRoute: typeof AuthenticatedEmployeeTasksRoute
-  AuthenticatedNfcReorderRoute: typeof AuthenticatedNfcReorderRoute
-  AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
-  AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedEmployeeTasksRoute: AuthenticatedEmployeeTasksRoute,
-  AuthenticatedNfcReorderRoute: AuthenticatedNfcReorderRoute,
-  AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
-  AuthenticatedSupportRoute: AuthenticatedSupportRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -949,25 +558,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  BookRoute: BookRoute,
   ContactRoute: ContactRoute,
   LoginRoute: LoginRoute,
   OffersRoute: OffersRoute,
   PackagesRoute: PackagesRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
-  NfcSerialRoute: NfcSerialRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
