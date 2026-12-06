@@ -1089,3 +1089,26 @@ html:not(.dark) .customer-site .classic-page-hero { background:radial-gradient(e
   box-shadow:0 10px 30px rgba(0,0,0,.18)!important;
 }
 .customer-dashboard .classic-customer-map { border-color:rgba(195,160,106,.35)!important; }
+
+
+/* Higher-specificity portal surfaces win over legacy inline mobile theme rules. */
+html.dark body .customer-dashboard .panel {
+  background:linear-gradient(150deg,rgba(34,31,27,.98),rgba(17,18,21,.98))!important;
+  border-color:rgba(194,157,101,.25)!important;
+  color:#f4eee4!important;
+}
+html.dark body .customer-dashboard .panel p,
+html.dark body .customer-dashboard .panel span,
+html.dark body .customer-dashboard .panel h3 { color:#f4eee4!important; }
+html.dark body .customer-dashboard .panel .text-muted-foreground { color:#b8ad9e!important; }
+html.dark body .customer-dashboard .panel .text-primary { color:#d2b17b!important; }
+html:not(.dark) body .customer-dashboard .panel {
+  background:linear-gradient(150deg,#fff,#f7f3eb)!important;
+  border-color:rgba(152,112,58,.24)!important;
+  color:#201b14!important;
+}
+html:not(.dark) body .customer-dashboard .panel p,
+html:not(.dark) body .customer-dashboard .panel span,
+html:not(.dark) body .customer-dashboard .panel h3 { color:#201b14; }
+html:not(.dark) body .customer-dashboard .panel .text-muted-foreground { color:#756b5d!important; }
+html:not(.dark) body .customer-dashboard .panel .text-primary { color:#98703a!important; }
