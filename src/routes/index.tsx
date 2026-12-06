@@ -132,7 +132,7 @@ function Home() {
                       <span className="cur">{t("egp")}</span>
                       <span className="per">{t("currency_month")}</span>
                     </div>
-                    <Link to="/book" search={{ type: "subscription", id: pkg.id }} className="lux-pill">
+                    <Link to="/packages" className="lux-pill">
                       {t("lux_subscribe")}
                       <ChevronRight aria-hidden="true" />
                     </Link>
@@ -166,7 +166,7 @@ function Home() {
                       <span className="cur">{t("egp")}</span>
                       {offer.old_price != null && <s>{formatNumber(offer.old_price, { maximumFractionDigits: 0 })}</s>}
                     </div>
-                    <Link to="/book" search={{ type: "offer", id: offer.id }} className="lux-b-link">
+                    <Link to="/offers" className="lux-b-link">
                       {t("lux_view_offer")}
                       <ChevronRight aria-hidden="true" />
                     </Link>
