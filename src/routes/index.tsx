@@ -52,6 +52,7 @@ function Home() {
 
   return (
     <SiteLayout>
+      <div className="tw-home-page">
       <section className="tw-home-hero relative overflow-hidden border-b border-border/70 bg-background">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-9 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:py-20">
           <div className="max-w-xl">
@@ -160,6 +161,7 @@ function Home() {
           </Button>
         </div>
       </section>
+      </div>
     </SiteLayout>
   );
 }
