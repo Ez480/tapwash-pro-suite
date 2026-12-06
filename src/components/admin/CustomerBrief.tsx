@@ -23,6 +23,7 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
   const [loading, setLoading] = useState(false);
   const [credential, setCredential] = useState<Credential | null>(null);
   const [credLoading, setCredLoading] = useState(false);
+  const [credError, setCredError] = useState("");
   const [reveal, setReveal] = useState(false);
   const [copied, setCopied] = useState(false);
   const id = customer ? String(customer.id) : "";
@@ -50,6 +51,7 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
     if (!id) return;
     let alive = true;
     setCredential(null);
+    setCredError("");
     setReveal(false);
     setCopied(false);
     setCredLoading(true);
@@ -57,8 +59,9 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
       try {
         const result = await loadCredential({ data: { userId: id } });
         if (alive) setCredential(result?.credential ?? null);
-      } catch {
-        if (alive) setCredential(null);
+      } catch (error) {
+        // Say that the read failed instead of claiming nothing is stored.
+        if (alive) setCredError(String((error as Error)?.message ?? error) || "Failed to load the password");
       } finally {
         if (alive) setCredLoading(false);
       }
@@ -120,6 +123,8 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
                   {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                 </Button>
               </div>
+            ) : credError ? (
+              <div className="mt-1 break-words text-sm text-destructive" dir="ltr">{credError}</div>
             ) : (
               <div className="mt-1 text-sm text-muted-foreground">{pick("Not stored for this customer", "مش محفوظة للعميل ده")}</div>
             )}
