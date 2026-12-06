@@ -12,10 +12,22 @@
   "background_color": "#0b1020",
   "icons": [
     {
-      "src": "/icons/tapwash-brand.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/icons/tapwash-icon-192-v20261206.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/tapwash-icon-512-v20261206.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/tapwash-icon-maskable-512-v20261206.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/favicon.ico",
