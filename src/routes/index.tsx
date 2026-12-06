@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { useOffers, usePackages } from "@/lib/data";
 import { useSession } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
-const heroCar = "https://images.pexels.com/photos/10017335/pexels-photo-10017335.jpeg?auto=compress&cs=tinysrgb&w=1600";
+const heroCar = "/hero-tapwash.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
