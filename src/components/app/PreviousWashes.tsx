@@ -34,22 +34,26 @@ export function PreviousWashesCards<T extends CardRow>({ orders, onReorder }: { 
   const { pick, fmtMoney } = useI18n();
   const rows = [...orders].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   const stamp = (v: string) => `${formatDate(v)} · ${formatTime(v)}`;
-  return <div className="space-y-2.5">
+  return <div className="tw-previous-orders-list">
     {rows.map((o) => {
       const start = o.scheduled_at || o.created_at;
       const end = o.updated_at && new Date(o.updated_at).getTime() > new Date(start).getTime() ? o.updated_at : null;
-      return <div key={o.id} className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-[0_12px_28px_-22px_rgba(2,8,20,.9)]">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Droplet className="size-5" /></span>
-        <div className="flex min-w-0 flex-1 flex-col items-start">
-          <p className="w-full truncate text-sm font-semibold text-foreground">{stamp(start)}</p>
-          <p className="w-full truncate text-sm text-muted-foreground">{fmtMoney(o.amount)}</p>
-          {end ? <p className="w-full truncate text-xs text-muted-foreground/80">{pick("Ended", "انتهى")}: {stamp(end)}</p> : null}
+      return <article key={o.id} className="tw-previous-order-card">
+        <div className="tw-previous-order-head">
+          <div className="tw-previous-order-icon"><Droplet className="size-5" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="tw-previous-order-service">{o.wash_type || pick("TapWash service", "خدمة TapWash")}</p>
+            <p className="tw-previous-order-ref">{pick("Order", "طلب")} · {shortOrderId(o.id)}</p>
+          </div>
+          <span className="tw-previous-order-status">{pick("Completed", "مكتمل")}</span>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{pick("Completed", "مكتملة")}</span>
-          <button type="button" onClick={() => onReorder(o)} className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-[11.5px] font-semibold text-primary"><Repeat2 className="size-3.5" />{pick("Order again", "إعادة الطلب")}</button>
+        <div className="tw-previous-order-meta">
+          <div><span>{pick("Date", "التاريخ")}</span><strong>{stamp(start)}</strong></div>
+          <div><span>{pick("Amount", "القيمة")}</span><strong>{fmtMoney(o.amount)}</strong></div>
+          {end ? <div><span>{pick("Completed at", "وقت الانتهاء")}</span><strong>{stamp(end)}</strong></div> : null}
         </div>
-      </div>;
+        <button type="button" onClick={() => onReorder(o)} className="tw-previous-order-action"><Repeat2 className="size-4" />{pick("Book this service again", "اطلب نفس الخدمة مرة تانية")}</button>
+      </article>;
     })}
   </div>;
 }
