@@ -254,7 +254,7 @@ function LoginPage() {
         /* Classic Luxury treatment for sign-in and first-time registration. */
         .auth-soft-page{background-color:#171613!important;background-image:radial-gradient(ellipse at 8% 10%,rgba(177,146,91,.28),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(114,100,74,.22),transparent 38%),linear-gradient(135deg,#171613,#26231d 55%,#121210)!important;color:#f5f0e5!important}
         .auth-soft-page:before,.auth-soft-page:after{display:none!important}
-        .auth-soft-panel{background:linear-gradient(145deg,rgba(42,39,32,.94),rgba(27,26,22,.91))!important;border:1px solid rgba(201,176,130,.28)!important;box-shadow:0 28px 76px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;backdrop-filter:blur(26px) saturate(125%)!important;-webkit-backdrop-filter:blur(26px) saturate(125%)!important}
+        html body .auth-soft-panel{background:linear-gradient(145deg,rgba(42,39,32,.94),rgba(27,26,22,.91))!important;border:1px solid rgba(201,176,130,.28)!important;box-shadow:0 28px 76px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;backdrop-filter:blur(26px) saturate(125%)!important;-webkit-backdrop-filter:blur(26px) saturate(125%)!important}
         .auth-soft-panel h1{color:#f6f0e4!important}.auth-soft-panel .text-muted-foreground{color:#bdb4a2!important}.auth-soft-label{color:#d7c9ad!important}
         .auth-soft-input{background:rgba(14,14,12,.72)!important;border:1px solid rgba(201,176,130,.28)!important;color:#f7f2e8!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important}
         .auth-soft-primary{background:linear-gradient(105deg,#9c8053,#c1a578)!important;color:#171511!important;box-shadow:0 10px 24px rgba(0,0,0,.24)!important}
