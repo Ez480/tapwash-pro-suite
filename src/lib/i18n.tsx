@@ -23,6 +23,8 @@ const dict = {
   nav_contact: { en: "Contact", ar: "اتصل بنا" },
   nav_login: { en: "Login", ar: "تسجيل الدخول" },
   nav_dashboard: { en: "Dashboard", ar: "لوحتي" },
+  menu_share: { en: "Share Site", ar: "مشاركة الموقع" },
+  menu_share_copied: { en: "Link copied", ar: "تم نسخ الرابط" },
   nav_admin: { en: "Admin", ar: "الإدارة" },
   logout: { en: "Sign out", ar: "تسجيل الخروج" },
   language: { en: "Language", ar: "اللغة" },

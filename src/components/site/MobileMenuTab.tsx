@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { House, Tag, Package, Wrench, Phone, Info, ArrowRight } from "lucide-react";
+import { House, Tag, Package, Wrench, Phone, Info, ArrowRight, Share2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useI18n } from "@/lib/i18n";
@@ -20,6 +21,26 @@ export function MobileMenuTab() {
   const { t } = useI18n();
   const { user } = useSession();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const shareSite = async () => {
+    const url = `${window.location.origin}/`;
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: "TapWash", text: t("menu_share"), url });
+        setOpen(false);
+        return;
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t("menu_share_copied"));
+      setOpen(false);
+    } catch {
+      toast.error(url);
+    }
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -47,6 +68,10 @@ export function MobileMenuTab() {
               <l.icon aria-hidden="true" className="tw-menu-ico" />
             </Link>
           ))}
+          <button type="button" onClick={shareSite} className="tw-menu-row tw-menu-share">
+            <span>{t("menu_share")}</span>
+            <Share2 aria-hidden="true" className="tw-menu-ico" />
+          </button>
         </nav>
         <Link to={user ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="tw-menu-cta">
           {user ? t("nav_dashboard") : t("nav_login")}
