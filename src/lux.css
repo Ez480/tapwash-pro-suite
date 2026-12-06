@@ -824,3 +824,18 @@ html body [role="dialog"].public-menu-glass .tw-menu-cta {
   background: linear-gradient(135deg, #e0c79a 0%, #c3a06a 52%, #b58a4b 100%) !important;
   box-shadow: 0 18px 34px -18px rgba(195, 160, 106, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
+
+/* Drawer colour overrides must outrank the runtime glass rules (html:root:root ...). */
+html:root:root:root body [role="dialog"].public-menu-glass {
+  background-color: #07080b !important;
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, rgba(195, 160, 106, 0.14), rgba(195, 160, 106, 0) 60%),
+    linear-gradient(160deg, rgba(12, 13, 17, 0.86), rgba(6, 7, 10, 0.92)) !important;
+  border: 1px solid rgba(195, 160, 106, 0.28) !important;
+  color: #f4f1ea !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
+}
+html:root:root:root body [role="dialog"].public-menu-glass > button { display: none !important; }
+html:root:root:root .tw-menu-tab { color: #c3a06a !important; }
