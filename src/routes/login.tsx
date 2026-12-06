@@ -1,21 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Copy, Eye, EyeOff, Check } from "lucide-react";
+import { Check, ChevronRight, Copy, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { GOVERNORATES } from "@/lib/governorates";
+const heroCar = "https://images.pexels.com/photos/10017335/pexels-photo-10017335.jpeg?auto=compress&cs=tinysrgb&w=1600";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — TapWash Membership Portal" },
+      { title: "Sign in — TapWash" },
       { name: "description", content: "Sign in to your TapWash account to view your membership, remaining washes and NFC tags." },
       { property: "og:title", content: "Sign in — TapWash" },
       { property: "og:description", content: "Access your TapWash membership dashboard." },
@@ -26,7 +24,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function getAuthErrorMessage(error: unknown, pick: (en: string, ar: string) => string) {
-  if (error instanceof TypeError && error.message.toLowerCase().includes("fetch")) return "تعذر الاتصال بخدمة التسجيل. تأكد أن VITE_SUPABASE_URL و VITE_SUPABASE_PUBLISHABLE_KEY مضبوطتان في Vercel ثم أعد المحاولة.";
+  if (error instanceof TypeError && error.message.toLowerCase().includes("fetch")) return "تعذر الاتصال بخدمة التسجيل. تأكد أن VITE_SUPABASE_URL و VITE_SUPABASE_PUBLISHABLE_KEY مضبوطتان ثم أعد المحاولة.";
   if (error instanceof Error) return error.message;
   return pick("An unexpected error occurred during sign-up.", "حدث خطأ غير متوقع أثناء التسجيل.");
 }
@@ -84,232 +82,134 @@ function LoginPage() {
   const google = async () => {
     setBusy(true);
     try { const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/login` } }); if (error) throw error; }
-    catch (err) { console.error("TapWash OAuth error", err); toast.error(getAuthErrorMessage(err)); setBusy(false); }
+    catch (err) { console.error("TapWash OAuth error", err); toast.error(getAuthErrorMessage(err, pick)); setBusy(false); }
   };
 
   return (
-    <div className="auth-soft-page relative flex min-h-screen flex-col overflow-hidden px-4 py-5 sm:px-6 sm:py-8">
-      <style>{`
-        .auth-soft-page{isolation:isolate;background:radial-gradient(ellipse at 8% 12%,rgba(255,222,216,.92),transparent 34%),radial-gradient(ellipse at 91% 18%,rgba(165,211,244,.9),transparent 38%),radial-gradient(ellipse at 88% 88%,rgba(199,225,247,.82),transparent 34%),linear-gradient(135deg,#f8eeee 0%,#edf5fb 52%,#e6f1fb 100%);color:#172b45}
-        .auth-soft-page:before,.auth-soft-page:after{content:"";position:absolute;z-index:-1;border-radius:9999px;filter:blur(2px);pointer-events:none}
-        .auth-soft-page:before{width:340px;height:340px;left:-150px;bottom:4%;background:rgba(255,255,255,.42)}
-        .auth-soft-page:after{width:420px;height:420px;right:-190px;top:42%;background:rgba(124,190,235,.14)}
-        .auth-soft-panel{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.88);box-shadow:0 28px 75px rgba(67,112,151,.13),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
-        .auth-soft-input{height:48px!important;border:1px solid rgba(190,207,222,.42)!important;border-radius:9999px!important;background:rgba(245,249,252,.88)!important;box-shadow:inset 4px 4px 10px rgba(139,159,178,.14),inset -4px -4px 10px rgba(255,255,255,.96)!important;padding-inline:18px!important;color:#243b55!important}
-        .auth-soft-input:focus-visible{outline:2px solid rgba(48,151,222,.28)!important;outline-offset:2px!important;border-color:rgba(55,157,222,.55)!important}
-        .auth-soft-primary{height:52px;border-radius:9999px;background:linear-gradient(105deg,#248bd0,#55b9ec);color:#fff;font-weight:700;box-shadow:0 12px 25px rgba(39,139,207,.24);transition:transform .2s,box-shadow .2s}
-        .auth-soft-primary:hover{transform:translateY(-1px);box-shadow:0 15px 28px rgba(39,139,207,.3)}
-        .auth-soft-secondary{height:50px;border-radius:9999px;border:1px solid rgba(184,204,220,.65);background:rgba(255,255,255,.7);color:#28445e;box-shadow:0 7px 18px rgba(74,112,145,.08)}
-        .auth-soft-label{color:#526b82;font-weight:600}
-        .auth-soft-link{color:#1688cb;font-weight:600}
-        .dark .auth-soft-page{background:radial-gradient(ellipse at 8% 12%,rgba(57,78,113,.42),transparent 36%),radial-gradient(ellipse at 91% 18%,rgba(24,100,151,.35),transparent 38%),linear-gradient(135deg,#0b1728 0%,#10253a 52%,#102c43 100%);color:#edf6ff}
-        .dark .auth-soft-panel{background:rgba(17,36,56,.82);border-color:rgba(132,177,209,.2);box-shadow:0 28px 75px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07)}
-        .dark .auth-soft-input{background:rgba(7,22,38,.72)!important;border-color:rgba(132,177,209,.22)!important;color:#eff7ff!important;box-shadow:inset 4px 4px 10px rgba(0,0,0,.2),inset -3px -3px 9px rgba(255,255,255,.025)!important}
-        .dark .auth-soft-label{color:#c0d5e7}
-        .dark .auth-soft-secondary{background:rgba(26,54,79,.72);border-color:rgba(132,177,209,.24);color:#edf6ff}
-        @media(max-width:480px){.auth-soft-panel{border-radius:26px!important}.auth-soft-input{height:46px!important}}
-        @media(prefers-reduced-motion:reduce){.auth-soft-primary{transition:none}}
-        /* Soft Glass Premium — complete auth treatment */
-        .auth-soft-page{
-          background-color:#edf5fb;
-          background-image:
-            radial-gradient(ellipse at 12% 18%,rgba(255,220,216,.78),transparent 31%),
-            radial-gradient(ellipse at 88% 14%,rgba(132,199,239,.58),transparent 34%),
-            radial-gradient(ellipse at 76% 86%,rgba(184,213,244,.72),transparent 32%),
-            repeating-linear-gradient(148deg,transparent 0 72px,rgba(255,255,255,.22) 73px 75px,transparent 76px 148px),
-            linear-gradient(135deg,#f8f1f0 0%,#edf6fc 48%,#e4f1fa 100%);
-        }
-        .auth-soft-panel{
-          position:relative;isolation:isolate;overflow:hidden;
-          border-radius:34px!important;
-          background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(244,250,255,.68))!important;
-          border:1px solid rgba(255,255,255,.96)!important;
-          box-shadow:0 24px 70px rgba(45,104,150,.16),0 4px 16px rgba(72,119,157,.06),inset 0 1px 0 #fff!important;
-          backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
-        }
-        .auth-soft-panel:before{
-          content:"";position:absolute;z-index:-1;inset:0 0 auto;height:170px;pointer-events:none;
-          background:radial-gradient(ellipse at 50% 0%,rgba(128,198,237,.2),transparent 72%);
-        }
-        .auth-soft-panel h1{color:#183650;letter-spacing:-.035em}
-        .auth-soft-panel .text-muted-foreground{color:#698197}
-        .auth-soft-label{color:#3f607a!important;font-size:.875rem}
-        .auth-soft-input{
-          height:52px!important;border-radius:16px!important;
-          border:1px solid rgba(161,190,211,.48)!important;
-          background:rgba(249,252,255,.92)!important;
-          box-shadow:0 3px 10px rgba(70,115,150,.045),inset 0 1px 2px rgba(255,255,255,.95)!important;
-          padding-inline:17px!important;
-        }
-        .auth-soft-input:hover{border-color:rgba(74,160,211,.58)!important}
-        .auth-soft-primary{
-          height:54px;border-radius:16px!important;
-          background:linear-gradient(105deg,#167fbe 0%,#39a8df 58%,#69c5e9 100%)!important;
-          box-shadow:0 10px 22px rgba(33,137,194,.22)!important;
-          letter-spacing:.01em;
-        }
-        .auth-soft-secondary{
-          height:52px;border-radius:16px!important;
-          border:1px solid rgba(167,193,212,.65)!important;
-          background:rgba(255,255,255,.78)!important;
-          box-shadow:0 5px 14px rgba(66,109,143,.07)!important;
-        }
-        .auth-soft-panel button[aria-label*="password"],
-        .auth-soft-panel button[title*="password"],
-        .auth-soft-panel button[aria-label*="كلمة المرور"],
-        .auth-soft-panel button[title*="كلمة المرور"]{
-          color:#328fc3!important;border-radius:12px;
-        }
-        .auth-soft-link{color:#087fbd!important}
-        .dark .auth-soft-page{
-          background-color:#091a2c;
-          background-image:radial-gradient(ellipse at 10% 15%,rgba(63,91,133,.38),transparent 34%),radial-gradient(ellipse at 90% 12%,rgba(20,111,159,.28),transparent 34%),repeating-linear-gradient(148deg,transparent 0 72px,rgba(165,209,239,.035) 73px 75px,transparent 76px 148px),linear-gradient(135deg,#091827,#102a40 58%,#0b2136);
-        }
-        .dark .auth-soft-panel{
-          background:linear-gradient(145deg,rgba(22,46,68,.94),rgba(13,34,54,.9))!important;
-          border-color:rgba(154,197,224,.22)!important;
-          box-shadow:0 26px 76px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)!important;
-        }
-        .dark .auth-soft-panel h1{color:#f1f8ff}
-        .dark .auth-soft-panel .text-muted-foreground{color:#a9c0d3}
-        .dark .auth-soft-input{
-          background:rgba(5,20,35,.72)!important;border-color:rgba(134,177,207,.27)!important;
-          box-shadow:inset 0 1px 2px rgba(0,0,0,.18)!important;color:#f2f8fd!important;
-        }
-        .dark .auth-soft-label{color:#c5d9e8!important}
-        .dark .auth-soft-secondary{background:rgba(32,61,85,.8)!important;border-color:rgba(146,188,215,.28)!important;color:#eff8ff!important}
-        @media(max-width:640px){
-          .auth-soft-page{padding-top:14px;padding-bottom:14px}
-          .auth-soft-panel{border-radius:26px!important;padding:26px 20px!important}
-          .auth-soft-panel h1{font-size:26px}
-          .auth-soft-input{height:49px!important}
-        }
-
-
-        /* Strong frosted-glass finish: visible background through the auth card */
-        .auth-soft-page{
-          background-color:#b9ddf7!important;
-          background-image:
-            radial-gradient(ellipse at 7% 18%,rgba(255,205,224,.94) 0%,rgba(255,205,224,0) 37%),
-            radial-gradient(ellipse at 91% 16%,rgba(95,184,244,.88) 0%,rgba(95,184,244,0) 40%),
-            radial-gradient(ellipse at 52% 100%,rgba(157,207,246,.82) 0%,rgba(157,207,246,0) 45%),
-            linear-gradient(125deg,#f9dfea 0%,#d9eafa 48%,#83c4f2 100%)!important;
-        }
-        .auth-soft-page:before,.auth-soft-page:after{display:none!important}
-        .auth-soft-panel{
-          background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(235,246,255,.68))!important;
-          border:1px solid rgba(255,255,255,.94)!important;
-          box-shadow:0 30px 88px rgba(27,105,163,.2),
-            0 8px 28px rgba(255,255,255,.22),
-            inset 0 1.5px 0 rgba(255,255,255,.98),
-            inset 0 -1px 0 rgba(117,181,222,.24)!important;
-          -webkit-backdrop-filter:blur(48px) saturate(155%)!important;
-          backdrop-filter:blur(48px) saturate(155%)!important;
-        }
-        .auth-soft-panel:before{
-          height:100%;
-          background:
-            linear-gradient(118deg,rgba(255,255,255,.24),transparent 42%),
-            radial-gradient(ellipse at 85% 0%,rgba(100,190,244,.22),transparent 55%);
-        }
-        .auth-soft-input{
-          background:rgba(255,255,255,.58)!important;
-          border-color:rgba(255,255,255,.82)!important;
-          box-shadow:0 5px 16px rgba(35,111,163,.08),
-            inset 0 1px 0 rgba(255,255,255,.95)!important;
-          -webkit-backdrop-filter:blur(14px)!important;
-          backdrop-filter:blur(14px)!important;
-        }
-        .auth-soft-secondary{
-          background:rgba(255,255,255,.48)!important;
-          border-color:rgba(255,255,255,.82)!important;
-          -webkit-backdrop-filter:blur(14px)!important;
-          backdrop-filter:blur(14px)!important;
-        }
-        .dark .auth-soft-page{
-          background-image:
-            radial-gradient(ellipse at 7% 18%,rgba(100,68,112,.42),transparent 38%),
-            radial-gradient(ellipse at 91% 16%,rgba(26,117,171,.52),transparent 40%),
-            linear-gradient(125deg,#172238 0%,#102b46 52%,#0b3a5b 100%)!important;
-        }
-        .dark .auth-soft-panel{
-          background:linear-gradient(135deg,rgba(20,43,65,.82),rgba(13,37,59,.76))!important;
-          border-color:rgba(211,237,255,.3)!important;
-          -webkit-backdrop-filter:blur(48px) saturate(150%)!important;
-          backdrop-filter:blur(48px) saturate(150%)!important;
-          box-shadow:0 28px 85px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2)!important;
-        }
-        .dark .auth-soft-input,.dark .auth-soft-secondary{
-          background:rgba(5,23,40,.48)!important;
-          border-color:rgba(185,220,244,.24)!important;
-        }
-        @media(max-width:640px){
-          .auth-soft-panel{
-            background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(231,244,255,.70))!important;
-            -webkit-backdrop-filter:blur(42px) saturate(150%)!important;
-            backdrop-filter:blur(42px) saturate(150%)!important;
-          }
-        }
-      `}</style>
-
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 rounded-full px-2 py-1.5">
-          <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-10 object-contain sm:size-11" />
-          <span className="font-display text-lg font-bold tracking-tight sm:text-xl">{t("brand")}</span>
-        </Link>
-        <div className="flex items-center gap-2 rounded-full border border-white/60 bg-white/45 p-1 shadow-sm backdrop-blur-xl">
-          <LanguageToggle />
-          <ThemeToggle />
+    <div className="lux lux-auth">
+      <header className="lux-head">
+        <div className="lux-head-in">
+          <Link to="/" className="lux-brand" aria-label="TapWash">
+            <img src="/icons/tapwash-logo.svg" alt="" />
+            <span className="lux-wordmark">TapWash</span>
+          </Link>
+          <div className="lux-tools">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 flex flex-1 items-center justify-center py-8 sm:py-10">
-        <section className="auth-soft-panel w-full max-w-[520px] rounded-[32px] px-5 py-7 sm:px-10 sm:py-10">
-          <div className="mx-auto mb-7 max-w-sm text-center">
-            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/90 bg-white/65 shadow-[0_8px_22px_rgba(77,145,190,.13)]">
-              <img src="/icons/tapwash-logo.svg" alt="" className="size-10 object-contain" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-[30px]">{mode === "in" ? t("login_title") : t("signup_title")}</h1>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{mode === "in" ? t("login_sub") : t("signup_sub")}</p>
-          </div>
+      <main className="lux-auth-main">
+        <section className="lux-auth-pane">
+          <div className="lux-auth-box">
+            <p className="lux-eyebrow">{mode === "in" ? t("lux_members") : t("lux_get_started")}</p>
+            <h1>{mode === "in" ? t("login_title") : t("signup_title")}</h1>
+            <p className="lux-lede">{mode === "in" ? t("lux_login_lede") : t("lux_signup_lede")}</p>
 
-          <form onSubmit={submit} className="space-y-4">
-            {mode === "up" && <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="name">{pick("First name", "الاسم الأول")}</Label><Input className="auth-soft-input" id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="lastname">{pick("Last name", "اسم العائلة")}</Label><Input className="auth-soft-input" id="lastname" required value={form.last} onChange={(e) => setForm({ ...form, last: e.target.value })} /></div>
-              </div>
-              <div className="space-y-2"><Label className="auth-soft-label" htmlFor="phone">{pick("Phone number", "رقم الموبايل")}</Label><Input className="auth-soft-input" id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="birthdate">{pick("Birth date", "تاريخ الميلاد")}</Label><Input className="auth-soft-input" id="birthdate" type="date" required value={form.birthdate} onChange={(e) => setForm({ ...form, birthdate: e.target.value })} /></div>
-                <div className="space-y-2"><Label className="auth-soft-label" htmlFor="governorate">{pick("Governorate", "المحافظة")}</Label><select id="governorate" required value={form.governorate} onChange={(e) => setForm({ ...form, governorate: e.target.value })} className="auth-soft-input w-full text-sm"><option value="">{pick("Choose", "اختر")}</option>{GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}</select></div>
-              </div>
-            </>}
+            <form onSubmit={submit} className="lux-form">
+              {mode === "up" && (
+                <>
+                  <div className="lux-field-row">
+                    <div className="lux-field">
+                      <label htmlFor="name">{pick("First name", "الاسم الأول")}</label>
+                      <input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    </div>
+                    <div className="lux-field">
+                      <label htmlFor="lastname">{pick("Last name", "اسم العائلة")}</label>
+                      <input id="lastname" required value={form.last} onChange={(e) => setForm({ ...form, last: e.target.value })} />
+                    </div>
+                  </div>
+                  <div className="lux-field">
+                    <label htmlFor="phone">{pick("Phone number", "رقم الموبايل")}</label>
+                    <input id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                  </div>
+                  <div className="lux-field-row">
+                    <div className="lux-field">
+                      <label htmlFor="birthdate">{pick("Birth date", "تاريخ الميلاد")}</label>
+                      <input id="birthdate" type="date" required value={form.birthdate} onChange={(e) => setForm({ ...form, birthdate: e.target.value })} />
+                    </div>
+                    <div className="lux-field">
+                      <label htmlFor="governorate">{pick("Governorate", "المحافظة")}</label>
+                      <select id="governorate" required value={form.governorate} onChange={(e) => setForm({ ...form, governorate: e.target.value })}>
+                        <option value="">{pick("Choose", "اختر")}</option>
+                        {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                </>
+              )}
 
-            <div className="space-y-2"><Label className="auth-soft-label" htmlFor="email">{t("email")}</Label><Input className="auth-soft-input" id="email" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3"><Label className="auth-soft-label" htmlFor="password">{t("password")}</Label>{mode === "in" && <Link to="/reset-password" className="auth-soft-link text-xs hover:underline sm:text-sm">{pick("Forgot password?", "هل نسيت كلمة السر؟")}</Link>}</div>
-              <div className="relative">
-                <Input className="auth-soft-input pe-24" id="password" type={showPassword ? "text" : "password"} required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-                <div className="absolute inset-y-0 end-2 flex items-center gap-1">
-                  <button type="button" onClick={() => setShowPassword((v) => !v)} className="rounded-full p-2 text-muted-foreground transition hover:bg-sky-100/70 hover:text-foreground dark:hover:bg-sky-900/40" aria-label={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")} title={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button>
-                  <button type="button" onClick={copyPassword} className="rounded-full p-2 text-muted-foreground transition hover:bg-sky-100/70 hover:text-foreground dark:hover:bg-sky-900/40" aria-label={pick("Copy password", "نسخ كلمة المرور")} title={pick("Copy password", "نسخ كلمة المرور")}>{copied ? <Check className="size-4" /> : <Copy className="size-4" />}</button>
+              <div className="lux-field">
+                <label htmlFor="email">{t("email")}</label>
+                <input id="email" type="email" required autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              </div>
+
+              <div className="lux-field">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                  <label htmlFor="password">{t("password")}</label>
+                  {mode === "in" && (
+                    <Link to="/reset-password" className="lux-link" style={{ fontSize: 11.5, letterSpacing: 0, textTransform: "none" }}>
+                      {pick("Forgot password?", "هل نسيت كلمة السر؟")}
+                    </Link>
+                  )}
+                </div>
+                <div className="lux-pw-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    autoComplete={mode === "in" ? "current-password" : "new-password"}
+                    placeholder={mode === "up" ? pick("At least 8 characters", "8 حروف على الأقل") : "••••••••"}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  />
+                  <div className="lux-pw-tools">
+                    <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? pick("Hide password", "إخفاء كلمة المرور") : pick("Show password", "إظهار كلمة المرور")}>
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                    <button type="button" onClick={copyPassword} aria-label={pick("Copy password", "نسخ كلمة المرور")}>
+                      {copied ? <Check size={16} /> : <Copy size={16} />}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-            <Button type="submit" size="lg" className="auth-soft-primary w-full" disabled={busy}>{mode === "in" ? t("sign_in") : t("sign_up")}</Button>
-          </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground"><span className="h-px flex-1 bg-border/70" />{t("or")}<span className="h-px flex-1 bg-border/70" /></div>
-          <Button variant="outline" size="lg" className="auth-soft-secondary w-full" onClick={google} disabled={busy}>{t("google_sign_in")}</Button>
-          <p className="mt-7 text-center text-sm leading-6 text-muted-foreground">
-            {mode === "in" ? t("no_account") : t("have_account")}{" "}
-            <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="auth-soft-link hover:underline">{mode === "in" ? t("sign_up") : t("sign_in")}</button>
-          </p>
+              <button type="submit" className="lux-pill" disabled={busy}>
+                {mode === "in" ? t("sign_in") : t("sign_up")}
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </form>
+
+            <div className="lux-or"><i />{t("or")}<i /></div>
+            <button type="button" className="lux-google" onClick={google} disabled={busy}>
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+                <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.8-9.9 6.8-17.1z" />
+                <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z" />
+                <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.9 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+              </svg>
+              {t("google_sign_in")}
+            </button>
+
+            <p className="lux-auth-alt">
+              {mode === "in" ? t("no_account") : t("have_account")}{" "}
+              <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+                {mode === "in" ? t("sign_up") : t("sign_in")}
+              </button>
+            </p>
+          </div>
         </section>
-      </main>
 
-      <footer className="relative z-10 pb-1 text-center text-xs text-slate-500/80 dark:text-slate-400/75">TapWash · Premium Car-Wash Membership</footer>
+        <aside className="lux-auth-art" aria-hidden="true">
+          <div className="ph">
+            <img src={heroCar} alt="" />
+            <span className="lux-vig" />
+          </div>
+          <div className="lux-ghost">{t("lux_ghost")}</div>
+        </aside>
+      </main>
     </div>
   );
 }

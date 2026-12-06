@@ -1,179 +1,192 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CreditCard, Nfc, ShieldCheck, Star, Timer } from "lucide-react";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
+import { ChevronRight, Droplets, Tag } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { SiteLayout } from "@/components/site/Chrome";
-import { OfferCard, PackageCard } from "@/components/site/Cards";
+import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { useI18n } from "@/lib/i18n";
-import { useOffers, usePackages, usePage } from "@/lib/data";
-import { Reviews } from "@/components/site/Reviews";
-import heroCar from "@/assets/hero-car.jpg";
-import nfcKit from "@/assets/nfc-kit.jpg";
+import { useOffers, usePackages } from "@/lib/data";
+import { useSession } from "@/lib/auth";
+import { formatNumber } from "@/lib/format";
+const heroCar = "https://images.pexels.com/photos/10017335/pexels-photo-10017335.jpeg?auto=compress&cs=tinysrgb&w=1600";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "TapWash — NFC Car Wash Memberships in Cairo" },
+      { title: "TapWash — Car wash & care packages in Cairo & Giza" },
       {
         name: "description",
         content:
-          "Tap your NFC card, keychain or sticker and drive off clean. Monthly car wash memberships across Cairo and Giza with real-time wash tracking.",
+          "TapWash is a car wash and car care membership in Cairo and Giza. Monthly packages, simple booking, and an NFC membership card.",
       },
-      { property: "og:title", content: "TapWash — NFC Car Wash Memberships in Cairo" },
-      {
-        property: "og:description",
-        content: "Monthly NFC car wash memberships with real-time wash tracking.",
-      },
+      { property: "og:title", content: "TapWash — Car wash & care packages in Cairo & Giza" },
+      { property: "og:description", content: "Car wash and care in Cairo and Giza. Monthly packages and an NFC membership." },
     ],
   }),
   component: Home,
 });
 
+const navLinks = [
+  { to: "/", key: "nav_home" },
+  { to: "/services", key: "nav_services" },
+  { to: "/packages", key: "nav_packages" },
+  { to: "/offers", key: "nav_offers" },
+  { to: "/about", key: "nav_about" },
+  { to: "/contact", key: "nav_contact" },
+] as const;
+
 function Home() {
   const { t, pick } = useI18n();
-  const { data: page } = usePage("home");
+  const { user } = useSession();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: packages } = usePackages();
   const { data: offers } = useOffers();
 
-  const active = (packages ?? []).filter((p) => p.status === "active");
+  const active = (packages ?? []).filter((p) => p.status === "active").slice(0, 3);
   const todayStr = new Date().toISOString().slice(0, 10);
-  const liveOffers = (offers ?? []).filter((o) => o.status === "active" && (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) && (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr)).slice(0, 3);
-
-  const steps = [
-    { icon: CreditCard, t: t("how_1_t"), d: t("how_1_d") },
-    { icon: Nfc, t: t("how_2_t"), d: t("how_2_d") },
-    { icon: Timer, t: t("how_3_t"), d: t("how_3_d") },
-  ];
+  const liveOffers = (offers ?? [])
+    .filter(
+      (o) =>
+        o.status === "active" &&
+        (!o.start_date || String(o.start_date).slice(0, 10) <= todayStr) &&
+        (!o.end_date || String(o.end_date).slice(0, 10) >= todayStr),
+    )
+    .slice(0, 3);
 
   return (
-    <SiteLayout>
-      {/* Hero */}
-      <section className="surface-hero relative overflow-hidden">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-          <div>
-            <span className="animate-fade-in inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
-              <Nfc className="size-3.5" /> {t("hero_badge")}
-            </span>
-            <h1 className="animate-fade-up mt-6 text-4xl font-extrabold text-balance-tight md:text-6xl">
-              TapWash
-            </h1>
-            <p className="animate-fade-up mt-5 max-w-xl text-lg text-muted-foreground">
-              {page
-                ? pick(page.subtitle_en, page.subtitle_ar)
-                : pick("NFC car care memberships.", "عضويات عناية بالسيارات بتقنية NFC.")}
-            </p>
-            <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-              {page ? pick(page.content_en, page.content_ar) : ""}
-            </p>
-            <div className="animate-fade-up mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/packages">
-                  {t("hero_cta")} <ArrowRight className="ms-1.5 size-4 rtl:rotate-180" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/contact">{t("hero_cta2")}</Link>
-              </Button>
-            </div>
-            <div className="mt-10 flex items-center gap-6 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-primary" /> {t("about_v1_t")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Star className="size-4 text-primary" /> 4.9 / 5
-              </span>
-            </div>
-          </div>
-          <div className="relative">
-            <img
-              src={heroCar}
-              alt={pick(
-                "Luxury black car being washed in a studio",
-                "سيارة سوداء فاخرة أثناء الغسيل في استوديو",
-              )}
-              width={1600}
-              height={1200}
-              className="animate-fade-in w-full rounded-3xl object-cover shadow-luxe"
-            />
-            <img
-              src={nfcKit}
-              alt={pick("NFC card, keychain and sticker", "كارت وميدالية وستيكر NFC")}
-              loading="lazy"
-              width={1408}
-              height={1008}
-              className="animate-float absolute -bottom-8 start-0 hidden w-48 rounded-2xl border border-border object-cover shadow-luxe md:block"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-bold md:text-4xl">{t("how_title")}</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <div key={s.t} className="panel p-7">
-              <div className="surface-blue flex size-11 items-center justify-center rounded-2xl shadow-luxe">
-                <s.icon className="size-5" />
-              </div>
-              <p className="mt-5 text-xs font-bold tracking-widest text-primary">0{i + 1}</p>
-              <h3 className="mt-1 text-xl font-semibold">{s.t}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Packages */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold md:text-4xl">{t("featured_packages")}</h2>
-          <Button asChild variant="ghost">
-            <Link to="/packages">
-              {t("hero_cta")} <ArrowRight className="ms-1.5 size-4 rtl:rotate-180" />
+    <div className="lux">
+      <header className="lux-head">
+        <div className="lux-head-in">
+          <Link to="/" className="lux-brand" aria-label="TapWash">
+            <img src="/icons/tapwash-logo.svg" alt="" />
+            <span className="lux-wordmark">TapWash</span>
+          </Link>
+          <nav className="lux-nav">
+            {navLinks.map((l) => (
+              <Link key={l.to} to={l.to} className={pathname === l.to ? "on" : ""}>
+                {t(l.key)}
+              </Link>
+            ))}
+          </nav>
+          <div className="lux-tools">
+            <LanguageToggle />
+            <ThemeToggle />
+            <Link to={user ? "/dashboard" : "/login"} className="lux-head-cta">
+              {user ? t("nav_dashboard") : t("sign_in")}
             </Link>
-          </Button>
+          </div>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {active.map((p, i) => (
-            <PackageCard key={p.id} pkg={p} featured={i === 1} />
-          ))}
+      </header>
+
+      <section className="lux-hero">
+        <div className="lux-hero-photo" aria-hidden="true">
+          <div className="lux-ph-inner">
+            <img src={heroCar} alt="" width={1800} height={2060} fetchPriority="high" />
+          </div>
+          <span className="lux-vig" />
+        </div>
+        <div className="lux-ghost" aria-hidden="true">
+          {t("lux_ghost")}
+        </div>
+        <div className="lux-hero-in">
+          <div className="lux-hero-type">
+            <p className="lux-eyebrow">{t("lux_eyebrow")}</p>
+            <h1>
+              <span className="lux-l1">{t("lux_h1_a")}</span>
+              <span className="lux-l2">
+                {t("lux_h1_b")}
+                <em>{t("lux_h1_em")}</em>
+                {t("lux_h1_c")}
+              </span>
+            </h1>
+            <div className="lux-ctas">
+              <Link to="/packages" className="lux-pill">
+                {t("lux_cta1")}
+                <ChevronRight aria-hidden="true" />
+              </Link>
+              <Link to="/contact" className="lux-ghost-btn">
+                {t("lux_cta2")}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Offers */}
-      {liveOffers.length > 0 && (
-        <section className="border-y border-border bg-secondary/40">
-          <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-3xl font-bold md:text-4xl">{t("featured_offers")}</h2>
-              <Button asChild variant="ghost">
-                <Link to="/offers">{t("view_all_offers")}</Link>
-              </Button>
-            </div>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {liveOffers.map((o) => (
-                <OfferCard key={o.id} offer={o} />
-              ))}
-            </div>
+      {active.length > 0 && (
+        <section className="lux-sec">
+          <div className="lux-sec-head">
+            <p className="lux-eyebrow">{t("lux_pkg_eyebrow")}</p>
+            <h2 className="lux-sec-h">{t("lux_pkg_title")}</h2>
+          </div>
+          <div className="lux-grid">
+            {active.map((pkg) => (
+              <article key={pkg.id} className="lux-card">
+                <div className="lux-card-in">
+                  <div className="lux-card-head">
+                    <span className="lux-badge-ico">
+                      <Droplets aria-hidden="true" />
+                    </span>
+                    <h3>{pick(pkg.title_en, pkg.title_ar)}</h3>
+                  </div>
+                  <div className="lux-card-foot">
+                    <div className="lux-price">
+                      <b>{formatNumber(pkg.price, { maximumFractionDigits: 0 })}</b>
+                      <span className="cur">{t("egp")}</span>
+                      <span className="per">{t("currency_month")}</span>
+                    </div>
+                    <Link to="/book" search={{ type: "subscription", id: pkg.id }} className="lux-pill">
+                      {t("lux_subscribe")}
+                      <ChevronRight aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
       )}
 
-      <Reviews />
-
-      {/* CTA */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-        <div className="surface-blue flex flex-col items-start gap-6 rounded-3xl p-10 shadow-luxe md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-3xl font-bold">{t("cta_title")}</h2>
-            <p className="mt-2 max-w-xl opacity-85">{t("cta_sub")}</p>
+      {liveOffers.length > 0 && (
+        <section className="lux-sec">
+          <div className="lux-sec-head">
+            <p className="lux-eyebrow">{t("lux_offers_eyebrow")}</p>
+            <h2 className="lux-sec-h">{t("lux_offers_title")}</h2>
           </div>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/login">{t("get_started")}</Link>
-          </Button>
+          <div className="lux-grid">
+            {liveOffers.map((offer) => (
+              <article key={offer.id} className="lux-card">
+                <div className="lux-card-in">
+                  <div className="lux-card-head">
+                    <span className="lux-badge-ico">
+                      <Tag aria-hidden="true" />
+                    </span>
+                    <h3>{pick(offer.title_en, offer.title_ar)}</h3>
+                  </div>
+                  <div className="lux-card-foot">
+                    <div className="lux-price">
+                      {offer.new_price != null && <b>{formatNumber(offer.new_price, { maximumFractionDigits: 0 })}</b>}
+                      <span className="cur">{t("egp")}</span>
+                      {offer.old_price != null && <s>{formatNumber(offer.old_price, { maximumFractionDigits: 0 })}</s>}
+                    </div>
+                    <Link to="/book" search={{ type: "offer", id: offer.id }} className="lux-b-link">
+                      {t("lux_view_offer")}
+                      <ChevronRight aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="lux-foot">
+        <div className="lux-foot-in">
+          <span className="lux-foot-brand">
+            <img src="/icons/tapwash-logo.svg" alt="" />
+            TapWash
+          </span>
+          <span>{t("lux_foot_tag")}</span>
         </div>
-      </section>
-    </SiteLayout>
+      </footer>
+    </div>
   );
 }
