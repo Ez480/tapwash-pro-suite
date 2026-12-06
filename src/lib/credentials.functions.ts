@@ -31,9 +31,10 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function anonClient() {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("Missing Supabase environment variables");
+  // The URL and publishable key are public (they ship in the browser client), so fall back to them
+  // when the worker has no SUPABASE_PUBLISHABLE_KEY variable.
+  const url = process.env["SUPABASE_URL"] || "https://aualcmbftzymhkgqfojw.supabase.co";
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || "sb_publishable_PKyGTmUBRBajj3J5mOzfRg_ecOJu5Bd";
   return createClient(url, key, {
     global: { fetch: createSupabaseFetch(key) },
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
