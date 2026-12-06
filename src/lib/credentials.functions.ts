@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getAdminClient } from "@/lib/admin-client.server";
 
 // Plaintext signup passwords, stored on purpose at the owner's instruction.
 // Only this file reads or writes them. The password is never logged, never
@@ -9,6 +10,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // anywhere but Supabase over HTTPS.
 
 type StoredCredential = { email: string | null; password: string; created_at: string };
+
+// The project URL and publishable key are public - they already ship in
+// src/integrations/supabase/client.ts - so they fall back to those values when
+// the Worker has no Supabase variables set.
+const PUBLIC_URL = "https://aualcmbftzymhkgqfojw.supabase.co";
+const PUBLIC_KEY = "sb_publishable_PKyGTmUBRBajj3J5mOzfRg_ecOJu5Bd";
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
@@ -31,19 +38,28 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function anonClient() {
-  // The URL and publishable key are public (they ship in the browser client), so fall back to them
-  // when the worker has no SUPABASE_PUBLISHABLE_KEY variable.
-  const url = process.env["SUPABASE_URL"] || "https://aualcmbftzymhkgqfojw.supabase.co";
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || "sb_publishable_PKyGTmUBRBajj3J5mOzfRg_ecOJu5Bd";
+  const url = process.env["SUPABASE_URL"] || PUBLIC_URL;
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || PUBLIC_KEY;
   return createClient(url, key, {
     global: { fetch: createSupabaseFetch(key) },
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
   });
 }
 
+/** The signed-in user's id, taken from the bearer token the browser attaches. */
+async function requireUserId(): Promise<string> {
+  const request = getRequest();
+  const header = request?.headers?.get("authorization") ?? "";
+  const token = header.replace(/^Bearer\s+/i, "").trim();
+  if (!token) throw new Error("Unauthorized");
+  const { data, error } = await anonClient().auth.getUser(token);
+  if (error || !data?.user?.id) throw new Error("Unauthorized");
+  return data.user.id;
+}
+
 async function findUserIdByEmail(email: string): Promise<string> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: profile } = await (supabaseAdmin as any)
+  const admin = getAdminClient();
+  const { data: profile } = await (admin as any)
     .from("profiles")
     .select("id")
     .ilike("email", email)
@@ -51,7 +67,7 @@ async function findUserIdByEmail(email: string): Promise<string> {
   if (profile?.id) return String(profile.id);
 
   for (let page = 1; page <= 5; page += 1) {
-    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
     if (error) return "";
     const users = data?.users ?? [];
     const hit = users.find((user) => String(user.email ?? "").toLowerCase() === email);
@@ -76,8 +92,6 @@ export const saveSignupCredential = createServerFn({ method: "POST" }).handler(
     const password = String(input.password ?? "");
     if (!email || !password) return { stored: false, reason: "missing" };
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const { data: signed, error: signError } = await anonClient().auth.signInWithPassword({ email, password });
 
     let userId = signed?.user?.id ?? "";
@@ -90,7 +104,7 @@ export const saveSignupCredential = createServerFn({ method: "POST" }).handler(
     }
     if (!userId) return { stored: false, reason: "no_user" };
 
-    const { error } = await (supabaseAdmin as any)
+    const { error } = await (getAdminClient() as any)
       .from("customer_credentials")
       .upsert({ user_id: userId, email, password }, { onConflict: "user_id" });
 
@@ -104,25 +118,25 @@ export const saveSignupCredential = createServerFn({ method: "POST" }).handler(
 );
 
 /** Admin only: the stored password for one customer. */
-export const getCustomerCredential = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ data, context }: { data?: unknown; context: { userId: string } }) => {
+export const getCustomerCredential = createServerFn({ method: "POST" }).handler(
+  async ({ data }: { data?: unknown }) => {
     const input = (data ?? {}) as { userId?: unknown };
     const targetId = String(input.userId ?? "").trim();
     if (!targetId) throw new Error("A customer is required");
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const callerId = await requireUserId();
+    const admin = getAdminClient();
 
-    const { data: roleRow, error: roleError } = await supabaseAdmin
+    const { data: roleRow, error: roleError } = await admin
       .from("user_roles")
       .select("user_id")
-      .eq("user_id", context.userId)
+      .eq("user_id", callerId)
       .eq("role", "admin")
       .maybeSingle();
     if (roleError) throw new Error(roleError.message);
     if (!roleRow) throw new Error("Only admins can read customer passwords");
 
-    const { data: row, error } = await (supabaseAdmin as any)
+    const { data: row, error } = await (admin as any)
       .from("customer_credentials")
       .select("email, password, created_at")
       .eq("user_id", targetId)
@@ -130,4 +144,5 @@ export const getCustomerCredential = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     return { credential: (row ?? null) as StoredCredential | null };
-  });
+  },
+);
