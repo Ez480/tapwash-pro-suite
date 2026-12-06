@@ -1,43 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Service-role Supabase client for server functions.
-//
-// The Worker bindings are read through the runtime `cloudflare:workers` module
-// when this deployment exposes it, and fall back to process.env otherwise. The
-// module is imported dynamically inside a try/catch so nothing can throw at
-// module load, and a deployment without the module simply uses process.env.
+// Service-role Supabase client for server functions. The project URL is public
+// (it already ships in the browser client), so it falls back to the hardcoded
+// value when the Worker has no SUPABASE_URL variable. Only the service-role key
+// has to come from the environment.
 
 const FALLBACK_URL = "https://aualcmbftzymhkgqfojw.supabase.co";
-
-type Bindings = Record<string, unknown>;
-
-let bindingsCache: Bindings | null | undefined;
-
-async function workerBindings(): Promise<Bindings> {
-  if (bindingsCache !== undefined) return bindingsCache ?? {};
-  try {
-    const specifier = "cloudflare:" + "workers";
-    const mod = (await import(/* @vite-ignore */ specifier)) as { env?: unknown };
-    const env = mod?.env;
-    bindingsCache = env && typeof env === "object" ? (env as Bindings) : null;
-  } catch {
-    bindingsCache = null;
-  }
-  return bindingsCache ?? {};
-}
-
-/** One variable, from the Worker bindings first and process.env second. Never throws. */
-export async function readEnv(name: string): Promise<string> {
-  const binding = (await workerBindings())[name];
-  if (typeof binding === "string" && binding) return binding;
-  try {
-    const env = typeof process !== "undefined" ? (process.env as Record<string, string | undefined> | undefined) : undefined;
-    const value = env ? env[name] : undefined;
-    return typeof value === "string" ? value : "";
-  } catch {
-    return "";
-  }
-}
 
 function isNewSupabaseApiKey(value: string): boolean {
   return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
@@ -60,11 +28,11 @@ function fetchWithKey(key: string): typeof fetch {
   };
 }
 
-export async function getAdminClient() {
-  const url = (await readEnv("SUPABASE_URL")) || FALLBACK_URL;
-  const serviceKey = await readEnv("SUPABASE_SERVICE_ROLE_KEY");
+export function getAdminClient() {
+  const url = process.env["SUPABASE_URL"] || FALLBACK_URL;
+  const serviceKey = process.env["SUPABASE_SERVICE_ROLE_KEY"] || "";
   if (!serviceKey) {
-    console.error("[supabase-admin] no service-role key visible to this Worker");
+    console.error("[supabase-admin] SUPABASE_SERVICE_ROLE_KEY is not set on this Worker");
     throw new Error("Missing Supabase environment variable(s): SUPABASE_SERVICE_ROLE_KEY.");
   }
   return createClient(url, serviceKey, {
@@ -73,22 +41,14 @@ export async function getAdminClient() {
   });
 }
 
-/** Which Supabase-related variable names this Worker can see. Names only, never values. */
-export async function envReport() {
-  const bindings = await workerBindings();
-  const bindingNames = Object.keys(bindings);
-  let processNames: string[] = [];
-  try {
-    processNames = Object.keys(process.env ?? {});
-  } catch {
-    processNames = [];
-  }
-  const all = Array.from(new Set([...bindingNames, ...processNames]));
+/** Which Supabase-related variable names this Worker can see (names only, never values). */
+export function envReport() {
+  const names = Object.keys(process.env ?? {});
   return {
-    bindingCount: bindingNames.length,
-    processCount: processNames.length,
-    hasUrl: Boolean(await readEnv("SUPABASE_URL")),
-    hasServiceRole: Boolean(await readEnv("SUPABASE_SERVICE_ROLE_KEY")),
-    supabaseNames: all.filter((name) => name.toUpperCase().includes("SUPABASE")),
+    hasUrl: Boolean(process.env["SUPABASE_URL"]),
+    hasPublishable: Boolean(process.env["SUPABASE_PUBLISHABLE_KEY"]),
+    hasServiceRole: Boolean(process.env["SUPABASE_SERVICE_ROLE_KEY"]),
+    supabaseNames: names.filter((name) => name.toUpperCase().includes("SUPABASE")),
+    totalNames: names.length,
   };
 }
