@@ -90,3 +90,46 @@
   }
   html.dark .tw-track-map .tw-track-card { background: rgba(255,255,255,.06); }
 }
+
+
+/* Classic Luxury palette on the customer mobile experience. */
+@media (max-width:639px){
+ html:not(.dark) .customer-dashboard{
+  background:
+   radial-gradient(115% 58% at 92% 0%,rgba(184,151,99,.18),transparent 62%),
+   radial-gradient(105% 60% at 0% 100%,rgba(186,174,151,.18),transparent 62%),
+   linear-gradient(180deg,#f5f2eb 0%,#eeeae1 58%,#e9e4d9 100%)!important;
+ }
+ html.dark .customer-dashboard{
+  background:
+   radial-gradient(115% 58% at 92% 0%,rgba(177,143,91,.18),transparent 62%),
+   radial-gradient(105% 60% at 0% 100%,rgba(110,94,68,.12),transparent 62%),
+   linear-gradient(180deg,#171613 0%,#201e19 58%,#151411 100%)!important;
+ }
+ html:root:root .customer-dashboard header.app-topbar-glass{background:transparent!important}
+ html:root:root .customer-dashboard .tw-top-circle{
+  background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(211,194,162,.66) 58%,rgba(183,157,116,.46))!important;
+  border:1px solid rgba(166,137,91,.24)!important;
+  color:#55452d!important;
+ }
+ html.dark:root:root .customer-dashboard .tw-top-circle{
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(183,151,98,.17) 58%,rgba(100,82,55,.2))!important;
+  border-color:rgba(201,176,130,.22)!important;color:#ead9b9!important;
+ }
+ .customer-dashboard .tapwash-nfc-card .tw-card-face{
+  background:
+   radial-gradient(120% 90% at 85% 0%,rgba(183,151,98,.28),transparent 55%),
+   radial-gradient(80% 70% at 5% 100%,rgba(128,107,73,.16),transparent 60%),
+   linear-gradient(145deg,#24221e,#11110f 65%,#090908)!important;
+  border:1px solid rgba(201,176,130,.38)!important;
+  box-shadow:0 14px 34px rgba(10,9,7,.4),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ }
+ .customer-dashboard .tapwash-nfc-card .tw-card-face p{color:#f7f0e3!important}
+ .customer-dashboard .tapwash-nfc-card .tw-card-face p.text-muted-foreground,
+ .customer-dashboard .tapwash-nfc-card .tw-card-face svg{color:#d0b98f!important}
+ .customer-dashboard .tapwash-nfc-card .tw-card-face img{filter:none}
+ .tw-track-map .tw-track-sheet{background:rgba(245,242,234,.99)!important}
+ html.dark .tw-track-map .tw-track-sheet{background:#1b1915!important}
+ .tw-track-map .tw-track-card{background:#fffdf8!important;border:1px solid rgba(166,137,91,.16)}
+ html.dark .tw-track-map .tw-track-card{background:rgba(255,255,255,.055)!important;border-color:rgba(201,176,130,.15)}
+}
