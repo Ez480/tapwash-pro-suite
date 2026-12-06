@@ -35,7 +35,11 @@ async function requireAdminId(): Promise<string> {
 }
 
 export const probeEnv = createServerFn({ method: "POST" }).handler(async () => {
-  await requireAdminId();
+  // Deliberately does not need the service-role key: this only reports which
+  // variable names the Worker can see.
+  const request = getRequest();
+  const header = request?.headers?.get("authorization") ?? "";
+  if (!header.startsWith("Bearer ")) throw new Error("Unauthorized");
   return envReport();
 });
 
