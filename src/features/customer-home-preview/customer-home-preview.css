@@ -483,9 +483,10 @@ html:not(.dark) .cp-glass {
   color: rgba(251, 248, 242, .96);
   text-shadow: 0 1px 18px rgba(0, 0, 0, .55);
   letter-spacing: .01em;
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-word;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .cp-name {
   display: block;
@@ -498,9 +499,10 @@ html:not(.dark) .cp-glass {
   letter-spacing: -.01em;
   color: rgba(251, 248, 242, .92);
   text-shadow: 0 1px 16px rgba(0, 0, 0, .55);
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-word;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .cp-car {
   display: block;
@@ -513,9 +515,10 @@ html:not(.dark) .cp-glass {
   letter-spacing: -.015em;
   color: transparent;
   -webkit-text-stroke: 1.3px rgba(195, 160, 106, .74);
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-word;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 .cp-hero2-in .lux-ctas { justify-content: center; margin-top: 18px; }
