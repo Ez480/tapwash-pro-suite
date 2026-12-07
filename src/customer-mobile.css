@@ -90,3 +90,275 @@
   }
   html.dark .tw-track-map .tw-track-card { background: rgba(255,255,255,.06); }
 }
+
+
+/* Customer cinematic membership experience. */
+.customer-dashboard header.app-topbar-glass {
+  position: absolute !important;
+  inset: 0 0 auto !important;
+  z-index: 60 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.customer-dashboard header.app-topbar-glass > div {
+  background: linear-gradient(180deg, rgba(3,8,18,.58), transparent) !important;
+}
+.customer-dashboard .customer-hero-stack {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.customer-dashboard .customer-cinematic-hero {
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  overflow: hidden;
+  background: #050b16;
+}
+.customer-dashboard .customer-hero-media {
+  position: relative;
+  height: clamp(390px, 48vw, 610px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 75% 25%, rgba(26,105,210,.32), transparent 46%),
+    linear-gradient(125deg,#07101f,#030711 72%);
+}
+.customer-dashboard .customer-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  opacity: 0;
+  transform: scale(1.035);
+  transition: opacity 1.15s ease, transform 6s ease;
+}
+.customer-dashboard .customer-hero-image.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+.customer-dashboard .customer-hero-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 72% 30%, rgba(19,105,225,.34), transparent 42%),
+    linear-gradient(115deg,rgba(2,7,16,.45),rgba(4,13,28,.82)),
+    url('/icons/tapwash-logo.svg') center 58% / min(38vw,260px) no-repeat,
+    linear-gradient(135deg,#07101f,#030711);
+}
+.customer-dashboard .customer-hero-fallback-mark {
+  position: absolute;
+  inset-inline-start: 7%;
+  bottom: 20%;
+  color: rgba(255,255,255,.08);
+  font-size: clamp(44px,8vw,100px);
+  font-weight: 900;
+  letter-spacing: -.06em;
+}
+.customer-dashboard .customer-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,rgba(2,7,16,.58) 0%,rgba(2,7,16,.08) 34%,rgba(2,7,16,.08) 57%,rgba(2,7,16,.88) 100%),
+    linear-gradient(90deg,rgba(2,7,16,.54),transparent 62%);
+  pointer-events: none;
+}
+.customer-dashboard .customer-hero-welcome {
+  position: absolute;
+  z-index: 2;
+  top: clamp(112px,14vw,180px);
+  inset-inline: clamp(22px,7vw,100px);
+  max-width: 620px;
+  color: #fff;
+  text-align: start;
+  text-shadow: 0 3px 24px rgba(0,0,0,.52);
+}
+.customer-dashboard .customer-hero-welcome p {
+  margin: 0 0 8px;
+  color: rgba(224,237,255,.74);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+.customer-dashboard .customer-hero-welcome h1 {
+  margin: 0;
+  font-size: clamp(26px,4vw,48px);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.customer-dashboard .customer-hero-vehicle {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 24px;
+  bottom: 34px;
+  display: flex;
+  justify-content: center;
+  color: #d9b77d;
+  text-align: center;
+  font-size: clamp(15px,2.2vw,23px);
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-shadow: 0 2px 18px rgba(0,0,0,.8);
+}
+.customer-dashboard .customer-hero-vehicle span {
+  display: block;
+  width: 100%;
+  max-width: 1100px;
+  padding: 0 18px 12px;
+  border-bottom: 1px solid rgba(220,184,123,.42);
+}
+.customer-dashboard .customer-hero-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 86px;
+  inset-inline: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.customer-dashboard .customer-hero-controls > button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.26);
+  border-radius: 50%;
+  background: rgba(5,12,24,.38);
+  color: white;
+  backdrop-filter: blur(12px);
+}
+.customer-dashboard .customer-hero-controls svg { width: 15px; height: 15px; }
+.customer-dashboard .customer-hero-dots { display: flex; align-items: center; gap: 7px; }
+.customer-dashboard .customer-hero-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255,255,255,.46);
+}
+.customer-dashboard .customer-hero-dots button[aria-current="true"] {
+  width: 22px;
+  background: #d9b77d;
+}
+.customer-dashboard .tapwash-nfc-card {
+  z-index: 4;
+  width: min(100% - 32px, 650px);
+  max-width: 650px !important;
+  margin: -126px auto 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 30px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.customer-dashboard .tapwash-nfc-card > .relative {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.customer-dashboard .tapwash-nfc-card .tw-card-face {
+  min-height: 245px;
+  aspect-ratio: 1.72 / 1;
+  overflow: hidden;
+  border: 1px solid rgba(108,181,255,.64) !important;
+  border-radius: 26px !important;
+  padding: clamp(17px,3vw,26px) !important;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(20,126,255,.32),transparent 45%),
+    radial-gradient(ellipse at 5% 100%,rgba(15,91,190,.18),transparent 52%),
+    linear-gradient(135deg,rgba(7,16,31,.97),rgba(7,21,43,.93) 58%,rgba(4,12,27,.98)) !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.42),0 0 26px rgba(26,132,255,.18),inset 0 1px 0 rgba(255,255,255,.16) !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+}
+.customer-dashboard .tapwash-nfc-card .tw-card-face::before {
+  content: "";
+  position: absolute;
+  inset: 30% -8% -18%;
+  pointer-events: none;
+  opacity: .54;
+  background: repeating-linear-gradient(158deg,transparent 0 13px,rgba(42,153,255,.24) 14px,transparent 15px 21px);
+  mask-image: linear-gradient(90deg,transparent,#000 25%,#000 85%,transparent);
+}
+.customer-dashboard .tapwash-nfc-card .tw-card-face > * { position: relative; z-index: 1; }
+.customer-dashboard .tapwash-nfc-card .tw-card-face p { color: #f3f7ff !important; }
+.customer-dashboard .tapwash-nfc-card .tw-card-face p.text-muted-foreground { color: #9eb4d4 !important; }
+.customer-dashboard .tapwash-nfc-card .tw-card-face svg { color: #8dc9ff !important; }
+.customer-dashboard .tapwash-nfc-card .tw-card-face img { filter: drop-shadow(0 0 10px rgba(32,155,255,.35)); }
+.customer-dashboard .tapwash-nfc-card .tw-card-face .rounded-full {
+  box-shadow: 0 0 18px rgba(29,139,255,.25);
+}
+.customer-dashboard .tapwash-nfc-card a[href*="nfc-reorder"] {
+  min-height: 56px !important;
+  margin-top: 14px !important;
+  border: 1px solid rgba(255,226,177,.9) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(105deg,#b98b4f,#f1d29a 48%,#bd9256) !important;
+  color: #17120b !important;
+  box-shadow: 0 8px 28px rgba(197,151,83,.23),inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.customer-dashboard .tw-tabbar {
+  border: 1px solid rgba(104,174,255,.32) !important;
+  background: rgba(4,10,20,.72) !important;
+  box-shadow: 0 12px 42px rgba(0,0,0,.42),0 0 24px rgba(22,116,225,.12) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%) !important;
+}
+.customer-dashboard .tw-tabbar .it.on {
+  color: #fff !important;
+  background: linear-gradient(135deg,#1478ed,#18b9f4) !important;
+  box-shadow: 0 0 24px rgba(30,144,255,.42) !important;
+}
+@media (max-width: 639px) {
+  .customer-dashboard header.app-topbar-glass > div {
+    min-height: 0 !important;
+    padding-top: max(8px,env(safe-area-inset-top,0px)) !important;
+  }
+  .customer-dashboard .customer-hero-media { height: 510px; }
+  .customer-dashboard .customer-hero-image { object-position: center 48%; }
+  .customer-dashboard .customer-hero-welcome {
+    top: 128px;
+    inset-inline: 24px;
+    max-width: 78%;
+  }
+  .customer-dashboard .customer-hero-welcome h1 { font-size: clamp(25px,7vw,34px); }
+  .customer-dashboard .customer-hero-vehicle {
+    bottom: 43px;
+    font-size: 14px;
+    letter-spacing: .08em;
+  }
+  .customer-dashboard .customer-hero-controls { bottom: 83px; }
+  .customer-dashboard .tapwash-nfc-card {
+    width: calc(100% - 28px);
+    margin-top: -108px !important;
+  }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face {
+    min-height: 210px;
+    aspect-ratio: 1.42 / 1;
+    padding: 16px !important;
+  }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face > div:first-child img { width: 38px; height: 38px; }
+  .customer-dashboard .tapwash-nfc-card .tw-card-face > p { font-size: 16px; }
+  .customer-dashboard .tw-tabbar {
+    left: 18px !important;
+    right: 18px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom,0px)) !important;
+    height: 58px !important;
+    padding-inline: 8px !important;
+    border-radius: 22px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-dashboard .customer-hero-image { transition: none !important; transform: none !important; }
+}
