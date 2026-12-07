@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
-import { ChevronRight, Droplets, Facebook, Instagram, Mail, MessageCircle, Tag } from "lucide-react";
+import { ChevronRight, Droplets, Tag } from "lucide-react";
 
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { useI18n } from "@/lib/i18n";
@@ -42,7 +42,6 @@ function Home() {
   const { data: offers } = useOffers();
   const { data: siteSettings } = useSettings();
   const footAddress = pick(siteSettings?.address_en ?? "", siteSettings?.address_ar ?? "");
-  const footWaDigits = String(siteSettings?.whatsapp || siteSettings?.phone || "").replace(/\D/g, "");
 
   const active = (packages ?? []).filter((p) => p.status === "active").slice(0, 3);
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -198,12 +197,6 @@ function Home() {
               {siteSettings?.phone ? <a href={`tel:${siteSettings.phone}`} dir="ltr">{siteSettings.phone}</a> : <span className="lux-foot-missing">{pick("Phone not set", "رقم الهاتف غير مضبوط")}</span>}
               {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} dir="ltr">{siteSettings.email}</a> : null}
               {footAddress ? <span>{footAddress}</span> : <span className="lux-foot-missing">{pick("Address not set", "العنوان غير مضبوط")}</span>}
-              <div className="lux-foot-social">
-                {footWaDigits ? <a href={`https://wa.me/${footWaDigits}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.facebook_url ? <a href={siteSettings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><Facebook size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.instagram_url ? <a href={siteSettings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} aria-label="Gmail" title="Gmail"><Mail size={16} strokeWidth={2} /></a> : null}
-              </div>
             </div>
             <div className="lux-foot-col">
               <p className="lux-foot-h">{pick("Explore", "تصفح")}</p>
