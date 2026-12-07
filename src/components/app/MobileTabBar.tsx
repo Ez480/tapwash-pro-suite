@@ -17,7 +17,8 @@ const css = [
   "  html body .tw-tabbar{background:rgba(189,189,189,.675)!important}",
   "  html.dark body .tw-tabbar{background:rgba(21,23,26,.688)!important}",
   "  .tw-tabbar .it svg{width:26px;height:26px;stroke-width:1.8}",
-  "  .tw-tabbar .it.on{width:46px;height:46px;color:#fff;background:linear-gradient(135deg,#2563eb,#0ea5e9);box-shadow:0 12px 24px -10px rgba(37,99,235,.65)}",
+  "  .tw-tabbar .it.on{width:46px;height:46px;color:#141008;background:linear-gradient(135deg,#d9bd8d,#c3a06a);box-shadow:0 12px 24px -10px rgba(195,160,106,.6)}",
+  "  html:not(.dark) .tw-tabbar .it.on{color:#fff8ee;background:linear-gradient(135deg,#8a6630,#6d4f22);box-shadow:0 12px 24px -10px rgba(138,102,48,.55)}",
   "  .tw-tabbar .it.on svg{width:26px;height:26px;stroke-width:2}",
   "}",
   ""
