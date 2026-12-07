@@ -282,8 +282,7 @@ export function CustomerHomePreview() {
         <>
           <HeroShell paint={paint} body={body} name={name}>
             <p className="cp-hi" title={name}>أهلاً بعودتك، <b>{name}</b></p>
-            <h1 className="cp-car" dir="auto">{heroModel ?? "لسه مفيش عربية مسجلة"}</h1>
-            {sample && <span className="cp-chip cp-chip-photo">بيانات تجريبية للعرض فقط</span>}
+            {heroModel ? <h1 className="cp-car" dir="auto">{heroModel}</h1> : null}
           </HeroShell>
 
           <div className="cp-float-card">
@@ -297,7 +296,6 @@ export function CustomerHomePreview() {
       {screen === "track" && (
         <>
           <HeroShell paint={paint} body={body} name={name}>
-            {sample && <span className="cp-chip cp-chip-photo">بيانات تجريبية للعرض فقط</span>}
             <p className="cp-hi">تتبع الطلب</p>
             <h1 className="cp-car" dir="auto">{orderNo ? `#${orderNo}` : "لا يوجد طلب"}</h1>
             <div className="lux-ctas">

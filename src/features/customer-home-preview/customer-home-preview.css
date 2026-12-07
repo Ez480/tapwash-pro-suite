@@ -355,13 +355,20 @@ html[dir="ltr"] .cp-hero-band .cp-ghost { left: 3%; right: auto; }
 html:not(.dark) .cp-hero-band .cp-ghost { -webkit-text-stroke: 1.2px rgba(143, 107, 49, .58); }
 
 /* ---- v3: blended top bar, shorter car band, floating NFC card ------------- */
-.cp-hero2 { position: relative; }
+.cp-hero2 {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+}
 .cp-hero2-media {
+  grid-row: 1;
+  grid-column: 1 / -1;
   --paint: #2b3a55;
   --lift: 1;
   --sat: .7;
   position: relative;
-  height: clamp(380px, 58vh, 560px);
+  height: clamp(320px, 48vh, 440px);
   overflow: hidden;
   isolation: isolate;
   /* the photo dissolves into the page: no seam in either theme */
@@ -410,11 +417,11 @@ html:not(.dark)[dir] .cp-hero2 .cp-ghost2 { -webkit-text-stroke: 1.2px rgba(206,
 
 /* top bar: floats on the photo, no background panel, no divider */
 .cp-topbar {
-  position: absolute;
+  position: relative;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: start;
   z-index: 6;
-  top: 0;
-  left: 0;
-  right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -429,18 +436,12 @@ html:not(.dark)[dir] .cp-hero2 .cp-ghost2 { -webkit-text-stroke: 1.2px rgba(206,
   display: grid;
   place-items: center;
   color: #f6f2e9;
-  border: 1px solid rgba(255, 255, 255, .10);
-  background: rgba(10, 13, 19, .22);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  transition: border-color .18s ease, background .18s ease;
+  border: 0;
+  background: none;
+  transition: opacity .18s ease;
 }
-.cp-glass:hover { border-color: var(--gold); }
-html:not(.dark) .cp-glass {
-  color: #14181f;
-  border-color: rgba(18, 22, 30, .08);
-  background: rgba(255, 255, 255, .40);
-}
+.cp-glass:hover { opacity: .72; }
+html:not(.dark) .cp-glass { color: #14181f; }
 .cp-glass-logo img { width: 22px; height: 22px; display: block; }
 .cp-ava span {
   font-family: Outfit, Sora, sans-serif;
@@ -451,18 +452,18 @@ html:not(.dark) .cp-glass {
 
 /* welcome line + current car name, above the floating card */
 .cp-hero2-in {
-  position: absolute;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: end;
+  position: relative;
   z-index: 5;
-  left: 0;
-  right: 0;
-  bottom: 104px;
-  padding: 0 var(--pad);
-  text-align: center;
+  padding: 0 var(--pad) 106px;
+  text-align: start;
 }
 .cp-chip-photo { margin-top: 14px; margin-bottom: 0; color: #f3ead8; border-color: rgba(195, 160, 106, .55); }
 .cp-hi {
-  margin: 0 auto;
-  max-width: 92%;
+  margin: 0;
+  max-width: 100%;
   font-size: 12.5px;
   letter-spacing: .01em;
   color: rgba(246, 242, 233, .78);
@@ -474,26 +475,29 @@ html:not(.dark) .cp-glass {
 .cp-car {
   display: block;
   width: 100%;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-family: Outfit, Sora, sans-serif;
-  font-weight: 300;
-  font-size: clamp(27px, 3.4vw, 46px);
-  line-height: 1.06;
-  letter-spacing: -.02em;
-  color: #fbf8f2;
-  text-shadow: 0 2px 22px rgba(0, 0, 0, .38);
+  font-weight: 600;
+  font-size: clamp(30px, 8.4vw, 40px);
+  line-height: 1;
+  letter-spacing: -.015em;
+  color: transparent;
+  -webkit-text-stroke: 1.3px rgba(195, 160, 106, .74);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 .cp-hero2-in .lux-ctas { justify-content: center; margin-top: 18px; }
 
 /* the NFC card floats over the seam between the photo and the page */
 .cp-float-card {
+  grid-row: 2;
+  grid-column: 1 / -1;
   position: relative;
   z-index: 7;
   width: min(440px, calc(100% - 2 * var(--pad)));
-  margin: -86px auto 0;
+  margin: -78px auto 26px;
 }
 .cp-float-card .tapwash-nfc-card {
   margin: 0 !important;
@@ -512,16 +516,16 @@ html:not(.dark) .cp-glass {
   padding: 0 !important;
 }
 .cp-float-card .tw-card-face {
-  background: linear-gradient(150deg, #0b0b0c 0%, #050506 55%, #0a0a0b 100%) !important;
-  border: 1px solid rgba(195, 160, 106, .62) !important;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(56, 150, 255, .55), transparent 55%),
+    radial-gradient(80% 70% at 5% 100%, rgba(120, 200, 255, .25), transparent 60%),
+    linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
+  border: 1px solid rgba(120, 180, 255, .35) !important;
   box-shadow: none !important;
-}
-html:not(.dark) .cp-float-card .tw-card-face {
-  border-color: rgba(195, 160, 106, .72) !important;
 }
 .cp-float-card .tw-card-face p { color: #fff !important; }
 .cp-float-card .tw-card-face p.text-muted-foreground,
-.cp-float-card .tw-card-face svg { color: #c3a06a !important; }
+.cp-float-card .tw-card-face svg { color: #9fb8e8 !important; }
 .cp-float-card .tw-card-face img { filter: brightness(1.4) saturate(1.2); }
 
 /* what sits under the card: one line of fact, the two actions, the preview control */
@@ -539,12 +543,11 @@ html:not(.dark) .cp-float-card .tw-card-face {
 .cp .tw-tabbar { border-color: var(--card-bd); }
 
 @media (max-width: 820px) {
-  .cp-hero2-media { height: clamp(340px, 54vh, 480px); }
+  .cp-hero2-media { height: clamp(300px, 46vh, 400px); }
   html[dir] .cp-hero2 .cp-ghost2 { top: 22%; font-size: clamp(26px, 8.4vw, 40px); left: 6%; right: 6%; text-align: center; letter-spacing: -.015em; }
   .cp-topbar { padding: 22px var(--pad) 0; }
   .cp-glass { width: 38px; height: 38px; }
-  .cp-hero2-in { bottom: 96px; }
-  .cp-car { font-size: clamp(24px, 7.4vw, 34px); }
+  .cp-car { font-size: clamp(28px, 8.2vw, 38px); }
   .cp-float-card { width: calc(100% - 2 * var(--pad)); margin-top: -78px; }
   .cp-after { padding: 20px var(--pad) 120px; }
 }
@@ -553,3 +556,33 @@ html:not(.dark) .cp-float-card .tw-card-face {
 .cp-after .cp-pick { max-width: 460px; }
 .cp-after .cp-pick-row select { font-size: 11.5px; padding: 9px 14px; }
 .cp-after .cp-pick-label { text-align: center; margin-bottom: 8px; }
+
+/* desktop composition: greeting and car name at the start, the card at the end hanging over
+   the photo's bottom edge, the page ending just under the card - no centred phone column */
+@media (min-width: 821px) {
+  .cp-hero2 {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+  .cp-hero2-media { height: clamp(320px, 48vh, 460px); }
+  .cp-hero2-in {
+    grid-column: 1;
+    align-self: end;
+    padding: 0 var(--pad) 46px;
+  }
+  .cp-hi { font-size: 13.5px; }
+  .cp-car { font-size: clamp(34px, 3.4vw, 52px); margin-top: 10px; }
+  .cp-float-card {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    width: 460px;
+    align-self: end;
+    margin-block: 0 56px;
+    margin-inline-start: 0;
+    margin-inline-end: var(--pad);
+    justify-self: end;
+  }
+  .cp-topbar { padding: 26px var(--pad) 0; }
+}
