@@ -547,3 +547,43 @@ html:root:root .customer-dashboard .tapwash-nfc-card {
     bottom: 148px !important;
   }
 }
+
+/* Car word belongs in the header block under the name, and the card sits fully
+   below the hero instead of riding over it. */
+.customer-dashboard .customer-hero-vehicle {
+  top: calc(clamp(128px, 15vw, 194px) + 54px) !important;
+  bottom: auto !important;
+  inset-inline: 24px !important;
+  justify-content: flex-start !important;
+}
+.customer-dashboard .tapwash-nfc-card {
+  margin: 18px auto 0 !important;
+}
+@media (max-width: 639px) {
+  .customer-dashboard .customer-hero-vehicle {
+    top: 199px !important;
+    bottom: auto !important;
+    inset-inline: 24px !important;
+  }
+  .customer-dashboard .tapwash-nfc-card {
+    margin-top: 18px !important;
+  }
+}
+
+/* Car word: keep it over the hero, centred, where it always sat (40px above
+   where the card used to start). The card now sits below the hero, so the word
+   is no longer covered by it. */
+.customer-dashboard .customer-hero-vehicle {
+  top: auto !important;
+  bottom: 40px !important;
+  inset-inline: 24px !important;
+  justify-content: center !important;
+}
+@media (max-width: 639px) {
+  .customer-dashboard .customer-hero-vehicle {
+    top: auto !important;
+    bottom: 40px !important;
+    inset-inline: 24px !important;
+    justify-content: center !important;
+  }
+}
