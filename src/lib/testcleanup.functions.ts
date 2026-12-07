@@ -2,8 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 
-import { envReport, getAdminClient } from "@/lib/admin-client.server";
-
 // TEMPORARY: removes the throwaway accounts created while testing the stored
 // signup credentials. Only admin-role accounts may call it, and it only ever
 // touches auth users whose email carries the +tapwashcredtest test tag.
@@ -24,7 +22,10 @@ async function requireAdminId(): Promise<string> {
   });
   const { data, error } = await anon.auth.getUser(token);
   if (error || !data?.user?.id) throw new Error("Unauthorized");
-  const { data: roleRow } = await getAdminClient()
+
+  const { getAdminClient } = await import("@/lib/admin-client.server");
+  const admin = await getAdminClient();
+  const { data: roleRow } = await admin
     .from("user_roles")
     .select("user_id")
     .eq("user_id", data.user.id)
@@ -40,12 +41,14 @@ export const probeEnv = createServerFn({ method: "POST" }).handler(async () => {
   const request = getRequest();
   const header = request?.headers?.get("authorization") ?? "";
   if (!header.startsWith("Bearer ")) throw new Error("Unauthorized");
+  const { envReport } = await import("@/lib/admin-client.server");
   return envReport();
 });
 
 export const deleteTestAccounts = createServerFn({ method: "POST" }).handler(async () => {
   await requireAdminId();
-  const admin = getAdminClient();
+  const { getAdminClient } = await import("@/lib/admin-client.server");
+  const admin = await getAdminClient();
 
   const removed: { email: string; id: string }[] = [];
   for (let page = 1; page <= 10; page += 1) {
