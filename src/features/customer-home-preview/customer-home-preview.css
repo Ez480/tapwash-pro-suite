@@ -677,7 +677,7 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   letter-spacing: -0.015em;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.1px var(--ghost, rgba(195, 160, 106, .2));
+  -webkit-text-stroke: 1.3px rgba(217, 189, 141, .5);
   opacity: 1;
   text-shadow: none;
 }
@@ -685,7 +685,7 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   font-style: normal;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.1px var(--ghost, rgba(195, 160, 106, .2));
+  -webkit-text-stroke: 1.3px rgba(217, 189, 141, .5);
 }
 /* the home accent word carries a rule under it; the car name keeps the word, not the rule */
 .cp-hero2-in .cp-fitbox .cp-car em::after { content: none; display: none; }
