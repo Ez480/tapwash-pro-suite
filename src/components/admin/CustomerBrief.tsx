@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { solidDialogStyle } from "@/components/admin/solidDialog";
-import { getCustomerCredential } from "@/lib/credentials.functions";
 import { useI18n } from "@/lib/i18n";
 
 type Row = any;
@@ -18,7 +16,6 @@ const CLOSED = ["completed", "done", "finished", "cancelled", "canceled"];
 
 export function CustomerBriefDialog({ customer, onClose }: { customer: Row | null; onClose: () => void }) {
   const { pick, fmtDate } = useI18n();
-  const loadCredential = useServerFn(getCustomerCredential) as unknown as (opts: { data: { userId: string } }) => Promise<{ credential: Credential | null }>;
   const [brief, setBrief] = useState<Brief | null>(null);
   const [loading, setLoading] = useState(false);
   const [credential, setCredential] = useState<Credential | null>(null);
@@ -57,8 +54,10 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
     setCredLoading(true);
     void (async () => {
       try {
-        const result = await loadCredential({ data: { userId: id } });
-        if (alive) setCredential(result?.credential ?? null);
+        const { data, error } = await (supabase as any).rpc("admin_get_customer_credential", { p_user_id: id });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (alive) setCredential(row ? { email: row.email ?? null, password: String(row.password ?? ""), created_at: String(row.created_at ?? "") } : null);
       } catch (error) {
         // Say that the read failed instead of claiming nothing is stored.
         if (alive) setCredError(String((error as Error)?.message ?? error) || "Failed to load the password");
@@ -67,7 +66,7 @@ export function CustomerBriefDialog({ customer, onClose }: { customer: Row | nul
       }
     })();
     return () => { alive = false; };
-  }, [id, loadCredential]);
+  }, [id]);
 
   const copyPassword = async () => {
     if (!credential?.password) return;
