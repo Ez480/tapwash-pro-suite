@@ -2,8 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 
-import { getAdminClient } from "@/lib/admin-client.server";
-
 // Plaintext signup passwords, stored on purpose at the owner's instruction.
 // Only this file reads or writes them. The password is never logged, never
 // returned to the browser except to an authenticated admin, and never sent
@@ -58,7 +56,8 @@ async function requireUserId(): Promise<string> {
 }
 
 async function findUserIdByEmail(email: string): Promise<string> {
-  const admin = getAdminClient();
+  const { getAdminClient } = await import("@/lib/admin-client.server");
+  const admin = await getAdminClient();
   const { data: profile } = await (admin as any)
     .from("profiles")
     .select("id")
@@ -104,7 +103,10 @@ export const saveSignupCredential = createServerFn({ method: "POST" }).handler(
     }
     if (!userId) return { stored: false, reason: "no_user" };
 
-    const { error } = await (getAdminClient() as any)
+    const { getAdminClient } = await import("@/lib/admin-client.server");
+    const admin = await getAdminClient();
+
+    const { error } = await (admin as any)
       .from("customer_credentials")
       .upsert({ user_id: userId, email, password }, { onConflict: "user_id" });
 
@@ -125,7 +127,8 @@ export const getCustomerCredential = createServerFn({ method: "POST" }).handler(
     if (!targetId) throw new Error("A customer is required");
 
     const callerId = await requireUserId();
-    const admin = getAdminClient();
+    const { getAdminClient } = await import("@/lib/admin-client.server");
+    const admin = await getAdminClient();
 
     const { data: roleRow, error: roleError } = await admin
       .from("user_roles")
