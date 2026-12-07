@@ -467,7 +467,7 @@ html:not(.dark) .cp-glass {
   align-self: start;
   position: relative;
   z-index: 5;
-  padding: 104px var(--pad) 0;
+  padding: 72px var(--pad) 0;
   text-align: start;
 }
 .cp-chip-photo { margin-top: 14px; margin-bottom: 0; color: #f3ead8; border-color: rgba(195, 160, 106, .55); }
@@ -602,7 +602,9 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   .cp-hero2-in {
     grid-column: 1;
     align-self: start;
-    padding: 120px var(--pad) 0;
+    padding: 96px var(--pad) 0;
+    width: min(calc(460px + 2 * var(--pad)), 100%);
+    justify-self: start;
   }
   .cp-hi { font-size: clamp(40px, 4.6vw, 66px); }
   .cp-name { font-size: clamp(24px, 2.6vw, 38px); }
@@ -635,4 +637,45 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 .cp-float-card a[aria-label="Tap NFC TapWash"]:active {
   background: var(--gold-2) !important;
   color: var(--pill-ink) !important;
+}
+
+/* three lines, each fitted to the width of its box: one line, natural spacing, no gaps */
+.cp-hero2-in .cp-fitbox { display: block; width: 100%; }
+.cp-hero2-in .cp-fitbox .cp-hi,
+.cp-hero2-in .cp-fitbox .cp-name,
+.cp-hero2-in .cp-fitbox .cp-car {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: start;
+  font-family: Outfit, Sora, sans-serif;
+  letter-spacing: -.02em;
+}
+.cp-hero2-in .cp-fitbox .cp-hi {
+  font-weight: 300;
+  color: rgba(251, 248, 242, .96);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, .55);
+  line-height: 1.02;
+}
+.cp-hero2-in .cp-fitbox .cp-name {
+  font-weight: 600;
+  color: rgba(251, 248, 242, .92);
+  text-shadow: 0 1px 16px rgba(0, 0, 0, .55);
+  line-height: 1.04;
+  margin-top: 4px;
+}
+.cp-hero2-in .cp-fitbox .cp-car {
+  font-weight: 600;
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(195, 160, 106, .78);
+  line-height: 1.02;
+  margin-top: 34px;
+}
+html:not(.dark) .cp-hero2-in .cp-fitbox .cp-car { -webkit-text-stroke: 1.4px rgba(168, 130, 66, .85); }
+@media (min-width: 821px) {
+  .cp-hero2-in .cp-fitbox .cp-car { margin-top: 26px; }
 }

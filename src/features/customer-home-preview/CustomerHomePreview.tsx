@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Bell, Check, User, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
@@ -101,6 +101,33 @@ function HeroShell({ paint, body, avatar, card, children }: { paint: Paint | nul
       {card}
     </section>
   );
+}
+
+
+// One line, fitted to the width of its container: measure the text at 100px, then set the
+// font size that makes it exactly as wide as the box. Never wraps, never clips, any screen.
+function FitText({ text, className, dir, max = 140 }: { text: string; className: string; dir?: "auto" | "rtl" | "ltr"; max?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => {
+      const target = box.clientWidth;
+      if (!target) return;
+      el.style.fontSize = "100px";
+      const natural = el.scrollWidth;
+      if (!natural) return;
+      const size = Math.min(max, (100 * target) / natural);
+      el.style.fontSize = `${size}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    if (document.fonts?.ready) void document.fonts.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [text, max]);
+  return <span ref={ref} className={className} dir={dir}>{text}</span>;
 }
 
 function MapFrame({ live, label, sub }: { live: boolean; label: string; sub?: string }) {
@@ -293,9 +320,11 @@ export function CustomerHomePreview() {
               </div>
             )}
           >
-            <p className="cp-hi">أهلاً بعودتك</p>
-            {name ? <p className="cp-name" title={name}>{name}</p> : null}
-            {heroModel ? <h1 className="cp-car" dir="auto">{heroModel}</h1> : null}
+            <div className="cp-fitbox">
+              <FitText className="cp-hi" text="أهلاً بعودتك" max={120} />
+              {name ? <FitText className="cp-name" text={name} max={72} /> : null}
+              {heroModel ? <FitText className="cp-car" text={heroModel} dir="auto" max={96} /> : null}
+            </div>
           </HeroShell>
 
           <MobileTabBar forceActive={3} />
