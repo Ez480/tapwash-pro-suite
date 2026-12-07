@@ -121,7 +121,7 @@ export function CustomerDashboard() {
     <div className="cd-curtain sm:hidden" aria-hidden="true"><span className="b1" /><span className="b2" /><span className="b3" /><span className="b4" /></div>
     
     
-    <div className="customer-hero-stack lg:col-span-5"><CustomerHero name={profile?.full_name || user?.email} carId={sub?.car_id || cards?.[0]?.car_id} /><CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} /></div>
+    <div className="customer-hero-stack lg:col-span-5"><CustomerHero name={profile?.full_name || user?.email} customerId={user?.id} carId={sub?.car_id || cards?.[0]?.car_id} /><CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} /></div>
     <div className="lg:col-span-3">
     {sub && !pendingSub && <MembershipGlassCard sub={sub} total={total} remaining={remaining} used={used} statusLabel={statusLabel} pick={pick} t={t} />}
     {(pendingSub || (pendingRequest && !sub)) ? <RequestTracker title={pick("Confirmation stages", "مراحل تأكيد طلبك")} stageIndex={requestStageIndex} stages={activationStages} pick={pick} /> : null}
