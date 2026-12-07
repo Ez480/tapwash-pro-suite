@@ -668,16 +668,24 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 .cp-hero2-in .cp-fitbox .cp-car {
   margin-top: 40px;
   font-size: 40px;
-  /* the face the home page's gold word actually renders in (measured, not assumed) */
-  font-family: "IBM Plex Sans Arabic", "DejaVu Sans", Outfit, Sora, sans-serif;
-  font-weight: 700;
+  /* copied from the home page's .lux-ghost word (measured on the live DOM):
+     stroke-only gold, transparent fill, no element opacity */
+  font-family: Outfit, Sora, sans-serif;
+  font-weight: 600;
   font-style: normal;
   line-height: 1.2;
-  letter-spacing: -0.28px;
-  color: var(--ink);
+  letter-spacing: -0.015em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.1px var(--ghost, rgba(195, 160, 106, .2));
   opacity: 1;
-  -webkit-text-stroke: 0;
   text-shadow: none;
+}
+.cp-hero2-in .cp-fitbox .cp-car em {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.1px var(--ghost, rgba(195, 160, 106, .2));
 }
 /* the home accent word carries a rule under it; the car name keeps the word, not the rule */
 .cp-hero2-in .cp-fitbox .cp-car em::after { content: none; display: none; }
