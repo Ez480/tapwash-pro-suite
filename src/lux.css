@@ -884,3 +884,8 @@ html:root:root:root body [role="dialog"].public-menu-glass .tw-menu-share {
 @media (max-width: 820px) {
   .lux .lux-foot-cols { grid-template-columns: 1fr; gap: 18px; }
 }
+
+/* footer contact icons */
+.lux .lux-foot-social { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.lux .lux-foot-social a { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); transition: color .15s ease, border-color .15s ease; }
+.lux .lux-foot-social a:hover { color: var(--gold); border-color: var(--rule-gold); }
