@@ -175,6 +175,19 @@ function Footer() {
   );
 }
 
+// Preview-only picker: the deterministic model -> body -> image mapping the real form would need.
+const PICKER: { brand: string; models: { name: string; body: Body }[] }[] = [
+  { brand: "مرسيدس", models: [{ name: "GLE 450", body: "suv" }, { name: "C 200", body: "sedan" }, { name: "CLE 300", body: "coupe" }] },
+  { brand: "تويوتا", models: [{ name: "RAV4", body: "suv" }, { name: "Corolla", body: "sedan" }] },
+  { brand: "فيراري", models: [{ name: "Roma", body: "coupe" }] },
+  { brand: "بورش", models: [{ name: "911", body: "coupe" }, { name: "Cayenne", body: "suv" }] },
+];
+const BODY_OPTIONS: { key: Body; label: string }[] = [
+  { key: "suv", label: "SUV" },
+  { key: "coupe", label: "كوبيه" },
+  { key: "sedan", label: "سيدان" },
+];
+
 export function CustomerHomePreview() {
   const params = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const [screen] = useState(() => params.get("screen") ?? "dashboard");
@@ -189,6 +202,9 @@ export function CustomerHomePreview() {
   const [contact, setContact] = useState<{ employee_name: string | null; employee_phone: string | null } | null>(null);
   const [nextWash, setNextWash] = useState<string | null>(null);
   const [car, setCar] = useState<{ brand: string | null; model: string | null; color: string | null } | null>(null);
+  const [pickBrand, setPickBrand] = useState("");
+  const [pickModel, setPickModel] = useState("");
+  const [pickBody, setPickBody] = useState<Body | "">("");
 
   useEffect(() => {
     if (!user?.id) return;
@@ -256,13 +272,18 @@ export function CustomerHomePreview() {
   const vehicle = viewOrder ? [viewOrder.car_brand, viewOrder.car_model, viewOrder.car_color].filter(Boolean).join(" · ") || null : null;
 
   // car theme: the order's own snapshot first, then the car saved on the customer profile
+  const pickerName = pickBrand && pickModel ? `${pickBrand} ${pickModel}` : null;
   const paintText = params.get("paint") ?? viewOrder?.car_color ?? car?.color ?? null;
   const modelText = params.get("model")
     ?? ([viewOrder?.car_brand ?? car?.brand, viewOrder?.car_model ?? car?.model].filter(Boolean).join(" ") || null);
   const paint = resolvePaint(paintText);
   const bodyParam = params.get("body");
-  const body: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
+  const storedBody: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
+  const body: Body = pickBody || storedBody;
   const heroVariant: "photo" | "atmos" = params.get("hero") === "atmos" ? "atmos" : "photo";
+  // the ghost word behind the hero: the car on file, else the picker, else the home page's own word
+  const ghostWord = pickerName ?? modelText ?? "رقيًا";
+  const heroModel = pickerName ?? modelText;
 
   return (
     <div className="lux cp" dir="rtl">
@@ -271,7 +292,8 @@ export function CustomerHomePreview() {
       {screen === "dashboard" && (
         <>
           <section className="lux-hero">
-            <HeroBand variant={heroVariant} paint={paint} body={body} model={modelText} />
+            <HeroBand variant={heroVariant} paint={paint} body={body} model={heroModel} />
+            <div className="lux-ghost" aria-hidden="true">{ghostWord}</div>
             <div className="lux-hero-in">
               <div className="lux-hero-type">
                 {sample && <span className="cp-chip">بيانات تجريبية للعرض فقط</span>}
@@ -287,6 +309,27 @@ export function CustomerHomePreview() {
                 <div className="lux-ctas">
                   <Link to="/packages" className="lux-pill">تجديد الباقة<ChevronRight aria-hidden="true" /></Link>
                   <a href="?screen=track" className="lux-ghost-btn">تتبع طلبك</a>
+                </div>
+                <div className="cp-pick">
+                  <span className="cp-pick-label">معاينة: اختيار العربية</span>
+                  <div className="cp-pick-row">
+                    <select value={pickBrand} onChange={(e) => { setPickBrand(e.target.value); setPickModel(""); }} aria-label="الماركة">
+                      <option value="">الماركة</option>
+                      {PICKER.map((b) => <option key={b.brand} value={b.brand}>{b.brand}</option>)}
+                    </select>
+                    <select value={pickModel} onChange={(e) => {
+                      setPickModel(e.target.value);
+                      const found = PICKER.find((b) => b.brand === pickBrand)?.models.find((m) => m.name === e.target.value);
+                      if (found) setPickBody(found.body);
+                    }} aria-label="الموديل" disabled={!pickBrand}>
+                      <option value="">الموديل</option>
+                      {(PICKER.find((b) => b.brand === pickBrand)?.models ?? []).map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
+                    </select>
+                    <select value={pickBody} onChange={(e) => setPickBody(e.target.value as Body)} aria-label="نوع الهيكل">
+                      <option value="">نوع الهيكل</option>
+                      {BODY_OPTIONS.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
