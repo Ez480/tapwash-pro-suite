@@ -3,7 +3,7 @@ import { ChevronRight, Droplets, Tag } from "lucide-react";
 
 import { LanguageToggle, ThemeToggle } from "@/components/site/Chrome";
 import { useI18n } from "@/lib/i18n";
-import { useOffers, usePackages } from "@/lib/data";
+import { useOffers, usePackages, useSettings } from "@/lib/data";
 import { useSession } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
 import { MobileMenuTab } from "@/components/site/MobileMenuTab";
@@ -40,6 +40,8 @@ function Home() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: packages } = usePackages();
   const { data: offers } = useOffers();
+  const { data: siteSettings } = useSettings();
+  const footAddress = pick(siteSettings?.address_en ?? "", siteSettings?.address_ar ?? "");
 
   const active = (packages ?? []).filter((p) => p.status === "active").slice(0, 3);
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -182,11 +184,33 @@ function Home() {
 
       <footer className="lux-foot">
         <div className="lux-foot-in">
-          <span className="lux-foot-brand">
-            <img src="/icons/tapwash-logo.svg" alt="" />
-            TapWash
-          </span>
-          <span>{t("lux_foot_tag")}</span>
+          <div className="lux-foot-cols">
+            <div className="lux-foot-col">
+              <span className="lux-foot-brand">
+                <img src="/icons/tapwash-logo.svg" alt="" />
+                TapWash
+              </span>
+              <span>{t("lux_foot_tag")}</span>
+            </div>
+            <div className="lux-foot-col">
+              <p className="lux-foot-h">{pick("Contact", "تواصل معنا")}</p>
+              {siteSettings?.phone ? <a href={`tel:${siteSettings.phone}`} dir="ltr">{siteSettings.phone}</a> : <span className="lux-foot-missing">{pick("Phone not set", "رقم الهاتف غير مضبوط")}</span>}
+              {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} dir="ltr">{siteSettings.email}</a> : <span className="lux-foot-missing">{pick("Email not set yet", "البريد الإلكتروني غير مضبوط بعد")}</span>}
+              {footAddress ? <span>{footAddress}</span> : <span className="lux-foot-missing">{pick("Address not set", "العنوان غير مضبوط")}</span>}
+            </div>
+            <div className="lux-foot-col">
+              <p className="lux-foot-h">{pick("Explore", "تصفح")}</p>
+              <Link to="/packages">{t("nav_packages")}</Link>
+              <Link to="/offers">{t("nav_offers")}</Link>
+              <Link to="/contact">{pick("Request an NFC card", "اطلب كارت NFC")}</Link>
+            </div>
+            <div className="lux-foot-col">
+              <p className="lux-foot-h">{pick("Legal", "قانوني")}</p>
+              <a href="/privacy">{pick("Privacy policy", "سياسة الخصوصية")}</a>
+              <a href="/terms">{pick("Terms of use", "شروط الاستخدام")}</a>
+            </div>
+          </div>
+          <div className="lux-foot-base"><span>© {new Date().getFullYear()} TapWash</span></div>
         </div>
       </footer>
     </div>

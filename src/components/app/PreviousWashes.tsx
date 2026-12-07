@@ -1,4 +1,4 @@
-import { Droplet, Repeat2, RotateCcw } from "lucide-react";
+import { Droplet, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -30,26 +30,39 @@ export function PreviousWashesTable<T extends Row>({ orders, onReorder }: { orde
 
 type CardRow = Row & { updated_at?: string | null };
 
+// One card per order, each with its own full-width "إعادة الطلب" button.
 export function PreviousWashesCards<T extends CardRow>({ orders, onReorder }: { orders: T[]; onReorder: (o: T) => void }) {
   const { pick, fmtMoney } = useI18n();
   const rows = [...orders].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   const stamp = (v: string) => `${formatDate(v)} · ${formatTime(v)}`;
-  return <div className="space-y-2.5">
+  return <div className="space-y-4">
     {rows.map((o) => {
       const start = o.scheduled_at || o.created_at;
-      const end = o.updated_at && new Date(o.updated_at).getTime() > new Date(start).getTime() ? o.updated_at : null;
-      return <div key={o.id} className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3.5 shadow-[0_12px_28px_-22px_rgba(2,8,20,.9)]">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Droplet className="size-5" /></span>
-        <div className="flex min-w-0 flex-1 flex-col items-start">
-          <p className="w-full truncate text-sm font-semibold text-foreground">{stamp(start)}</p>
-          <p className="w-full truncate text-sm text-muted-foreground">{fmtMoney(o.amount)}</p>
-          {end ? <p className="w-full truncate text-xs text-muted-foreground/80">{pick("Ended", "انتهى")}: {stamp(end)}</p> : null}
+      return <article key={o.id} className="rounded-3xl border border-border/70 bg-card/70 p-5 shadow-lg backdrop-blur-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-mono text-xs font-bold text-muted-foreground">{shortOrderId(o.id)}</p>
+            <p className="mt-2 truncate text-base font-bold text-foreground">{o.wash_type || pick("TapWash service", "خدمة TapWash")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{stamp(start)}</p>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+            <Droplet className="size-3.5" />{pick("Completed", "مكتملة")}
+          </span>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{pick("Completed", "مكتملة")}</span>
-          <button type="button" onClick={() => onReorder(o)} className="flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-2.5 py-1.5 text-[11.5px] font-semibold text-primary"><Repeat2 className="size-3.5" />{pick("Order again", "إعادة الطلب")}</button>
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-sm">
+          <div>
+            <p className="text-xs text-muted-foreground">{pick("Amount", "القيمة")}</p>
+            <p className="mt-1 font-semibold text-foreground">{fmtMoney(o.amount)}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">{pick("Payment", "الدفع")}</p>
+            <p className="mt-1 font-semibold text-foreground">{o.payment_status || "—"}</p>
+          </div>
         </div>
-      </div>;
+        <Button className="mt-4 w-full" onClick={() => onReorder(o)}>
+          <RotateCcw className="me-1.5 size-4" />{pick("Order again", "إعادة الطلب")}
+        </Button>
+      </article>;
     })}
   </div>;
 }
