@@ -531,3 +531,11 @@ html:root:root .customer-dashboard .tapwash-nfc-card {
   text-align: start !important;
   color: transparent !important;
 }
+
+/* Customer dashboard: keep the card's gold action button clear of the fixed
+   bottom bar on phones. Layout only, the bar and the button are untouched. */
+@media (max-width: 639px) {
+  .customer-dashboard {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
