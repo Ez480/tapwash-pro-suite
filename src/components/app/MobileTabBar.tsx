@@ -23,7 +23,7 @@ const css = [
   ""
 ].join("\n");
 
-export function MobileTabBar() {
+export function MobileTabBar({ forceActive }: { forceActive?: number } = {}) {
   const { pick } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
@@ -40,11 +40,12 @@ export function MobileTabBar() {
     { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
   ] as const;
 
-  const activeIndex = pathname.startsWith("/orders")
+  const autoIndex = pathname.startsWith("/orders")
     ? (String(hash).replace("#", "") === "previous" ? 2 : 1)
     : pathname === "/dashboard"
       ? 3
       : -1;
+  const activeIndex = forceActive ?? autoIndex;
 
   return <>
     <style>{css}</style>
