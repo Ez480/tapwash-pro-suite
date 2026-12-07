@@ -10,9 +10,9 @@ import { CustomerNfcGlassCard } from "@/components/app/CustomerNfcGlassCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { useMyCards, useMySubscription, useMyWashes, useProfile, useSettings } from "@/lib/data";
+import { type Body, type Paint, heroPhoto, paintVars, resolveBody, resolvePaint } from "./car-theme";
 
 const LOGO = "/icons/tapwash-logo.svg";
-const HERO = "/hero-home-option1.jpg";
 
 const stages = [
   { key: "pending", ar: "تم استلام طلبك", icon: Package },
@@ -64,6 +64,30 @@ function Row({ label, value }: { label: string; value: string | null }) {
     <div className="cp-row">
       <span>{label}</span>
       <b className={value ? "" : "is-empty"}>{value ?? "—"}</b>
+    </div>
+  );
+}
+
+// The hero band follows the customer's car: paint colour, and the body-type photo when there is one.
+function HeroBand({ variant, paint, body, model }: { variant: "photo" | "atmos"; paint: Paint | null; body: Body; model: string | null }) {
+  const vars = paintVars(paint);
+  const photo = heroPhoto(body);
+  if (variant === "atmos") {
+    return (
+      <div className="lux-hero-photo cp-hero-band cp-hero-atmos" style={vars} aria-hidden="true">
+        <span className="cp-atmos-glow" />
+        <div className="cp-atmos-sil"><img src={photo} alt="" /></div>
+        {model ? <span className="cp-atmos-ghost">{model}</span> : null}
+        <span className="lux-vig" />
+      </div>
+    );
+  }
+  return (
+    <div className="lux-hero-photo cp-hero-band" style={vars} aria-hidden="true">
+      <div className="lux-ph-inner"><img src={photo} alt="" width={1800} height={2060} /></div>
+      {paint ? <span className="cp-tint" /> : null}
+      {paint ? <span className="cp-tint-soft" /> : null}
+      <span className="lux-vig" />
     </div>
   );
 }
@@ -164,6 +188,7 @@ export function CustomerHomePreview() {
   const [orders, setOrders] = useState<any[]>([]);
   const [contact, setContact] = useState<{ employee_name: string | null; employee_phone: string | null } | null>(null);
   const [nextWash, setNextWash] = useState<string | null>(null);
+  const [car, setCar] = useState<{ brand: string | null; model: string | null; color: string | null } | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -183,6 +208,13 @@ export function CustomerHomePreview() {
         const row = Array.isArray(c) ? c[0] : c;
         if (alive) setContact(row ? { employee_name: row.employee_name ?? null, employee_phone: row.employee_phone ?? null } : null);
       }
+      const { data: savedCar } = await (supabase as any)
+        .from("cars")
+        .select("brand,model,color")
+        .eq("customer_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (alive && savedCar && savedCar[0]) setCar({ brand: savedCar[0].brand ?? null, model: savedCar[0].model ?? null, color: savedCar[0].color ?? null });
       const { data: w } = await (supabase as any).rpc("customer_next_wash");
       if (alive) setNextWash(w?.scheduled_at ?? null);
     })();
@@ -223,6 +255,15 @@ export function CustomerHomePreview() {
   const orderNo = viewOrder ? String(viewOrder.id).slice(0, 8).toUpperCase() : null;
   const vehicle = viewOrder ? [viewOrder.car_brand, viewOrder.car_model, viewOrder.car_color].filter(Boolean).join(" · ") || null : null;
 
+  // car theme: the order's own snapshot first, then the car saved on the customer profile
+  const paintText = params.get("paint") ?? viewOrder?.car_color ?? car?.color ?? null;
+  const modelText = params.get("model")
+    ?? ([viewOrder?.car_brand ?? car?.brand, viewOrder?.car_model ?? car?.model].filter(Boolean).join(" ") || null);
+  const paint = resolvePaint(paintText);
+  const bodyParam = params.get("body");
+  const body: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
+  const heroVariant: "photo" | "atmos" = params.get("hero") === "atmos" ? "atmos" : "photo";
+
   return (
     <div className="lux cp" dir="rtl">
       <Header />
@@ -230,10 +271,7 @@ export function CustomerHomePreview() {
       {screen === "dashboard" && (
         <>
           <section className="lux-hero">
-            <div className="lux-hero-photo" aria-hidden="true">
-              <div className="lux-ph-inner"><img src={HERO} alt="" width={1800} height={2060} /></div>
-              <span className="lux-vig" />
-            </div>
+            <HeroBand variant={heroVariant} paint={paint} body={body} model={modelText} />
             <div className="lux-hero-in">
               <div className="lux-hero-type">
                 {sample && <span className="cp-chip">بيانات تجريبية للعرض فقط</span>}
@@ -316,10 +354,7 @@ export function CustomerHomePreview() {
       {screen === "track" && (
         <>
           <section className="lux-hero">
-            <div className="lux-hero-photo" aria-hidden="true">
-              <div className="lux-ph-inner"><img src={HERO} alt="" width={1800} height={2060} /></div>
-              <span className="lux-vig" />
-            </div>
+            <HeroBand variant={heroVariant} paint={paint} body={body} model={modelText} />
             <div className="lux-hero-in">
               <div className="lux-hero-type">
                 {sample && <span className="cp-chip">بيانات تجريبية للعرض فقط</span>}
