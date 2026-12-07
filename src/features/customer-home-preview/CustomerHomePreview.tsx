@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Bell, Check, User, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
@@ -278,6 +278,25 @@ export function CustomerHomePreview() {
   const body: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
   const heroModel = modelText && modelText.trim() ? modelText.trim() : null;
   const carEn = englishCar(heroModel);
+  // 40px is the size; the line only scales down when a long name would overflow the page width
+  const carRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = carRef.current;
+    if (!el) return;
+    const fit = () => {
+      const em = el.querySelector("em");
+      if (!em) return;
+      el.style.fontSize = "40px";
+      const avail = el.clientWidth;
+      const natural = Math.ceil((em as HTMLElement).getBoundingClientRect().width);
+      if (avail && natural > avail) el.style.fontSize = `${(40 * avail) / natural}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    if (document.fonts?.ready) void document.fonts.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [carEn]);
 
   return (
     <div className="lux cp" dir="rtl">
@@ -298,7 +317,7 @@ export function CustomerHomePreview() {
             <div className="cp-fitbox">
               <p className="cp-hi">أهلاً بعودتك</p>
               {name ? <p className="cp-name">{name}</p> : null}
-              {carEn ? <p className="cp-car lux-l2"><em dir="ltr">{carEn}</em></p> : null}
+              {carEn ? <p className="cp-car lux-l2" ref={carRef}><em dir="ltr">{carEn}</em></p> : null}
             </div>
           </HeroShell>
 

@@ -666,11 +666,14 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   text-shadow: 0 1px 14px rgba(0, 0, 0, .55);
 }
 .cp-hero2-in .cp-fitbox .cp-car {
-  margin-top: 20px;
-  font-size: 37px;
+  margin-top: 40px;
+  font-size: 40px;
+  /* the face the home page's gold word actually renders in (measured, not assumed) */
+  font-family: "IBM Plex Sans Arabic", "DejaVu Sans", Outfit, Sora, sans-serif;
   font-weight: 700;
+  font-style: normal;
   line-height: 1.2;
-  letter-spacing: -.01em;
+  letter-spacing: -0.28px;
   color: var(--ink);
   opacity: 1;
   -webkit-text-stroke: 0;
