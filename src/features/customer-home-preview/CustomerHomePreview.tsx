@@ -84,7 +84,7 @@ function TopBar({ name }: { name: string }) {
   );
 }
 
-function HeroShell({ paint, body, name, children }: { paint: Paint | null; body: Body; name: string; children: React.ReactNode }) {
+function HeroShell({ paint, body, name, card, children }: { paint: Paint | null; body: Body; name: string; card?: React.ReactNode; children: React.ReactNode }) {
   const vars = paintVars(paint);
   const photo = heroPhoto(body);
   return (
@@ -97,6 +97,7 @@ function HeroShell({ paint, body, name, children }: { paint: Paint | null; body:
       </div>
       <TopBar name={name} />
       <div className="cp-hero2-in">{children}</div>
+      {card}
     </section>
   );
 }
@@ -280,14 +281,19 @@ export function CustomerHomePreview() {
 
       {screen === "dashboard" && (
         <>
-          <HeroShell paint={paint} body={body} name={name}>
+          <HeroShell
+            paint={paint}
+            body={body}
+            name={name}
+            card={(
+              <div className="cp-float-card">
+                <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
+              </div>
+            )}
+          >
             <p className="cp-hi" title={name}>أهلاً بعودتك، <b>{name}</b></p>
             {heroModel ? <h1 className="cp-car" dir="auto">{heroModel}</h1> : null}
           </HeroShell>
-
-          <div className="cp-float-card">
-            <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
-          </div>
 
           <MobileTabBar forceActive={3} />
         </>
