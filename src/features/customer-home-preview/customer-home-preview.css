@@ -60,6 +60,17 @@
 .cp-cardwrap .tapwash-nfc-card {
   width: 100%;
   max-width: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.cp-cardwrap .tapwash-nfc-card > div:first-child { display: none !important; }
+.cp-cardwrap .tapwash-nfc-card > div:nth-child(2) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* status timeline in the home type scale */
@@ -502,10 +513,22 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   width: min(440px, calc(100% - 2 * var(--pad)));
   margin: -78px auto 26px;
 }
-/* the card itself is left exactly as main renders it - only its position is set here */
+/* the card itself is main's; only its position is set here, and nothing sits behind it:
+   no outer panel tint, no glow overlay, no translucent inner layer to wash it out */
 .cp-float-card .tapwash-nfc-card {
   width: 100%;
   max-width: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.cp-float-card .tapwash-nfc-card > div:first-child { display: none !important; }
+.cp-float-card .tapwash-nfc-card > div:nth-child(2) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* what sits under the card: one line of fact, the two actions, the preview control */
@@ -650,4 +673,21 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   .cp-cardwrap .tapwash-nfc-card .tw-card-face svg { color: #9fb8e8 !important; }
   .cp-float-card .tapwash-nfc-card .tw-card-face img,
   .cp-cardwrap .tapwash-nfc-card .tw-card-face img { filter: brightness(1.4) saturate(1.2); }
+}
+
+/* the card's one action wears the page's own gold, not a new colour */
+.cp-float-card a[aria-label="Tap NFC TapWash"],
+.cp-cardwrap a[aria-label="Tap NFC TapWash"] {
+  background: var(--gold, #c3a06a) !important;
+  background-image: none !important;
+  color: var(--pill-ink, #141008) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+.cp-float-card a[aria-label="Tap NFC TapWash"]:hover,
+.cp-float-card a[aria-label="Tap NFC TapWash"]:active,
+.cp-cardwrap a[aria-label="Tap NFC TapWash"]:hover,
+.cp-cardwrap a[aria-label="Tap NFC TapWash"]:active {
+  background: var(--gold-2, #b58a4b) !important;
+  color: var(--pill-ink, #141008) !important;
 }
