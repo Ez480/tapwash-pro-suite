@@ -69,25 +69,20 @@ function Row({ label, value }: { label: string; value: string | null }) {
 }
 
 function MapFrame({ live, label, sub }: { live: boolean; label: string; sub?: string }) {
+  const pct = live ? 58 : 0;
   return (
-    <div className="cp-map">
-      <svg viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true">
-        <g className="cp-grid-lines" strokeWidth="1">
-          {[26, 66, 106, 146].map((y) => <line key={y} x1="0" y1={y} x2="400" y2={y} />)}
-          {[54, 122, 190, 258, 326].map((x) => <line key={x} x1={x} y1="0" x2={x} y2="170" />)}
-        </g>
-        <g className="cp-road-lines" strokeWidth="3" fill="none">
-          <path d="M-10 116 C 80 116, 96 48, 180 48 S 300 102, 410 66" />
-          <path d="M44 -10 C 44 44, 124 64, 152 170" />
-        </g>
-        <path className={live ? "cp-route live" : "cp-route"} d="M-10 116 C 80 116, 96 48, 180 48 S 300 102, 410 66" fill="none"
-          strokeWidth="2.5" strokeDasharray={live ? "0" : "6 8"} strokeLinecap="round" />
-        <circle cx="180" cy="48" r="6" className={live ? "cp-pin on" : "cp-pin"} strokeWidth="1.5" />
-        <circle cx="332" cy="84" r="3.5" className="cp-pin end" />
-      </svg>
-      <div className="cp-map-label">
-        <span><b>{label}</b>{sub ? ` · ${sub}` : ""}</span>
-        <span>{live ? "مباشر" : "غير نشط"}</span>
+    <div className="cp-route">
+      <div className="cp-route-ends">
+        <span>TapWash</span>
+        <span>موقعك</span>
+      </div>
+      <div className="cp-route-track">
+        <span className="cp-route-done" style={{ width: `${pct}%` }} />
+        {live ? <span className="cp-route-pin" style={{ right: `${pct}%` }} /> : null}
+      </div>
+      <div className="cp-route-foot">
+        <b>{label}</b>
+        <span>{sub ? `${sub} · ${live ? "مباشر" : "غير نشط"}` : live ? "مباشر" : "غير نشط"}</span>
       </div>
     </div>
   );
@@ -359,7 +354,7 @@ export function CustomerHomePreview() {
                     <Row label="الوقت المتوقع للتسليم" value={null} />
                     <Row label="موعد الغسيل" value={viewOrder ? `${fmtDate(viewOrder.scheduled_at) ?? "—"} · ${fmtTime(viewOrder.scheduled_at) ?? "—"}` : null} />
                   </div>
-                  <p className="cp-note"><Clock3 size={12} /> الخريطة رسم توضيحي؛ تظهر المواقع الحقيقية عند توفرها.</p>
+                  <p className="cp-note"><Clock3 size={12} /> المسار مخطط توضيحي؛ تظهر المواقع الحقيقية عند توفرها.</p>
                 </div>
               </article>
 

@@ -119,28 +119,59 @@
 .cp-time li:not(.done):not(.now) b { color: var(--muted); font-weight: 400; }
 .cp-time em { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-/* map frame: home card surface, vector route in the gold accent */
-.cp-map {
-  position: relative;
+/* route schematic: a straight line from TapWash to the customer, gold up to the current point */
+.cp-route {
   margin-top: 20px;
-  height: 170px;
+  padding: 16px 18px 14px;
   border-radius: 14px;
-  overflow: hidden;
   border: 1px solid var(--card-rule);
   background: var(--field-bg);
 }
-.cp-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cp-map-label {
+.cp-route-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cp-route-track {
+  position: relative;
+  height: 2px;
+  margin: 18px 0 0;
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(to left, var(--rule) 0 6px, transparent 6px 13px);
+}
+.cp-route-done {
   position: absolute;
-  inset: auto 12px 10px 12px;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.cp-route-pin {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  margin-right: -5.5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(195, 160, 106, .18);
+}
+.cp-route-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  margin-top: 18px;
+  font-size: 11.5px;
   color: var(--muted);
 }
-.cp-map-label b { color: var(--ink); font-weight: 600; }
+.cp-route-foot b { color: var(--ink); font-weight: 600; }
 
 /* driver */
 .cp-driver { display: flex; align-items: center; gap: 13px; margin-top: 18px; }
@@ -207,14 +238,5 @@
   .cp .lux-hero-photo { height: 320px; }
   .cp-grid { grid-template-columns: 1fr; gap: 16px; }
   .cp-cardwrap { border-radius: 18px; padding: 8px; }
-  .cp-map { height: 150px; }
+  .cp-route { padding: 14px 14px 12px; }
 }
-
-/* map colours follow the same rules as everything else (works in light and dark) */
-.cp-grid-lines line { stroke: var(--card-rule); }
-.cp-road-lines path { stroke: var(--rule); }
-.cp-route { stroke: var(--gold); opacity: .55; }
-.cp-route.live { opacity: 1; }
-.cp-pin { fill: var(--bg); stroke: var(--gold); }
-.cp-pin.on { fill: var(--gold); }
-.cp-pin.end { fill: var(--gold); opacity: .7; stroke: none; }
