@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Bell, Check, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
+  Bell, Check, User, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
   MessageCircle, Package, Phone, Receipt, Truck,
 } from "lucide-react";
 import "@/lux.css";
@@ -72,13 +72,13 @@ function Row({ label, value }: { label: string; value: string | null }) {
 // The customer hero: a shorter car band, the top bar blended straight onto the photo (no line),
 // and the car's name as the home page's ghost word inside the band.
 function TopBar({ name }: { name: string }) {
-  const initial = String(name || "؟").trim().charAt(0);
+  const initial = name.trim().charAt(0);
   return (
     <div className="cp-topbar">
       <Link to="/" className="cp-glass cp-glass-logo" aria-label="TapWash"><img src={LOGO} alt="" /></Link>
       <div className="cp-topbar-tools">
         <Link to="/orders" className="cp-glass" aria-label="الإشعارات"><Bell size={17} strokeWidth={1.9} aria-hidden="true" /></Link>
-        <Link to="/dashboard" className="cp-glass cp-ava" aria-label="البروفايل"><span>{initial}</span></Link>
+        <Link to="/dashboard" className="cp-glass cp-ava" aria-label="البروفايل">{initial ? <span>{initial}</span> : <User size={17} strokeWidth={1.9} aria-hidden="true" />}</Link>
       </div>
     </div>
   );
@@ -252,7 +252,8 @@ export function CustomerHomePreview() {
   const viewOrder: any = sample ? sampleOrder : realActive;
   const viewContact = sample ? null : contact;
 
-  const name = profile?.full_name || user?.email || "—";
+  // the display name only: never an email, never a handle, never a placeholder
+  const name = (profile?.full_name ?? "").trim();
   const total = Number(viewSub?.total_washes ?? 0);
   const used = Number(viewSub?.used_washes ?? 0);
   const remaining = Math.max(total - used, 0);
@@ -291,7 +292,9 @@ export function CustomerHomePreview() {
               </div>
             )}
           >
-            <p className="cp-hi" title={name}>أهلاً بعودتك، <b>{name}</b></p>
+            <p className="cp-hi" title={name || undefined}>
+              أهلاً بعودتك{name ? <><span>، </span><b>{name}</b></> : null}
+            </p>
             {heroModel ? <h1 className="cp-car" dir="auto">{heroModel}</h1> : null}
           </HeroShell>
 
