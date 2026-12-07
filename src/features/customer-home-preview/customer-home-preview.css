@@ -75,12 +75,10 @@
 }
 /* card face: copied verbatim from the live phone CSS (src/customer-mobile.css) */
 .cp-cardwrap .tw-card-face {
-  background:
-    radial-gradient(120% 90% at 85% 0%, rgba(56, 150, 255, .55), transparent 55%),
-    radial-gradient(80% 70% at 5% 100%, rgba(120, 200, 255, .25), transparent 60%),
-    linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
-  border: 1px solid rgba(120, 180, 255, .35) !important;
-  box-shadow: 0 14px 34px rgba(10, 20, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+  background: #152a46 !important;
+  background-image: none !important;
+  border: 1px solid rgba(120, 180, 255, .22) !important;
+  box-shadow: 0 14px 34px rgba(10, 20, 50, .45) !important;
 }
 .cp-cardwrap .tw-card-face p { color: #fff !important; }
 .cp-cardwrap .tw-card-face p.text-muted-foreground,
@@ -432,25 +430,20 @@ html:not(.dark)[dir] .cp-hero2 .cp-ghost2 { -webkit-text-stroke: 1.2px rgba(206,
   box-shadow: none;
 }
 .cp-topbar-tools { display: flex; align-items: center; gap: 10px; }
+/* same colours as the home page's top bar: the home card surface, its border, its ink */
 .cp-glass {
   width: 40px;
   height: 40px;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  color: #f6f2e9;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(12, 15, 22, .32);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  color: var(--ink);
+  border: 1px solid var(--card-bd);
+  background: var(--card-bg);
+  box-shadow: none;
   transition: border-color .18s ease, opacity .18s ease;
 }
-.cp-glass:hover { border-color: var(--gold); opacity: .92; }
-html:not(.dark) .cp-glass {
-  color: #14181f;
-  border-color: rgba(18, 22, 30, .14);
-  background: rgba(255, 255, 255, .58);
-}
+.cp-glass:hover { border-color: var(--rule-gold); opacity: .92; }
 .cp-glass-logo img { width: 22px; height: 22px; display: block; }
 .cp-ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
 .cp-ava span {
@@ -549,11 +542,9 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   padding: 0 !important;
 }
 .cp-float-card .tw-card-face {
-  background:
-    radial-gradient(120% 90% at 85% 0%, rgba(56, 150, 255, .55), transparent 55%),
-    radial-gradient(80% 70% at 5% 100%, rgba(120, 200, 255, .25), transparent 60%),
-    linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
-  border: 1px solid rgba(120, 180, 255, .35) !important;
+  background: #152a46 !important;
+  background-image: none !important;
+  border: 1px solid rgba(120, 180, 255, .22) !important;
   box-shadow: none !important;
 }
 .cp-float-card .tw-card-face p { color: #fff !important; }
@@ -583,6 +574,8 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   .cp-car { font-size: clamp(28px, 8.2vw, 38px); }
   .cp-float-card { width: calc(100% - 2 * var(--pad)); margin-top: -78px; }
   .cp-after { padding: 20px var(--pad) 120px; }
+  /* nothing may sit under the bottom bar: the card always ends clear of it */
+  .cp-hero2 { padding-bottom: 108px; }
 }
 
 /* preview control: a plain strip, not a card */
