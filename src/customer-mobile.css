@@ -472,3 +472,18 @@ html[dir="rtl"] .customer-dashboard .customer-hero-vehicle {
   }
   .customer-dashboard .customer-hero-vehicle span { padding-inline: 8px !important; }
 }
+
+/* Membership card: no blurred backdrop and no blue halo around the card. */
+.customer-dashboard .tapwash-nfc-card .tw-card-face {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+
+/* The card section itself was carrying a backdrop blur that smeared the hero
+   photo around the card. The card face paints its own opaque gradient, so the
+   backdrop blur is removed here. */
+.customer-dashboard .tapwash-nfc-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
