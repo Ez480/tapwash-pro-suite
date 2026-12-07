@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Check, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
+  Bell, Car, Check, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
   MessageCircle, Package, Phone, Receipt, Truck,
 } from "lucide-react";
 import "@/lux.css";
 import "./customer-home-preview.css";
 import { CustomerNfcGlassCard } from "@/components/app/CustomerNfcGlassCard";
+import { MobileTabBar } from "@/components/app/MobileTabBar";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { useMyCards, useMySubscription, useMyWashes, useProfile, useSettings } from "@/lib/data";
@@ -68,27 +69,36 @@ function Row({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-// The hero band follows the customer's car: paint colour, and the body-type photo when there is one.
-function HeroBand({ variant, paint, body, model }: { variant: "photo" | "atmos"; paint: Paint | null; body: Body; model: string | null }) {
+// The customer hero: a shorter car band, the top bar blended straight onto the photo (no line),
+// and the car's name as the home page's ghost word inside the band.
+function TopBar({ name }: { name: string }) {
+  const initial = String(name || "؟").trim().charAt(0);
+  return (
+    <div className="cp-topbar">
+      <Link to="/" className="cp-glass cp-glass-logo" aria-label="TapWash"><img src={LOGO} alt="" /></Link>
+      <div className="cp-topbar-tools">
+        <Link to="/orders" className="cp-glass" aria-label="الإشعارات"><Bell size={17} strokeWidth={1.9} aria-hidden="true" /></Link>
+        <Link to="/dashboard" className="cp-glass cp-ava" aria-label="البروفايل"><span>{initial}</span></Link>
+      </div>
+    </div>
+  );
+}
+
+function HeroShell({ paint, body, word, name, children }: { paint: Paint | null; body: Body; word: string; name: string; children: React.ReactNode }) {
   const vars = paintVars(paint);
   const photo = heroPhoto(body);
-  if (variant === "atmos") {
-    return (
-      <div className="lux-hero-photo cp-hero-band cp-hero-atmos" style={vars} aria-hidden="true">
-        <span className="cp-atmos-glow" />
-        <div className="cp-atmos-sil"><img src={photo} alt="" /></div>
-        {model ? <span className="cp-atmos-ghost">{model}</span> : null}
-        <span className="lux-vig" />
-      </div>
-    );
-  }
   return (
-    <div className="lux-hero-photo cp-hero-band" style={vars} aria-hidden="true">
-      <div className="lux-ph-inner"><img src={photo} alt="" width={1800} height={2060} /></div>
-      {paint ? <span className="cp-tint" /> : null}
-      {paint ? <span className="cp-tint-soft" /> : null}
-      <span className="lux-vig" />
-    </div>
+    <section className="cp-hero2">
+      <div className="cp-hero2-media" style={vars} aria-hidden="true">
+        <div className="cp-hero2-photo"><img src={photo} alt="" width={1800} height={2060} /></div>
+        {paint ? <span className="cp-tint" /> : null}
+        {paint ? <span className="cp-tint-soft" /> : null}
+        <span className="lux-ghost cp-ghost2" dir="auto">{word}</span>
+        <span className="cp-hero2-scrim" />
+      </div>
+      <TopBar name={name} />
+      <div className="cp-hero2-in">{children}</div>
+    </section>
   );
 }
 
@@ -181,6 +191,7 @@ const PICKER: { brand: string; models: { name: string; body: Body }[] }[] = [
   { brand: "تويوتا", models: [{ name: "RAV4", body: "suv" }, { name: "Corolla", body: "sedan" }] },
   { brand: "فيراري", models: [{ name: "Roma", body: "coupe" }] },
   { brand: "بورش", models: [{ name: "911", body: "coupe" }, { name: "Cayenne", body: "suv" }] },
+  { brand: "Porsche", models: [{ name: "911", body: "coupe" }] },
 ];
 const BODY_OPTIONS: { key: Body; label: string }[] = [
   { key: "suv", label: "SUV" },
@@ -280,139 +291,76 @@ export function CustomerHomePreview() {
   const bodyParam = params.get("body");
   const storedBody: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
   const body: Body = pickBody || storedBody;
-  const heroVariant: "photo" | "atmos" = params.get("hero") === "atmos" ? "atmos" : "photo";
   // the ghost word behind the hero: the car on file, else the picker, else the home page's own word
   const ghostWord = pickerName ?? modelText ?? "رقيًا";
   const heroModel = pickerName ?? modelText;
 
   return (
     <div className="lux cp" dir="rtl">
-      <Header />
+      {screen !== "dashboard" && <Header />}
 
       {screen === "dashboard" && (
         <>
-          <section className="lux-hero">
-            <HeroBand variant={heroVariant} paint={paint} body={body} model={heroModel} />
-            <div className="lux-ghost" aria-hidden="true">{ghostWord}</div>
-            <div className="lux-hero-in">
-              <div className="lux-hero-type">
-                {sample && <span className="cp-chip">بيانات تجريبية للعرض فقط</span>}
-                <p className="lux-eyebrow">عضويتك في TapWash</p>
-                <h1>
-                  <span className="lux-l1">أهلاً بعودتك،</span>
-                  <span className="lux-l2">{name}</span>
-                </h1>
-                <div className="cp-hero-figure">
-                  <b>{remaining}</b>
-                  <span>غسلة متبقية من {total || "—"}</span>
-                </div>
-                <div className="lux-ctas">
-                  <Link to="/packages" className="lux-pill">تجديد الباقة<ChevronRight aria-hidden="true" /></Link>
-                  <a href="?screen=track" className="lux-ghost-btn">تتبع طلبك</a>
-                </div>
-                <div className="cp-pick">
-                  <span className="cp-pick-label">معاينة: اختيار العربية</span>
-                  <div className="cp-pick-row">
-                    <select value={pickBrand} onChange={(e) => { setPickBrand(e.target.value); setPickModel(""); }} aria-label="الماركة">
-                      <option value="">الماركة</option>
-                      {PICKER.map((b) => <option key={b.brand} value={b.brand}>{b.brand}</option>)}
-                    </select>
-                    <select value={pickModel} onChange={(e) => {
-                      setPickModel(e.target.value);
-                      const found = PICKER.find((b) => b.brand === pickBrand)?.models.find((m) => m.name === e.target.value);
-                      if (found) setPickBody(found.body);
-                    }} aria-label="الموديل" disabled={!pickBrand}>
-                      <option value="">الموديل</option>
-                      {(PICKER.find((b) => b.brand === pickBrand)?.models ?? []).map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
-                    </select>
-                    <select value={pickBody} onChange={(e) => setPickBody(e.target.value as Body)} aria-label="نوع الهيكل">
-                      <option value="">نوع الهيكل</option>
-                      {BODY_OPTIONS.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <HeroShell paint={paint} body={body} word={ghostWord} name={name}>
+            {sample && <span className="cp-chip cp-chip-photo">بيانات تجريبية للعرض فقط</span>}
+            <p className="cp-hi" title={name}>أهلاً بعودتك، <b>{name}</b></p>
+            <h1 className="cp-car" dir="auto">
+              <Car size={17} strokeWidth={1.8} aria-hidden="true" />
+              <span>{heroModel ?? "لسه مفيش عربية مسجلة"}</span>
+            </h1>
+          </HeroShell>
 
-          <section className="lux-sec">
-            <div className="lux-sec-head">
-              <p className="lux-eyebrow">العضوية</p>
-              <h2 className="lux-sec-h">الكارت والباقة</h2>
-            </div>
-            <div className="cp-grid">
-              <div className="cp-cardwrap">
-                <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
-              </div>
-              <article className="lux-card">
-                <div className="lux-card-in">
-                  <div className="lux-card-head">
-                    <span className="lux-badge-ico"><Droplets aria-hidden="true" /></span>
-                    <h3>{planName ?? "بدون باقة نشطة"}</h3>
-                  </div>
-                  <div className="cp-rows">
-                    <Row label="الغسلات المتبقية" value={viewSub ? `${remaining} من ${total}` : null} />
-                    <Row label="الغسلات المستخدمة" value={viewSub ? String(used) : null} />
-                    <Row label="الاشتراك ينتهي" value={expiry} />
-                    <Row label="آخر غسلة" value={lastWash} />
-                    <Row label="الغسلة القادمة" value={fmtDate(viewNextWash)} />
-                  </div>
-                  <div className="lux-card-foot">
-                    <Link to="/packages" className="lux-pill">تجديد الاشتراك<ChevronRight aria-hidden="true" /></Link>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
+          <div className="cp-float-card">
+            <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
+          </div>
 
-          <section className="lux-sec" style={{ paddingTop: 0 }}>
-            <div className="lux-sec-head">
-              <p className="lux-eyebrow">الطلبات</p>
-              <h2 className="lux-sec-h">طلبك الحالي</h2>
+          <div className="cp-after">
+            <p className="cp-after-note">{viewSub ? `${remaining} غسلة متبقية من ${total}` : "مفيش باقة نشطة على حسابك"}</p>
+            <div className="lux-ctas">
+              <Link to="/packages" className="lux-pill">تجديد الباقة<ChevronRight aria-hidden="true" /></Link>
+              <a href="?screen=track" className="lux-ghost-btn">تتبع طلبك</a>
             </div>
-            <article className="lux-card">
-              <div className="lux-card-in">
-                <div className="lux-card-head">
-                  <span className="lux-badge-ico"><Truck aria-hidden="true" /></span>
-                  <h3>{viewOrder ? (viewOrder.wash_type || "خدمة TapWash") : "لا يوجد طلب جارٍ"}</h3>
-                </div>
-                <div className="cp-rows">
-                  <Row label="رقم الطلب" value={orderNo} />
-                  <Row label="الحالة" value={stageLabel} />
-                  <Row label="موعد الغسيل" value={viewOrder ? `${fmtDate(viewOrder.scheduled_at) ?? "—"} · ${fmtTime(viewOrder.scheduled_at) ?? "—"}` : null} />
-                  <Row label="المبلغ" value={viewOrder ? money(viewOrder.amount) : null} />
-                </div>
-                {viewOrder ? <MapFrame live label={stageLabel ?? ""} sub={orderNo ?? undefined} /> : null}
-                <div className="lux-card-foot">
-                  {viewOrder
-                    ? <a href="?screen=track" className="lux-pill">تتبع مباشر<ChevronRight aria-hidden="true" /></a>
-                    : <Link to="/book" className="lux-ghost-btn">احجز غسلة</Link>}
-                </div>
+            <div className="cp-pick">
+              <span className="cp-pick-label">أداة معاينة فقط · الاختيار في الموقع بيحصل في فورم العربية</span>
+              <div className="cp-pick-row">
+                <select value={pickBrand} onChange={(e) => { setPickBrand(e.target.value); setPickModel(""); }} aria-label="الماركة">
+                  <option value="">الماركة</option>
+                  {PICKER.map((b) => <option key={b.brand} value={b.brand}>{b.brand}</option>)}
+                </select>
+                <select value={pickModel} onChange={(e) => {
+                  setPickModel(e.target.value);
+                  const found = PICKER.find((b) => b.brand === pickBrand)?.models.find((m) => m.name === e.target.value);
+                  if (found) setPickBody(found.body);
+                }} aria-label="الموديل" disabled={!pickBrand}>
+                  <option value="">الموديل</option>
+                  {(PICKER.find((b) => b.brand === pickBrand)?.models ?? []).map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
+                </select>
+                <select value={pickBody} onChange={(e) => setPickBody(e.target.value as Body)} aria-label="نوع الهيكل">
+                  <option value="">نوع الهيكل</option>
+                  {BODY_OPTIONS.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
+                </select>
               </div>
-            </article>
-          </section>
+            </div>
+          </div>
+
+          <MobileTabBar forceActive={3} />
         </>
       )}
 
       {screen === "track" && (
         <>
-          <section className="lux-hero">
-            <HeroBand variant={heroVariant} paint={paint} body={body} model={modelText} />
-            <div className="lux-hero-in">
-              <div className="lux-hero-type">
-                {sample && <span className="cp-chip">بيانات تجريبية للعرض فقط</span>}
-                <p className="lux-eyebrow">تتبع الطلب</p>
-                <h1>
-                  <span className="lux-l1">طلب رقم</span>
-                  <span className="lux-l2" dir="ltr">{orderNo ? `#${orderNo}` : "لا يوجد طلب"}</span>
-                </h1>
-                <div className="lux-ctas">
-                  {viewOrder && <span className="cp-status"><span className="cp-dot" />{stageLabel}</span>}
-                  <Link to="/orders" className="lux-ghost-btn">كل الطلبات</Link>
-                </div>
-              </div>
+          <HeroShell paint={paint} body={body} word={ghostWord} name={name}>
+            {sample && <span className="cp-chip cp-chip-photo">بيانات تجريبية للعرض فقط</span>}
+            <p className="cp-hi">تتبع الطلب</p>
+            <h1 className="cp-car" dir="auto">
+              <Car size={17} strokeWidth={1.8} aria-hidden="true" />
+              <span>{orderNo ? `#${orderNo}` : "لا يوجد طلب"}</span>
+            </h1>
+            <div className="lux-ctas">
+              {viewOrder && <span className="cp-status"><span className="cp-dot" />{stageLabel}</span>}
+              <Link to="/orders" className="lux-ghost-btn">كل الطلبات</Link>
             </div>
-          </section>
+          </HeroShell>
 
           <section className="lux-sec">
             <div className="lux-sec-head">
@@ -511,7 +459,7 @@ export function CustomerHomePreview() {
         </>
       )}
 
-      <Footer />
+      {screen !== "dashboard" && <Footer />}
     </div>
   );
 }
