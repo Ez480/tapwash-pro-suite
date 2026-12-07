@@ -1,48 +1,61 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Bell, Car, Check, ChevronLeft, ClipboardList, Crown,
-  Home, Menu, MessageCircle, Navigation, Nfc, Package, Phone, Sparkles,
+  Bell, Car, Check, ChevronLeft, ClipboardList, Clock3, Crown, Home, MapPin, Menu,
+  MessageCircle, Navigation, Nfc, Package, Phone, Receipt, Sparkles, Truck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
-import { useMyEmployee, useMySubscription, useMyWashes, usePackages, useProfile } from "@/lib/data";
+import { useMyCards, useMySubscription, useMyWashes, usePackages, useProfile } from "@/lib/data";
+import { CustomerNfcGlassCard } from "@/components/app/CustomerNfcGlassCard";
 import "./premium.css";
 
 const LOGO = "/icons/tapwash-logo.svg";
 
-const orderStages = [
-  { key: "pending", ar: "تم استلام طلبك" },
-  { key: "confirmed", ar: "تم تأكيد الطلب" },
-  { key: "on_the_way", ar: "TapWash في الطريق إليك" },
-  { key: "arrived", ar: "تم الوصول" },
-  { key: "picked_up", ar: "تم استلام سيارتك" },
-  { key: "in_progress", ar: "جاري تنفيذ الغسلة" },
-  { key: "completed", ar: "تم الانتهاء" },
+const stages = [
+  { key: "pending", ar: "تم استلام طلبك", icon: Package },
+  { key: "confirmed", ar: "تم تأكيد طلبك", icon: Check },
+  { key: "on_the_way", ar: "TapWash في الطريق", icon: Truck },
+  { key: "arrived", ar: "تم الوصول", icon: MapPin },
+  { key: "picked_up", ar: "تم استلام سيارتك", icon: Check },
+  { key: "in_progress", ar: "بدء التنفيذ", icon: Sparkles },
+  { key: "completed", ar: "تم الانتهاء", icon: Check },
 ];
 
-function stageIndex(status: unknown) {
-  const v = String(status ?? "").toLowerCase();
-  if (["new", "created", "pending", "requested"].includes(v)) return 0;
-  if (["approved", "confirmed", "accepted", "assigned"].includes(v)) return 1;
-  if (["on_the_way", "on-the-way", "out_for_delivery"].includes(v)) return 2;
-  if (["arrived"].includes(v)) return 3;
-  if (["picked_up", "picked-up", "pickup", "collected"].includes(v)) return 4;
-  if (["in_progress", "washing", "processing", "started"].includes(v)) return 5;
-  if (["completed", "delivered", "finished", "closed"].includes(v)) return 6;
-  return 0;
+function normalize(status: unknown) {
+  const v = String(status ?? "pending").toLowerCase();
+  if (["new", "created", "pending", "requested"].includes(v)) return "pending";
+  if (["approved", "confirmed", "accepted", "assigned"].includes(v)) return "confirmed";
+  if (["on_the_way", "on-the-way", "out_for_delivery"].includes(v)) return "on_the_way";
+  if (["arrived"].includes(v)) return "arrived";
+  if (["picked_up", "picked-up", "pickup", "collected", "courier_picked_up"].includes(v)) return "picked_up";
+  if (["delivered"].includes(v)) return "completed";
+  if (["in_progress", "in-progress", "washing", "processing", "started"].includes(v)) return "in_progress";
+  if (["completed", "complete", "finished", "closed"].includes(v)) return "completed";
+  return "pending";
 }
 
-const fmtShort = (d?: string | null) => {
-  if (!d) return null;
-  const t = new Date(d);
-  if (Number.isNaN(t.getTime())) return null;
-  return t.toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
-};
-const fmt = (d?: string | null) => {
+const fmtDate = (d?: string | null) => {
   if (!d) return null;
   const t = new Date(d);
   if (Number.isNaN(t.getTime())) return null;
   return t.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+};
+const fmtTime = (d?: string | null) => {
+  if (!d) return null;
+  const t = new Date(d);
+  if (Number.isNaN(t.getTime())) return null;
+  return t.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+};
+const money = (v: unknown) => (v == null || v === "" ? null : `${Number(v).toFixed(2)} ج.م`);
+const payMethod = (v?: string | null) => {
+  if (!v) return null;
+  const map: Record<string, string> = { cash: "كاش", instapay: "InstaPay", smart_wallet: "محفظة ذكية", bank_transfer: "تحويل بنكي" };
+  return map[String(v).toLowerCase()] ?? v;
+};
+const payStatus = (v?: string | null) => {
+  if (!v) return null;
+  const map: Record<string, string> = { unpaid: "غير مدفوع", paid: "مدفوع", awaiting_proof: "بانتظار إثبات الدفع", rejected: "مرفوض", refunded: "مسترد" };
+  return map[String(v).toLowerCase()] ?? v;
 };
 
 function MapStrip({ live, label, sub }: { live: boolean; label: string; sub?: string }) {
@@ -58,14 +71,9 @@ function MapStrip({ live, label, sub }: { live: boolean; label: string; sub?: st
           <path d="M-10 108 C 80 108, 96 44, 180 44 S 300 96, 410 62" />
           <path d="M40 -10 C 40 40, 120 60, 150 160" />
         </g>
-        <path
-          d="M-10 108 C 80 108, 96 44, 180 44 S 300 96, 410 62"
-          fill="none"
-          stroke={live ? "rgba(217,189,141,.85)" : "rgba(217,189,141,.28)"}
-          strokeWidth="3"
-          strokeDasharray={live ? "0" : "6 8"}
-          strokeLinecap="round"
-        />
+        <path d="M-10 108 C 80 108, 96 44, 180 44 S 300 96, 410 62" fill="none"
+          stroke={live ? "rgba(217,189,141,.85)" : "rgba(217,189,141,.24)"} strokeWidth="3"
+          strokeDasharray={live ? "0" : "6 8"} strokeLinecap="round" />
         <circle cx="180" cy="44" r="7" fill={live ? "#2563eb" : "#1e2d47"} stroke="rgba(217,189,141,.9)" strokeWidth="2" />
         <circle cx="330" cy="80" r="4" fill="rgba(217,189,141,.75)" />
       </svg>
@@ -89,17 +97,29 @@ function TabBar({ active }: { active: "home" | "subs" | "track" }) {
   );
 }
 
+function Row({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="pp-row">
+      <span className="pp-row-label">{label}</span>
+      <b className={value ? "" : "is-empty"}>{value ?? "—"}</b>
+    </div>
+  );
+}
+
 export function PremiumPreview() {
   const params = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const [screen] = useState(() => params.get("screen") ?? "dashboard");
   const sample = params.get("sample") === "1";
+  const cardFace = params.get("card") === "black" ? "black" : "blue";
+
   const { user } = useSession();
   const { data: profile } = useProfile(user?.id);
   const { data: sub } = useMySubscription(user?.id);
   const { data: washes } = useMyWashes(user?.id);
+  const { data: cards } = useMyCards(user?.id);
   const { data: packages } = usePackages();
-  const { data: employee } = useMyEmployee(user?.id);
-  const [order, setOrder] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [contact, setContact] = useState<{ employee_name: string | null; employee_phone: string | null } | null>(null);
   const [nextWash, setNextWash] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,13 +128,18 @@ export function PremiumPreview() {
     void (async () => {
       const { data } = await (supabase as any)
         .from("booking_requests")
-        .select("*")
+        .select("id,customer_name,customer_phone,wash_type,scheduled_at,amount,payment_method,payment_status,status,car_type,car_brand,car_model,car_color,plate_number,address,location_url,latitude,longitude,notes,created_at,updated_at")
         .eq("customer_id", user.id)
-        .not("status", "in", "(closed,rejected,cancelled)")
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (alive) setOrder(data ?? null);
+        .order("created_at", { ascending: false });
+      if (!alive) return;
+      const visible = (data ?? []).filter((o: any) => !["cancelled", "canceled", "rejected"].includes(String(o.status).toLowerCase()));
+      setOrders(visible);
+      const active = visible.find((o: any) => normalize(o.status) !== "completed");
+      if (active) {
+        const { data: c } = await (supabase as any).rpc("get_booking_delivery_contact", { p_booking_request_id: active.id });
+        const row = Array.isArray(c) ? c[0] : c;
+        if (alive) setContact(row ? { employee_name: row.employee_name ?? null, employee_phone: row.employee_phone ?? null } : null);
+      }
       const { data: w } = await (supabase as any).rpc("customer_next_wash");
       if (alive) setNextWash(w?.scheduled_at ?? null);
     })();
@@ -122,23 +147,24 @@ export function PremiumPreview() {
   }, [user?.id]);
 
   const day = 86400000;
+  const sampleOrder = {
+    id: "4f8a21c9", wash_type: "غسيل سيارة كامل", status: "on_the_way",
+    scheduled_at: new Date(Date.now() + 2 * 3600000).toISOString(),
+    amount: 250, payment_method: "cash", payment_status: "paid",
+    car_brand: "—", car_model: "—", car_color: "—", plate_number: "—",
+    address: "—", latitude: null, longitude: null,
+  };
   const sampleSub = {
     status: "active", total_washes: 8, used_washes: 2,
     start_date: new Date(Date.now() - 10 * day).toISOString(),
     end_date: new Date(Date.now() + 50 * day).toISOString(),
     packages: { title_ar: "باقة بريميوم", title_en: "Premium" } as any,
   };
-  const sampleOrder = {
-    id: "sample", serial_number: "TW-4821", title: "غسيل سيارة كامل", status: "on_the_way",
-    scheduled_at: new Date(Date.now() + 2 * 3600000).toISOString(), payment_status: "مدفوع",
-  };
-  const sampleEmployee = { full_name: "فريق TapWash", job_title: "فريق التنفيذ" };
 
+  const realActive = orders.find((o: any) => normalize(o.status) !== "completed") ?? null;
   const viewSub: any = sample ? sampleSub : sub;
-  const viewOrder: any = sample ? sampleOrder : order;
-  const viewEmployee: any = sample ? sampleEmployee : employee;
-  const viewNextWash = sample ? new Date(Date.now() + 3 * day).toISOString() : nextWash;
-  const viewLastWash = sample ? new Date(Date.now() - 6 * day).toISOString() : (washes ?? [])[0]?.washed_at ?? null;
+  const viewOrder: any = sample ? sampleOrder : realActive;
+  const viewContact = sample ? null : contact;
 
   const name = profile?.full_name || user?.email || "—";
   const active = String(viewSub?.status ?? "").toLowerCase() === "active";
@@ -146,9 +172,13 @@ export function PremiumPreview() {
   const used = Number(viewSub?.used_washes ?? 0);
   const remaining = Math.max(total - used, 0);
   const planName = viewSub?.packages ? (viewSub.packages.title_ar || viewSub.packages.title_en) : null;
-  const expiry = fmt(viewSub?.end_date);
-  const lastWash = fmt(viewLastWash);
-  const currentStage = viewOrder ? stageIndex(viewOrder.status) : -1;
+  const expiry = fmtDate(viewSub?.end_date);
+  const lastWash = fmtDate((washes ?? [])[0]?.washed_at ?? null);
+  const viewNextWash = sample ? new Date(Date.now() + 3 * day).toISOString() : nextWash;
+
+  const stageKey = viewOrder ? normalize(viewOrder.status) : null;
+  const stageIndex = stageKey ? Math.max(stages.findIndex((s) => s.key === stageKey), 0) : -1;
+  const stageLabel = stageKey ? stages[stageIndex].ar : null;
 
   const benefitSource = (packages ?? []).find((p: any) => p.is_active !== false) ?? (packages ?? [])[0];
   const clip = (v: string) => {
@@ -157,7 +187,12 @@ export function PremiumPreview() {
   };
   const benefits: string[] = String(benefitSource?.features_ar ?? benefitSource?.features_en ?? "")
     .split(",").map((v) => clip(v.trim())).filter(Boolean).slice(0, 5);
-  const benefitOwner = benefitSource?.title_ar || benefitSource?.title_en || null;
+
+  const vehicle = viewOrder
+    ? [viewOrder.car_brand, viewOrder.car_model, viewOrder.car_color].filter((v) => v && v !== "—").join(" · ") || null
+    : null;
+  const plate = viewOrder?.plate_number && viewOrder.plate_number !== "—" ? viewOrder.plate_number : null;
+  const orderNo = viewOrder ? String(viewOrder.id).slice(0, 8).toUpperCase() : null;
 
   const tier = active ? "عضو بريميوم" : "بدون اشتراك";
 
@@ -180,60 +215,56 @@ export function PremiumPreview() {
           </div>
         </header>
 
+        {sample && <div className="pp-hello"><span className="pp-sample">بيانات تجريبية للعرض فقط · الطلب والسيارة نموذج، بيانات الدليفري غير مُختلقة</span></div>}
+
         {screen === "dashboard" && (
           <>
             <div className="pp-hello">
-              {sample && <span className="pp-sample">بيانات تجريبية للعرض فقط</span>}
               <p>أهلاً بعودتك</p>
               <h1>{name}</h1>
             </div>
             <div className="pp-grid">
               <div className="pp-col">
-                <section className="pp-card">
-                  <div className="pp-card-top">
-                    <div>
-                      <small>TapWash Membership</small>
-                      <div className="pp-plan">{planName ?? "بدون باقة نشطة"}</div>
-                    </div>
-                    <span className="pp-crown"><Crown size={17} /></span>
-                  </div>
-                  <div className="pp-big">
+                <section className="pp-hero">
+                  <p className="pp-eyebrow">الغسلات المتبقية</p>
+                  <div className="pp-figure">
                     <b>{remaining}</b>
-                    <span>غسلة متبقية</span>
+                    <span>من {total || "—"} غسلة</span>
                   </div>
-                  <div className="pp-card-foot">
-                    <div>الاشتراك ينتهي<b>{expiry ?? "—"}</b></div>
-                    <div>آخر غسلة<b>{lastWash ?? "—"}</b></div>
-                    <span className="pp-nfc-mark"><Nfc size={14} /> NFC</span>
+                  <div className="pp-bar"><i style={{ width: `${total ? Math.min((remaining / total) * 100, 100) : 0}%` }} /></div>
+                  <div className="pp-hero-foot">
+                    <span>الاشتراك ينتهي: <b>{expiry ?? "—"}</b></span>
+                    <span>{planName ?? "بدون باقة نشطة"}</span>
                   </div>
                 </section>
-                <div className="pp-dates">
-                  <div className="pp-date"><small>الغسلة القادمة</small><b>{fmt(viewNextWash) ?? "غير محددة"}</b></div>
-                  <div className="pp-date"><small>تاريخ الانتهاء</small><b>{expiry ?? "—"}</b></div>
+
+                <div className={"pp-cardwrap " + cardFace}>
+                  <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
                 </div>
               </div>
 
               <div className="pp-col">
                 <section className="pp-panel">
-                  <div className="pp-panel-head"><h3>طلبك الحالي</h3><small>تتبع مباشر</small></div>
+                  <div className="pp-panel-head"><h3>طلبك الحالي</h3><small>{viewOrder ? stageLabel : "لا يوجد طلب"}</small></div>
                   {viewOrder ? (
                     <>
                       <div className="pp-order">
                         <span className="pp-order-ico"><Car size={20} /></span>
                         <div className="pp-order-meta">
-                          <b><span className="pp-dot" />{viewOrder.title || "طلب غسيل سيارة"} {viewOrder.serial_number ? <span dir="ltr">{" #" + viewOrder.serial_number}</span> : ""}</b>
-                          <span>{orderStages[currentStage]?.ar ?? "—"}</span>
+                          <b><span className="pp-dot" />{viewOrder.wash_type || "خدمة TapWash"}</b>
+                          <span dir="ltr" className="pp-mono">{orderNo}</span>
                         </div>
                         <ChevronLeft size={18} color="#8fa2bd" />
                       </div>
                       <div className="pp-actions">
                         <a className="pp-btn blue wide" href="?screen=track"><Navigation size={15} />تتبع مباشر</a>
                       </div>
+                      <MapStrip live label={stageLabel ?? ""} sub={orderNo ?? undefined} />
                     </>
                   ) : (
                     <>
                       <div className="pp-order">
-                        <span className="pp-order-ico" style={{ background: "rgba(255,255,255,.05)", borderColor: "rgba(255,255,255,.10)", color: "#8fa2bd" }}><Car size={20} /></span>
+                        <span className="pp-order-ico idle"><Car size={20} /></span>
                         <div className="pp-order-meta">
                           <b><span className="pp-dot idle" />لا يوجد طلب جارٍ</b>
                           <span>سيظهر طلبك هنا لحظة الحجز</span>
@@ -242,10 +273,15 @@ export function PremiumPreview() {
                       <div className="pp-actions">
                         <a className="pp-btn ghost wide" href="/book">احجز غسلة</a>
                       </div>
+                      <MapStrip live={false} label="لا يوجد طلب جارٍ" />
                     </>
                   )}
-                  <MapStrip live={Boolean(viewOrder)} label={viewOrder ? orderStages[currentStage]?.ar ?? "طلبك" : "لا يوجد طلب جارٍ"} sub={viewOrder?.serial_number ? viewOrder.serial_number : undefined} />
                 </section>
+
+                <div className="pp-dates">
+                  <div className="pp-date"><small>الغسلة القادمة</small><b>{fmtDate(viewNextWash) ?? "غير محددة"}</b></div>
+                  <div className="pp-date"><small>تاريخ الانتهاء</small><b>{expiry ?? "—"}</b></div>
+                </div>
               </div>
             </div>
           </>
@@ -253,50 +289,43 @@ export function PremiumPreview() {
 
         {screen === "subscription" && (
           <>
-            <div className="pp-hello">{sample && <span className="pp-sample">بيانات تجريبية للعرض فقط</span>}<p>الاشتراك</p><h1>باقتك ومزاياها</h1></div>
+            <div className="pp-hello"><p>الاشتراك</p><h1>باقتك ومزاياها</h1></div>
             <div className="pp-grid">
               <div className="pp-col">
-                <section className="pp-card">
-                  <div className="pp-card-top">
-                    <div><small>TapWash Membership</small><div className="pp-plan">{planName ?? "بدون باقة نشطة"}</div></div>
-                    <span className="pp-crown"><Crown size={17} /></span>
-                  </div>
-                  <div className="pp-big"><b>{remaining}</b><span>غسلة متبقية</span></div>
-                  <div className="pp-card-foot">
-                    <div>تاريخ البدء<b>{fmt(viewSub?.start_date) ?? "—"}</b></div>
-                    <div>تاريخ الانتهاء<b>{expiry ?? "—"}</b></div>
-                    <span className="pp-nfc-mark"><Nfc size={14} /> NFC</span>
+                <section className="pp-hero">
+                  <p className="pp-eyebrow">الغسلات المتبقية</p>
+                  <div className="pp-figure"><b>{remaining}</b><span>من {total || "—"} غسلة</span></div>
+                  <div className="pp-bar"><i style={{ width: `${total ? Math.min((remaining / total) * 100, 100) : 0}%` }} /></div>
+                  <div className="pp-hero-foot">
+                    <span>البداية: <b>{fmtDate(viewSub?.start_date) ?? "—"}</b></span>
+                    <span>الانتهاء: <b>{expiry ?? "—"}</b></span>
                   </div>
                 </section>
-                <div className="pp-tiles">
-                  <div className="pp-tile"><b>{remaining}</b><span>غسلات متبقية</span></div>
-                  <div className="pp-tile"><b>{fmtShort(viewSub?.end_date) ?? "—"}</b><span>الانتهاء</span></div>
-                  <div className="pp-tile"><b>{benefits.length || "—"}</b><span>مزايا</span></div>
+                <div className={"pp-cardwrap " + cardFace}>
+                  <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
                 </div>
               </div>
               <div className="pp-col">
                 <section className="pp-panel">
                   <div className="pp-panel-head"><h3>الباقة</h3><small>التفاصيل</small></div>
-                  <div className="pp-row">
-                    <div className="pp-row-main">
+                  <div className="pp-package">
+                    <div>
                       <b>{planName ?? "لا توجد باقة مسندة"}</b>
                       <span>{viewSub ? `${used} مستخدمة من ${total}` : "لم يتم تفعيل باقة على هذا الحساب"}</span>
                     </div>
-                    <span className={"pp-badge" + (active ? "" : " off")}>
-                      {active ? <><Check size={12} />نشط</> : "غير نشط"}
-                    </span>
+                    <span className={"pp-badge" + (active ? "" : " off")}>{active ? <><Check size={12} />نشط</> : "غير نشط"}</span>
                   </div>
-                  <div className="pp-panel-head" style={{ marginTop: 18 }}>
-                    <h3>المزايا</h3>
-                    {benefitOwner ? <small>{benefitOwner}</small> : null}
+                  <div className="pp-tiles">
+                    <div className="pp-tile"><b>{remaining}</b><span>غسلات متبقية</span></div>
+                    <div className="pp-tile"><b>{fmtDate(viewSub?.end_date) ?? "—"}</b><span>الانتهاء</span></div>
+                    <div className="pp-tile"><b>{benefits.length || "—"}</b><span>مزايا</span></div>
                   </div>
+                  <div className="pp-panel-head" style={{ marginTop: 18 }}><h3>المزايا</h3><small>{benefitSource?.title_ar ?? ""}</small></div>
                   {benefits.length ? (
                     <ul className="pp-benefits">
                       {benefits.map((b) => <li key={b}><span className="pp-check"><Check size={12} /></span>{b}</li>)}
                     </ul>
-                  ) : (
-                    <p className="pp-empty">لا توجد مزايا مسجلة لهذه الباقة.</p>
-                  )}
+                  ) : <p className="pp-empty">لا توجد مزايا مسجلة لهذه الباقة.</p>}
                   <div className="pp-actions">
                     <a className="pp-btn gold" href="/packages"><Sparkles size={15} />تجديد الاشتراك</a>
                     <a className="pp-btn ghost" href="?screen=dashboard">عرض التفاصيل</a>
@@ -309,48 +338,85 @@ export function PremiumPreview() {
 
         {screen === "track" && (
           <>
-            <div className="pp-hello">{sample && <span className="pp-sample">بيانات تجريبية للعرض فقط</span>}<p>تتبع الطلب</p><h1>{viewOrder ? (viewOrder.title || "طلب غسيل سيارة") : "لا يوجد طلب جارٍ"}</h1></div>
+            <div className="pp-hello">
+              <p>تتبع الطلب</p>
+              <h1>{viewOrder ? (viewOrder.wash_type || "خدمة TapWash") : "لا يوجد طلب جارٍ"}</h1>
+            </div>
             <div className="pp-grid">
               <div className="pp-col">
                 <section className="pp-panel">
                   <div className="pp-panel-head">
-                    <h3 dir="auto">{viewOrder ? <span dir="ltr">{"#" + (viewOrder.serial_number ?? String(viewOrder.id).slice(0, 6))}</span> : "الخريطة"}</h3>
-                    <small>{viewOrder ? orderStages[currentStage]?.ar : "غير نشط"}</small>
+                    <h3 dir="ltr" className="pp-mono">{orderNo ? `#${orderNo}` : "—"}</h3>
+                    <small>{viewOrder ? stageLabel : "بدون طلب"}</small>
                   </div>
-                  <MapStrip live={Boolean(viewOrder)} label={viewOrder ? orderStages[currentStage]?.ar ?? "" : "لا يوجد طلب جارٍ"} sub={viewOrder?.scheduled_at ? fmt(viewOrder.scheduled_at) ?? undefined : undefined} />
-                  <div className="pp-dates">
-                    <div className="pp-date"><small>الموعد</small><b>{fmt(viewOrder?.scheduled_at) ?? "—"}</b></div>
-                    <div className="pp-date"><small>الدفع</small><b>{viewOrder?.payment_status ?? "—"}</b></div>
+                  <MapStrip live={Boolean(viewOrder)} label={viewOrder ? stageLabel ?? "" : "لا يوجد طلب جارٍ"} sub={viewOrder?.address && viewOrder.address !== "—" ? viewOrder.address : undefined} />
+                  <div className="pp-times">
+                    <Row label="الوقت المتوقع للوصول" value={null} />
+                    <Row label="الوقت المتوقع للتسليم" value={null} />
+                    <Row label="موعد الغسيل" value={viewOrder ? `${fmtDate(viewOrder.scheduled_at) ?? "—"} · ${fmtTime(viewOrder.scheduled_at) ?? "—"}` : null} />
                   </div>
                 </section>
+
                 <section className="pp-panel">
-                  <div className="pp-panel-head"><h3>الفريق المسؤول</h3><small>TapWash</small></div>
+                  <div className="pp-panel-head"><h3>الدليفري</h3><small>TapWash</small></div>
                   <div className="pp-driver">
-                    <span className="pp-avatar">{String(viewEmployee?.full_name ?? "T").slice(0, 1)}</span>
+                    <span className="pp-avatar">{String(viewContact?.employee_name ?? "T").slice(0, 1)}</span>
                     <div className="pp-driver-meta">
-                      <b>{viewEmployee?.full_name ?? "غير معيّن"}</b>
-                      <span>{viewEmployee?.job_title ?? "لم يُسند مسؤول لهذا الطلب"}</span>
+                      <b>{viewContact?.employee_name ?? "دليفري TapWash"}</b>
+                      <span dir={viewContact?.employee_phone ? "ltr" : undefined}>
+                        {viewContact?.employee_phone ?? "الرقم هيظهر أول ما يتم التعيين"}
+                      </span>
                     </div>
                     <div className="pp-driver-actions">
-                      <button className="pp-round primary" type="button" disabled={!viewEmployee} aria-label="اتصال"><Phone size={17} /></button>
-                      <button className="pp-round" type="button" disabled={!viewEmployee} aria-label="محادثة"><MessageCircle size={17} /></button>
+                      {viewContact?.employee_phone ? (
+                        <>
+                          <a className="pp-round primary" href={`tel:${viewContact.employee_phone}`} aria-label="اتصال"><Phone size={17} /></a>
+                          <a className="pp-round" href={`https://wa.me/${viewContact.employee_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" aria-label="محادثة"><MessageCircle size={17} /></a>
+                        </>
+                      ) : (
+                        <>
+                          <button className="pp-round primary" type="button" disabled aria-label="اتصال"><Phone size={17} /></button>
+                          <button className="pp-round" type="button" disabled aria-label="محادثة"><MessageCircle size={17} /></button>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <p className="pp-note">أزرار الاتصال والمحادثة معطلة في هذه المعاينة.</p>
                 </section>
               </div>
+
               <div className="pp-col">
                 <section className="pp-panel">
                   <div className="pp-panel-head"><h3>مراحل الطلب</h3><small>{viewOrder ? "الحالة الحالية" : "بدون طلب"}</small></div>
                   <ol className="pp-time">
-                    {orderStages.map((s, i) => (
-                      <li key={s.key} className={viewOrder ? (i < currentStage ? "done" : i === currentStage ? "now" : "") : ""}>
-                        <span className="pp-step">{i < currentStage ? <Check size={10} /> : i + 1}</span>
-                        <b>{s.ar}</b>
-                        <span>{viewOrder ? (i === currentStage ? "الآن" : i < currentStage ? "تم" : "بالانتظار") : "—"}</span>
-                      </li>
-                    ))}
+                    {stages.map((s, i) => {
+                      const Icon = s.icon;
+                      const state = viewOrder ? (i < stageIndex ? "done" : i === stageIndex ? "now" : "") : "";
+                      return (
+                        <li key={s.key} className={state}>
+                          <span className="pp-step">{state === "done" ? <Check size={10} /> : <Icon size={11} />}</span>
+                          <b>{s.ar}</b>
+                          <span>{viewOrder ? (i === stageIndex ? "الآن" : i < stageIndex ? "تم" : "بالانتظار") : "—"}</span>
+                        </li>
+                      );
+                    })}
                   </ol>
+                </section>
+
+                <section className="pp-panel">
+                  <div className="pp-panel-head"><h3>تفاصيل الطلب</h3><Receipt size={16} color="#8fa2bd" /></div>
+                  <div className="pp-times">
+                    <Row label="السيارة" value={vehicle} />
+                    <Row label="اللوحة" value={plate} />
+                    <Row label="المبلغ" value={viewOrder ? money(viewOrder.amount) : null} />
+                    <Row label="طريقة الدفع" value={payMethod(viewOrder?.payment_method)} />
+                    <Row label="حالة الدفع" value={payStatus(viewOrder?.payment_status)} />
+                    <Row label="العنوان" value={viewOrder?.address && viewOrder.address !== "—" ? viewOrder.address : null} />
+                  </div>
+                  {viewOrder && viewOrder.latitude && viewOrder.longitude ? (
+                    <a className="pp-btn ghost wide" style={{ marginTop: 12 }} href={`https://maps.google.com/?q=${viewOrder.latitude},${viewOrder.longitude}`} target="_blank" rel="noreferrer"><MapPin size={15} />فتح الموقع</a>
+                  ) : (
+                    <p className="pp-note"><Clock3 size={12} /> الخريطة هتظهر أول ما يكون للطلب موقع محفوظ.</p>
+                  )}
                 </section>
               </div>
             </div>
@@ -358,7 +424,7 @@ export function PremiumPreview() {
         )}
 
         <p className="pp-note">
-          معاينة تصميم فقط - البيانات المعروضة حقيقية من الحساب، والخريطة رسم توضيحي وليست تتبعاً مباشراً.
+          معاينة تصميم فقط · الكارت هو نفس كارت الموقع بدون أي تعديل على وجهه · الخريطة رسم توضيحي وليست تتبعاً مباشراً.
         </p>
       </div>
       <TabBar active={screen === "subscription" ? "subs" : screen === "track" ? "track" : "home"} />

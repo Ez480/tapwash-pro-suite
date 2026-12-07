@@ -206,3 +206,86 @@
 .pp-empty { font-size: 12px; color: var(--pp-muted); }
 .pp-actions { display: flex; gap: 10px; margin-top: 16px; }
 .pp-actions .pp-btn { flex: 1; }
+
+/* ---------- card wrapper: page frame only, the card component is untouched ---------- */
+.pp-cardwrap {
+  position: relative; margin-top: 14px; padding: 8px; border-radius: 30px;
+  border: 1px solid rgba(217, 189, 141, .28);
+  background: linear-gradient(180deg, rgba(217, 189, 141, .07), rgba(217, 189, 141, .02));
+  box-shadow: 0 30px 60px -44px rgba(0, 0, 0, .95);
+}
+.pp-cardwrap .tapwash-nfc-card { margin: 0 !important; width: 100%; max-width: none !important; }
+
+/* black card face variant: surface colour only, structure/labels/logo untouched */
+.pp-cardwrap.black .tapwash-nfc-card {
+  background: linear-gradient(135deg, #0a0d13 0%, #12161f 55%, #0b0f16 100%) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+}
+.pp-cardwrap.black .tapwash-nfc-card > div:first-child { opacity: .25; }
+.pp-cardwrap.black .tapwash-nfc-card > div:nth-child(2) {
+  background: rgba(255, 255, 255, .035) !important;
+  border-color: rgba(255, 255, 255, .10) !important;
+}
+.pp-cardwrap.black .tw-card-face {
+  background: #070a0f !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+}
+.pp-cardwrap.black .tw-card-face p { color: #ffffff !important; }
+.pp-cardwrap.black .tw-card-face p.text-muted-foreground { color: #8fb6ff !important; }
+.pp-cardwrap.black .tw-card-face svg { color: #8fb6ff !important; }
+.pp-cardwrap.black .tw-card-face img { filter: brightness(1.35) saturate(1.1); }
+
+/* ---------- washes hero (outside the card) ---------- */
+.pp-hero {
+  border-radius: 26px; padding: 20px 22px 18px; margin-bottom: 4px;
+  background: linear-gradient(165deg, rgba(217,189,141,.10), rgba(255,255,255,.02) 60%);
+  border: 1px solid rgba(217,189,141,.26);
+}
+.pp-figure { display: flex; align-items: baseline; gap: 10px; }
+.pp-figure b { font-size: 76px; line-height: .92; font-weight: 300; letter-spacing: -.04em; color: #fff; }
+.pp-figure span { font-size: 13px; color: var(--pp-muted); }
+.pp-bar { margin-top: 14px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.pp-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d9bd8d, #f0e0bd); }
+.pp-hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 11px; color: var(--pp-muted); }
+.pp-hero-foot b { color: #eef3fb; font-weight: 700; }
+
+.pp-order-ico.idle { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.10); color: #8fa2bd; }
+.pp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; }
+
+/* ---------- detail rows ---------- */
+.pp-times { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.07); }
+.pp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.pp-row:last-child { border-bottom: 0; }
+.pp-row-label { font-size: 12px; color: var(--pp-muted); }
+.pp-row b { font-size: 13px; font-weight: 700; color: #eef3fb; max-width: 62%; text-align: end; }
+.pp-row b.is-empty { color: #56657c; font-weight: 400; }
+
+/* ---------- package block ---------- */
+.pp-package { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.pp-package b { display: block; font-size: 15px; }
+.pp-package span { font-size: 11px; color: var(--pp-muted); }
+.pp-tiles { margin-top: 14px; }
+
+/* wrapper panel around the card: subtle in both variants so the face reads as the card */
+.pp-cardwrap .tapwash-nfc-card { background: rgba(255, 255, 255, .03) !important; border-color: rgba(255, 255, 255, .10) !important; box-shadow: none !important; }
+.pp-cardwrap .tapwash-nfc-card > div:first-child { opacity: .3; }
+.pp-cardwrap .tapwash-nfc-card > div:nth-child(2) { background: rgba(255, 255, 255, .03) !important; border-color: rgba(255, 255, 255, .08) !important; box-shadow: none !important; }
+
+/* blue face: copied verbatim from the live phone CSS (src/customer-mobile.css), applied at both widths */
+.pp-cardwrap.blue .tw-card-face {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(56,150,255,.55), transparent 55%),
+    radial-gradient(80% 70% at 5% 100%, rgba(120,200,255,.25), transparent 60%),
+    linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
+  border: 1px solid rgba(120,180,255,.35) !important;
+  box-shadow: 0 14px 34px rgba(10,20,50,.45), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.pp-cardwrap.blue .tw-card-face p { color: #fff !important; }
+.pp-cardwrap.blue .tw-card-face p.text-muted-foreground,
+.pp-cardwrap.blue .tw-card-face svg { color: #9fb8e8 !important; }
+.pp-cardwrap.blue .tw-card-face img { filter: brightness(1.4) saturate(1.2); }
+
+@media (min-width: 1024px) {
+  .pp-cardwrap { padding: 10px; }
+  .pp-cardwrap .tapwash-nfc-card { max-width: 430px !important; margin-inline: auto !important; }
+}
