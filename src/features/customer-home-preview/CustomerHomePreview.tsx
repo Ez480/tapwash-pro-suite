@@ -71,20 +71,21 @@ function Row({ label, value }: { label: string; value: string | null }) {
 
 // The customer hero: a shorter car band, the top bar blended straight onto the photo (no line),
 // and the car's name as the home page's ghost word inside the band.
-function TopBar({ name }: { name: string }) {
-  const initial = name.trim().charAt(0);
+function TopBar({ avatar }: { avatar?: string | null }) {
   return (
     <div className="cp-topbar">
       <Link to="/" className="cp-glass cp-glass-logo" aria-label="TapWash"><img src={LOGO} alt="" /></Link>
       <div className="cp-topbar-tools">
         <Link to="/orders" className="cp-glass" aria-label="الإشعارات"><Bell size={17} strokeWidth={1.9} aria-hidden="true" /></Link>
-        <Link to="/dashboard" className="cp-glass cp-ava" aria-label="البروفايل">{initial ? <span>{initial}</span> : <User size={17} strokeWidth={1.9} aria-hidden="true" />}</Link>
+        <Link to="/dashboard" className="cp-glass cp-ava" aria-label="البروفايل">
+          {avatar ? <img src={avatar} alt="" /> : <User size={17} strokeWidth={1.9} aria-hidden="true" />}
+        </Link>
       </div>
     </div>
   );
 }
 
-function HeroShell({ paint, body, name, card, children }: { paint: Paint | null; body: Body; name: string; card?: React.ReactNode; children: React.ReactNode }) {
+function HeroShell({ paint, body, avatar, card, children }: { paint: Paint | null; body: Body; avatar?: string | null; card?: React.ReactNode; children: React.ReactNode }) {
   const vars = paintVars(paint);
   const photo = heroPhoto(body);
   return (
@@ -95,7 +96,7 @@ function HeroShell({ paint, body, name, card, children }: { paint: Paint | null;
         {paint ? <span className="cp-tint-soft" /> : null}
         <span className="cp-hero2-scrim" />
       </div>
-      <TopBar name={name} />
+      <TopBar avatar={avatar} />
       <div className="cp-hero2-in">{children}</div>
       {card}
     </section>
@@ -285,16 +286,15 @@ export function CustomerHomePreview() {
           <HeroShell
             paint={paint}
             body={body}
-            name={name}
+            avatar={(profile as any)?.avatar_url ?? null}
             card={(
               <div className="cp-float-card">
                 <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
               </div>
             )}
           >
-            <p className="cp-hi" title={name || undefined}>
-              أهلاً بعودتك{name ? <><span>، </span><b>{name}</b></> : null}
-            </p>
+            <p className="cp-hi">أهلاً بعودتك</p>
+            {name ? <p className="cp-name" title={name}>{name}</p> : null}
             {heroModel ? <h1 className="cp-car" dir="auto">{heroModel}</h1> : null}
           </HeroShell>
 
@@ -304,7 +304,7 @@ export function CustomerHomePreview() {
 
       {screen === "track" && (
         <>
-          <HeroShell paint={paint} body={body} name={name}>
+          <HeroShell paint={paint} body={body} avatar={(profile as any)?.avatar_url ?? null}>
             <p className="cp-hi">تتبع الطلب</p>
             <h1 className="cp-car" dir="auto">{orderNo ? `#${orderNo}` : "لا يوجد طلب"}</h1>
             <div className="lux-ctas">
