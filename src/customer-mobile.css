@@ -539,3 +539,11 @@ html:root:root .customer-dashboard .tapwash-nfc-card {
     padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* Customer dashboard phones: the car word sits 40px above the card, not hidden
+   behind it (the card overlaps the hero by 108px on phones). */
+@media (max-width: 639px) {
+  .customer-dashboard .customer-hero-vehicle {
+    bottom: 148px !important;
+  }
+}
