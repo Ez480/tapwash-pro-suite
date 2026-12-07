@@ -199,10 +199,18 @@ function Home() {
               {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} dir="ltr">{siteSettings.email}</a> : null}
               {footAddress ? <span>{footAddress}</span> : <span className="lux-foot-missing">{pick("Address not set", "العنوان غير مضبوط")}</span>}
               <div className="lux-foot-social">
-                {footWaDigits ? <a href={`https://wa.me/${footWaDigits}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.facebook_url ? <a href={siteSettings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><Facebook size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.instagram_url ? <a href={siteSettings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={16} strokeWidth={2} /></a> : null}
-                {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} aria-label="Gmail" title="Gmail"><Mail size={16} strokeWidth={2} /></a> : null}
+                {footWaDigits
+                  ? <a href={`https://wa.me/${footWaDigits}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle size={16} strokeWidth={2} /></a>
+                  : <span className="lux-foot-social-off" role="img" aria-label={pick("WhatsApp is not set yet", "واتساب غير مضبوط بعد")} title={pick("WhatsApp is not set yet", "واتساب غير مضبوط بعد")}><MessageCircle size={16} strokeWidth={2} /></span>}
+                {siteSettings?.facebook_url
+                  ? <a href={siteSettings.facebook_url} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><Facebook size={16} strokeWidth={2} /></a>
+                  : <span className="lux-foot-social-off" role="img" aria-label={pick("Facebook is not set yet", "فيسبوك غير مضبوط بعد")} title={pick("Facebook is not set yet", "فيسبوك غير مضبوط بعد")}><Facebook size={16} strokeWidth={2} /></span>}
+                {siteSettings?.instagram_url
+                  ? <a href={siteSettings.instagram_url} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={16} strokeWidth={2} /></a>
+                  : <span className="lux-foot-social-off" role="img" aria-label={pick("Instagram is not set yet", "إنستجرام غير مضبوط بعد")} title={pick("Instagram is not set yet", "إنستجرام غير مضبوط بعد")}><Instagram size={16} strokeWidth={2} /></span>}
+                {siteSettings?.email
+                  ? <a href={`mailto:${siteSettings.email}`} aria-label="Gmail" title="Gmail"><Mail size={16} strokeWidth={2} /></a>
+                  : <span className="lux-foot-social-off" role="img" aria-label={pick("Email is not set yet", "البريد غير مضبوط بعد")} title={pick("Email is not set yet", "البريد غير مضبوط بعد")}><Mail size={16} strokeWidth={2} /></span>}
               </div>
             </div>
             <div className="lux-foot-col">
