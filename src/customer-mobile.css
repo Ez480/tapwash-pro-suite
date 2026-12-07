@@ -362,3 +362,113 @@
 @media (prefers-reduced-motion: reduce) {
   .customer-dashboard .customer-hero-image { transition: none !important; transform: none !important; }
 }
+
+
+/* Customer page finishing pass: match the black / sky-blue / restrained-gold
+   landing atmosphere, strengthen the welcome and keep the topbar readable. */
+.customer-dashboard {
+  background:
+    radial-gradient(72rem 38rem at 8% -8%, rgba(42,130,220,.19), transparent 62%),
+    radial-gradient(58rem 34rem at 100% 34%, rgba(20,92,165,.16), transparent 66%),
+    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.10), transparent 72%),
+    linear-gradient(155deg,#080d17 0%,#070a11 54%,#0b0c10 100%) !important;
+}
+html:not(.dark) .customer-dashboard {
+  background:
+    radial-gradient(72rem 38rem at 8% -8%, rgba(78,157,226,.20), transparent 62%),
+    radial-gradient(58rem 34rem at 100% 34%, rgba(109,166,220,.17), transparent 66%),
+    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.13), transparent 72%),
+    linear-gradient(155deg,#f3f6fa 0%,#eaf0f7 56%,#f4f0e8 100%) !important;
+}
+.customer-dashboard .cd-curtain {
+  background:
+    radial-gradient(72rem 38rem at 8% -8%, rgba(42,130,220,.19), transparent 62%),
+    radial-gradient(58rem 34rem at 100% 34%, rgba(20,92,165,.16), transparent 66%),
+    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.10), transparent 72%),
+    linear-gradient(155deg,#080d17 0%,#070a11 54%,#0b0c10 100%) !important;
+}
+html:not(.dark) .customer-dashboard .cd-curtain {
+  background:
+    radial-gradient(72rem 38rem at 8% -8%, rgba(78,157,226,.20), transparent 62%),
+    radial-gradient(58rem 34rem at 100% 34%, rgba(109,166,220,.17), transparent 66%),
+    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.13), transparent 72%),
+    linear-gradient(155deg,#f3f6fa 0%,#eaf0f7 56%,#f4f0e8 100%) !important;
+}
+.customer-dashboard header.app-topbar-glass {
+  padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+}
+.customer-dashboard header.app-topbar-glass > div {
+  min-height: 68px !important;
+  padding-inline: clamp(14px, 3vw, 34px) !important;
+  background: linear-gradient(180deg,rgba(3,8,17,.76),rgba(3,8,17,.22) 72%,transparent) !important;
+}
+.customer-dashboard header.app-topbar-glass .tw-mobile-top {
+  min-height: 58px;
+  padding: 5px 16px 10px !important;
+  background: linear-gradient(180deg,rgba(3,8,17,.78),rgba(3,8,17,.28) 78%,transparent) !important;
+}
+.customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-top-circle {
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid rgba(164,205,255,.30) !important;
+  background: rgba(7,17,32,.58) !important;
+  color: #d8eaff !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.customer-dashboard .customer-hero-welcome {
+  top: clamp(128px, 15vw, 194px) !important;
+  max-width: min(760px, 82%) !important;
+}
+.customer-dashboard .customer-hero-welcome p {
+  margin-bottom: 11px !important;
+  font-size: clamp(11px, 1.1vw, 13px) !important;
+  letter-spacing: .25em !important;
+}
+.customer-dashboard .customer-hero-welcome h1 {
+  font-size: clamp(34px, 5.2vw, 58px) !important;
+  line-height: 1.22 !important;
+  font-weight: 750 !important;
+}
+.customer-dashboard .customer-hero-vehicle {
+  bottom: 38px !important;
+  color: #e2c18a !important;
+  font-size: clamp(19px, 2.5vw, 28px) !important;
+  font-weight: 600 !important;
+  letter-spacing: .055em !important;
+  text-shadow: 0 2px 22px rgba(0,0,0,.92), 0 0 26px rgba(218,177,108,.18) !important;
+}
+.customer-dashboard .customer-hero-vehicle span {
+  padding-bottom: 14px !important;
+  border-bottom-color: rgba(226,193,138,.62) !important;
+}
+html[dir="rtl"] .customer-dashboard .customer-hero-vehicle {
+  letter-spacing: .01em !important;
+}
+@media (max-width: 639px) {
+  .customer-dashboard header.app-topbar-glass > div {
+    min-height: 0 !important;
+    padding-inline: 0 !important;
+    background: none !important;
+  }
+  .customer-dashboard header.app-topbar-glass .tw-mobile-top {
+    min-height: 66px !important;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 16px 10px !important;
+  }
+  .customer-dashboard .customer-hero-media { height: 530px !important; }
+  .customer-dashboard .customer-hero-welcome {
+    top: 145px !important;
+    inset-inline: 24px !important;
+    max-width: 88% !important;
+  }
+  .customer-dashboard .customer-hero-welcome p { font-size: 10px !important; }
+  .customer-dashboard .customer-hero-welcome h1 {
+    font-size: clamp(31px, 8.2vw, 39px) !important;
+    line-height: 1.28 !important;
+  }
+  .customer-dashboard .customer-hero-vehicle {
+    bottom: 42px !important;
+    inset-inline: 18px !important;
+    font-size: clamp(17px, 4.8vw, 21px) !important;
+  }
+  .customer-dashboard .customer-hero-vehicle span { padding-inline: 8px !important; }
+}
