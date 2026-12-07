@@ -1,0 +1,220 @@
+/* Customer pages in the home-page design language.
+   Every value below is either a home-page (src/lux.css) token used as-is,
+   or a layout helper that uses those tokens. No new colours, fonts or icons. */
+
+.cp {
+  display: block;
+  min-height: 100vh;
+}
+
+/* hero band: same rhythm as .lux-hero, shorter because it carries account info */
+.cp .lux-hero { min-height: 480px; }
+.cp .lux-hero-in { padding-top: 96px; padding-bottom: 54px; }
+.cp .lux-hero-type { width: 58%; }
+.cp-hero-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 22px;
+}
+.cp-hero-figure b {
+  font-family: Outfit, Sora, sans-serif;
+  font-weight: 400;
+  font-size: clamp(44px, 5vw, 72px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cp-hero-figure span { font-size: 12px; color: var(--muted); }
+
+/* two-card grid, same 22px gap feel as the home cards */
+.cp-grid { display: grid; gap: 22px; grid-template-columns: 1fr 1fr; align-items: start; }
+.cp-grid.one { grid-template-columns: 1fr; }
+
+/* rows inside a lux-card */
+.cp-rows { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--card-rule); }
+.cp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-rule);
+  font-size: 12.5px;
+}
+.cp-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.cp-row span { color: var(--muted); }
+.cp-row b { color: var(--ink); font-weight: 600; text-align: end; }
+.cp-row b.is-empty { color: var(--muted); font-weight: 400; }
+.cp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+
+/* the real NFC card, framed like the home cards; face kept exactly as it is today */
+.cp-cardwrap {
+  border-radius: 22px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  box-shadow: var(--card-shadow);
+  padding: 10px;
+}
+.cp-cardwrap .tapwash-nfc-card {
+  margin: 0 !important;
+  width: 100%;
+  max-width: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.cp-cardwrap .tapwash-nfc-card > div:first-child { display: none; }
+.cp-cardwrap .tapwash-nfc-card > div:nth-child(2) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+/* card face: copied verbatim from the live phone CSS (src/customer-mobile.css) */
+.cp-cardwrap .tw-card-face {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(56, 150, 255, .55), transparent 55%),
+    radial-gradient(80% 70% at 5% 100%, rgba(120, 200, 255, .25), transparent 60%),
+    linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
+  border: 1px solid rgba(120, 180, 255, .35) !important;
+  box-shadow: 0 14px 34px rgba(10, 20, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+.cp-cardwrap .tw-card-face p { color: #fff !important; }
+.cp-cardwrap .tw-card-face p.text-muted-foreground,
+.cp-cardwrap .tw-card-face svg { color: #9fb8e8 !important; }
+.cp-cardwrap .tw-card-face img { filter: brightness(1.4) saturate(1.2); }
+
+/* status timeline in the home type scale */
+.cp-time { list-style: none; margin: 20px 0 0; padding: 0; }
+.cp-time li { position: relative; padding: 0 0 16px 0; padding-inline-start: 30px; }
+.cp-time li:last-child { padding-bottom: 0; }
+.cp-time li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 20px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--card-rule);
+}
+.cp-time li:last-child::before { display: none; }
+.cp-time .cp-step {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--card-rule);
+  color: var(--muted);
+  background: transparent;
+}
+.cp-time li.done .cp-step { border-color: var(--rule-gold); color: var(--gold); }
+.cp-time li.now .cp-step { border-color: var(--gold); background: var(--gold); color: var(--pill-ink); }
+.cp-time b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.cp-time li:not(.done):not(.now) b { color: var(--muted); font-weight: 400; }
+.cp-time em { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* map frame: home card surface, vector route in the gold accent */
+.cp-map {
+  position: relative;
+  margin-top: 20px;
+  height: 170px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--card-rule);
+  background: var(--field-bg);
+}
+.cp-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cp-map-label {
+  position: absolute;
+  inset: auto 12px 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cp-map-label b { color: var(--ink); font-weight: 600; }
+
+/* driver */
+.cp-driver { display: flex; align-items: center; gap: 13px; margin-top: 18px; }
+.cp-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-gold);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-family: Outfit, Sora, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  flex: none;
+}
+.cp-driver-meta { flex: 1; min-width: 0; }
+.cp-driver-meta b { display: block; font-size: 13.5px; color: var(--ink); }
+.cp-driver-meta span { font-size: 11.5px; color: var(--muted); }
+.cp-round {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+.cp-round.gold { border-color: transparent; background: var(--gold); color: var(--pill-ink); }
+.cp-round[disabled] { opacity: 0.4; }
+
+/* labels / chips */
+.cp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--gold-text);
+  border: 1px dashed var(--rule-gold);
+  border-radius: 999px;
+  padding: 5px 11px;
+  margin-bottom: 14px;
+}
+.cp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--gold-text);
+  border: 1px solid var(--rule-gold);
+  border-radius: 999px;
+  padding: 6px 13px;
+}
+.cp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; }
+.cp-dot.idle { background: var(--muted); }
+.cp-note { font-size: 11px; color: var(--muted); margin-top: 14px; }
+
+@media (max-width: 820px) {
+  .cp .lux-hero { min-height: 0; }
+  .cp .lux-hero-in { padding: 0 var(--pad) 34px; margin-top: -64px; }
+  .cp .lux-hero-type { width: 100%; }
+  .cp .lux-hero-photo { height: 320px; }
+  .cp-grid { grid-template-columns: 1fr; gap: 16px; }
+  .cp-cardwrap { border-radius: 18px; padding: 8px; }
+  .cp-map { height: 150px; }
+}
+
+/* map colours follow the same rules as everything else (works in light and dark) */
+.cp-grid-lines line { stroke: var(--card-rule); }
+.cp-road-lines path { stroke: var(--rule); }
+.cp-route { stroke: var(--gold); opacity: .55; }
+.cp-route.live { opacity: 1; }
+.cp-pin { fill: var(--bg); stroke: var(--gold); }
+.cp-pin.on { fill: var(--gold); }
+.cp-pin.end { fill: var(--gold); opacity: .7; stroke: none; }
