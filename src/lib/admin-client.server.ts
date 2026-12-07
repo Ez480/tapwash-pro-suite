@@ -90,6 +90,5 @@ export async function envReport() {
     hasUrl: Boolean(await readEnv("SUPABASE_URL")),
     hasServiceRole: Boolean(await readEnv("SUPABASE_SERVICE_ROLE_KEY")),
     supabaseNames: all.filter((name) => name.toUpperCase().includes("SUPABASE")),
-    names: all.slice(0, 60),
   };
 }
