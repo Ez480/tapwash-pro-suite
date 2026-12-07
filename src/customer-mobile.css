@@ -483,7 +483,7 @@ html[dir="rtl"] .customer-dashboard .customer-hero-vehicle {
 /* The card section itself was carrying a backdrop blur that smeared the hero
    photo around the card. The card face paints its own opaque gradient, so the
    backdrop blur is removed here. */
-.customer-dashboard .tapwash-nfc-card {
+html:root:root .customer-dashboard .tapwash-nfc-card {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
