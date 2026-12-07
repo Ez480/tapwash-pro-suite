@@ -4,10 +4,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSettings } from "@/lib/data";
+import heroCar from "@/assets/hero-car.jpg";
 
 type HeroImage = { url: string; path?: string };
 
-export function CustomerHero({ name, carId }: { name?: string | null; carId?: string | null }) {
+export function CustomerHero({ name, carId, customerId }: { name?: string | null; carId?: string | null; customerId?: string | null }) {
   const { pick, dir } = useI18n();
   const { data: settings } = useSettings();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -17,18 +18,23 @@ export function CustomerHero({ name, carId }: { name?: string | null; carId?: st
   }, [settings]);
   const intervalSeconds = Math.min(30, Math.max(3, Number((settings as any)?.customer_hero_interval_seconds) || 5));
   const { data: car } = useQuery({
-    queryKey: ["customer-hero-car", carId],
-    enabled: Boolean(carId),
+    queryKey: ["customer-hero-car", customerId, carId],
+    enabled: Boolean(customerId),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("cars").select("brand,model").eq("id", carId!).maybeSingle();
+      const { data, error } = await (supabase as any)
+        .from("cars")
+        .select("id,brand,model,created_at")
+        .eq("customer_id", customerId!)
+        .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as { brand?: string | null; model?: string | null } | null;
+      const customerCars = (data ?? []) as { id: string; brand?: string | null; model?: string | null }[];
+      return customerCars.find((item) => item.id === carId) ?? customerCars[0] ?? null;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
   });
   const carName = [car?.brand, car?.model].filter(Boolean).join(" ") || pick("Your vehicle", "سيارتك");
 
-  useEffect(() => {
+    useEffect(() => {
     setActiveIndex(0);
   }, [images.length]);
 
