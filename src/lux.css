@@ -867,7 +867,7 @@ html:root:root:root body [role="dialog"].public-menu-glass .tw-menu-share {
 
 /* ---------- footer columns (preview) ---------- */
 .lux .lux-foot-in { flex-direction: column; align-items: stretch; gap: 18px; padding: 30px var(--pad) 22px; }
-.lux .lux-foot-cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 30px; width: 100%; }
+.lux .lux-foot-cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 30px; width: 100%; }
 .lux .lux-foot-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .lux .lux-foot-h { margin: 0 0 2px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); }
 .lux .lux-foot-col a { color: var(--muted); text-decoration: none; transition: color 0.15s ease; }

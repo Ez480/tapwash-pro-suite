@@ -1,4 +1,4 @@
-import { Droplet, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -45,9 +45,7 @@ export function PreviousWashesCards<T extends CardRow>({ orders, onReorder }: { 
             <p className="mt-2 truncate text-base font-bold text-foreground">{o.wash_type || pick("TapWash service", "خدمة TapWash")}</p>
             <p className="mt-1 text-sm text-muted-foreground">{stamp(start)}</p>
           </div>
-          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-            <Droplet className="size-3.5" />{pick("Completed", "مكتملة")}
-          </span>
+          <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">{pick("Completed", "مكتملة")}</span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-sm">
           <div>

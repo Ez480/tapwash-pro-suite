@@ -195,7 +195,6 @@ function Home() {
             <div className="lux-foot-col">
               <p className="lux-foot-h">{pick("Contact", "تواصل معنا")}</p>
               {siteSettings?.phone ? <a href={`tel:${siteSettings.phone}`} dir="ltr">{siteSettings.phone}</a> : <span className="lux-foot-missing">{pick("Phone not set", "رقم الهاتف غير مضبوط")}</span>}
-              {siteSettings?.email ? <a href={`mailto:${siteSettings.email}`} dir="ltr">{siteSettings.email}</a> : <span className="lux-foot-missing">{pick("Email not set yet", "البريد الإلكتروني غير مضبوط بعد")}</span>}
               {footAddress ? <span>{footAddress}</span> : <span className="lux-foot-missing">{pick("Address not set", "العنوان غير مضبوط")}</span>}
             </div>
             <div className="lux-foot-col">
@@ -203,11 +202,6 @@ function Home() {
               <Link to="/packages">{t("nav_packages")}</Link>
               <Link to="/offers">{t("nav_offers")}</Link>
               <Link to="/contact">{pick("Request an NFC card", "اطلب كارت NFC")}</Link>
-            </div>
-            <div className="lux-foot-col">
-              <p className="lux-foot-h">{pick("Legal", "قانوني")}</p>
-              <a href="/privacy">{pick("Privacy policy", "سياسة الخصوصية")}</a>
-              <a href="/terms">{pick("Terms of use", "شروط الاستخدام")}</a>
             </div>
           </div>
           <div className="lux-foot-base"><span>© {new Date().getFullYear()} TapWash</span></div>
