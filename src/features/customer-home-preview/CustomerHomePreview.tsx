@@ -298,7 +298,7 @@ export function CustomerHomePreview() {
             <div className="cp-fitbox">
               <p className="cp-hi">أهلاً بعودتك</p>
               {name ? <p className="cp-name">{name}</p> : null}
-              {carEn ? <p className="cp-car"><span dir="ltr">{carEn}</span></p> : null}
+              {carEn ? <p className="cp-car lux-l2"><em dir="ltr">{carEn}</em></p> : null}
             </div>
           </HeroShell>
 

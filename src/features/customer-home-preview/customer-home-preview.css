@@ -667,12 +667,12 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 }
 .cp-hero2-in .cp-fitbox .cp-car {
   margin-top: 20px;
-  font-size: 25px;
-  font-weight: 600;
+  font-size: 37px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.01em;
-  color: var(--gold);
-  opacity: .6;
+  color: var(--ink);
+  opacity: 1;
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
