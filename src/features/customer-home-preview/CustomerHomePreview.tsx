@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Bell, Check, User, ChevronRight, ClipboardList, Clock3, Droplets, Facebook, Instagram, Mail, MapPin,
@@ -11,7 +11,7 @@ import { MobileTabBar } from "@/components/app/MobileTabBar";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/auth";
 import { useMyCards, useMySubscription, useMyWashes, useProfile, useSettings } from "@/lib/data";
-import { type Body, type Paint, heroPhoto, paintVars, resolveBody, resolvePaint } from "./car-theme";
+import { type Body, type Paint, englishCar, heroPhoto, paintVars, resolveBody, resolvePaint } from "./car-theme";
 
 const LOGO = "/icons/tapwash-logo.svg";
 
@@ -103,32 +103,6 @@ function HeroShell({ paint, body, avatar, card, children }: { paint: Paint | nul
   );
 }
 
-
-// One line, fitted to the width of its container: measure the text at 100px, then set the
-// font size that makes it exactly as wide as the box. Never wraps, never clips, any screen.
-function FitText({ text, className, dir, max = 140 }: { text: string; className: string; dir?: "auto" | "rtl" | "ltr"; max?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    const box = el?.parentElement;
-    if (!el || !box) return;
-    const fit = () => {
-      const target = box.clientWidth;
-      if (!target) return;
-      el.style.fontSize = "100px";
-      const natural = el.scrollWidth;
-      if (!natural) return;
-      const size = Math.min(max, (100 * target) / natural);
-      el.style.fontSize = `${size}px`;
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    if (document.fonts?.ready) void document.fonts.ready.then(fit).catch(() => {});
-    return () => ro.disconnect();
-  }, [text, max]);
-  return <span ref={ref} className={className} dir={dir}>{text}</span>;
-}
 
 function MapFrame({ live, label, sub }: { live: boolean; label: string; sub?: string }) {
   const pct = live ? 58 : 0;
@@ -303,6 +277,7 @@ export function CustomerHomePreview() {
   const bodyParam = params.get("body");
   const body: Body = bodyParam === "suv" || bodyParam === "coupe" || bodyParam === "sedan" ? bodyParam : resolveBody(modelText);
   const heroModel = modelText && modelText.trim() ? modelText.trim() : null;
+  const carEn = englishCar(heroModel);
 
   return (
     <div className="lux cp" dir="rtl">
@@ -321,9 +296,9 @@ export function CustomerHomePreview() {
             )}
           >
             <div className="cp-fitbox">
-              <FitText className="cp-hi" text="أهلاً بعودتك" max={120} />
-              {name ? <FitText className="cp-name" text={name} max={72} /> : null}
-              {heroModel ? <FitText className="cp-car" text={heroModel} dir="auto" max={96} /> : null}
+              <p className="cp-hi">أهلاً بعودتك</p>
+              {name ? <p className="cp-name">{name}</p> : null}
+              {carEn ? <p className="cp-car"><span dir="ltr">{carEn}</span></p> : null}
             </div>
           </HeroShell>
 

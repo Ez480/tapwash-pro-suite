@@ -92,3 +92,33 @@ export function paintVars(p: Paint | null): Record<string, string> {
   const paint = p ?? { hex: "#2b3a55" };
   return { "--paint": paint.hex, "--lift": String((p as Paint)?.lift ?? 1), "--sat": String((p as Paint)?.sat ?? 0.7) } as Record<string, string>;
 }
+
+// The customer hero writes the car in English only. Stored brand text is Arabic, so the
+// brand is mapped to its English name and any leftover Arabic is dropped.
+const BRAND_EN: Record<string, string> = {
+  "مرسيدس بنز": "Mercedes", "مرسيدس": "Mercedes",
+  "بي إم دبليو": "BMW", "بي ام دبليو": "BMW", "بي ام": "BMW", "bmw": "BMW",
+  "أودي": "Audi", "اودي": "Audi",
+  "تويوتا": "Toyota", "هيونداي": "Hyundai", "هيونداى": "Hyundai", "كيا": "Kia",
+  "نيسان": "Nissan", "هوندا": "Honda", "شيفروليه": "Chevrolet", "فورد": "Ford",
+  "فولكس فاجن": "Volkswagen", "فولكسفاجن": "Volkswagen", "سكودا": "Skoda", "بيجو": "Peugeot",
+  "رينو": "Renault", "سيات": "Seat", "ميتسوبيشي": "Mitsubishi", "سوزوكي": "Suzuki",
+  "شيري": "Chery", "إم جي": "MG", "ام جي": "MG", "جيلي": "Geely", "بي واي دي": "BYD",
+  "تشانجان": "Changan", "هافال": "Haval", "أوبل": "Opel", "اوبل": "Opel", "سوبارو": "Subaru",
+  "مازدا": "Mazda", "جيب": "Jeep", "لاند روفر": "Land Rover", "بورش": "Porsche",
+  "جاكوار": "Jaguar", "فولفو": "Volvo", "تسلا": "Tesla", "ميني": "Mini", "فيات": "Fiat",
+  "ستروين": "Citroen", "دايو": "Daewoo", "فيراري": "Ferrari", "لامبورغيني": "Lamborghini",
+  "بنتلي": "Bentley", "رولز رويس": "Rolls-Royce", "إنفينيتي": "Infiniti", "الفا روميو": "Alfa Romeo",
+};
+
+export function englishCar(raw?: string | null): string | null {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  let out = text;
+  for (const [ar, en] of Object.entries(BRAND_EN)) {
+    out = out.split(ar).join(en);
+  }
+  out = out.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ");
+  out = out.replace(/\s+/g, " ").trim();
+  return out || null;
+}
