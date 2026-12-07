@@ -34,7 +34,7 @@ export function CustomerHero({ name, carId, customerId }: { name?: string | null
   });
   const carName = [car?.brand, car?.model].filter(Boolean).join(" ") || pick("Your vehicle", "سيارتك");
 
-    useEffect(() => {
+  useEffect(() => {
     setActiveIndex(0);
   }, [images.length]);
 
@@ -62,9 +62,7 @@ export function CustomerHero({ name, carId, customerId }: { name?: string | null
             loading={index === 0 ? "eager" : "lazy"}
           />
         )) : (
-          <div className="customer-hero-fallback">
-            <div className="customer-hero-fallback-mark">TapWash</div>
-          </div>
+          <img src={heroCar} alt={carName} className="customer-hero-image is-active" fetchPriority="high" loading="eager" />
         )}
         <div className="customer-hero-shade" />
         <div className="customer-hero-welcome">
