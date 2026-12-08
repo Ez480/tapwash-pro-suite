@@ -944,3 +944,8 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
   .customer-dashboard .tw-customer-live-steps > div { gap: 7px; }
   .customer-dashboard .tw-customer-live-steps small { font-size: 10px; }
 }
+
+/* customer home: the page ends under the NFC card on phones (stats strip, subscription panels) */
+@media (max-width: 639px) {
+  .customer-dashboard .tw-cust-stats { display: none !important; }
+}
