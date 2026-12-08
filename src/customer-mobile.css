@@ -744,7 +744,6 @@ html:not(.dark) .customer-dashboard {
 .customer-dashboard .panel .border-border,
 .customer-dashboard .panel .border-b { border-color: rgba(143,184,218,.16) !important; }
 .customer-dashboard .panel [role="progressbar"] { background: rgba(132,190,226,.18) !important; }
-.customer-dashboard .customer-dashboard .panel { min-width: 0; }
 html:not(.dark) .customer-dashboard .panel,
 html:not(.dark) .customer-dashboard .tw-track-card {
   border-color: rgba(69,104,137,.14) !important;
@@ -756,7 +755,6 @@ html:not(.dark) .customer-dashboard .panel .text-muted-foreground { color: #687d
 html:not(.dark) .customer-dashboard .panel .text-primary { color: #1677b8 !important; }
 html:not(.dark) .customer-dashboard .panel .border-border,
 html:not(.dark) .customer-dashboard .panel .border-b { border-color: rgba(69,104,137,.14) !important; }
-.customer-dashboard .customer-hero-stack + .lg\\:col-span-3 { min-width: 0; }
 .customer-dashboard .tw-tabbar {
   border: 1px solid rgba(158,205,239,.24) !important;
   background: rgba(13,25,39,.70) !important;
