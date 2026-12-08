@@ -845,3 +845,102 @@ html:not(.dark) .customer-dashboard .tw-tabbar .it.on { color: #fff !important; 
     order: -1;
   }
 }
+
+
+/* Live map and journey on the real customer dashboard. */
+.customer-dashboard .tw-customer-live-section {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, .85fr);
+  gap: 14px;
+  margin: 8px 0 18px;
+  min-width: 0;
+}
+.customer-dashboard .tw-customer-live-map-shell,
+.customer-dashboard .tw-customer-live-stages {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(143,184,218,.22);
+  border-radius: 22px;
+  background: rgba(12,25,40,.78);
+  box-shadow: 0 16px 38px -28px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.customer-dashboard .tw-customer-live-map { height: 360px; }
+.customer-dashboard .tw-customer-live-map-label {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(82%, 310px);
+  padding: 11px 15px;
+  border: 1px solid rgba(170,210,244,.25);
+  border-radius: 16px;
+  color: #eff8ff;
+  background: rgba(5,16,29,.78);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+.customer-dashboard .tw-customer-live-map-label p,
+.customer-dashboard .tw-customer-live-heading > div > span {
+  margin: 0 0 3px;
+  color: #8fcfff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.customer-dashboard .tw-customer-live-map-label strong { display: block; font-size: 13px; line-height: 1.35; }
+.customer-dashboard .tw-customer-live-pulse {
+  width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%;
+  background: #38bdf8; box-shadow: 0 0 0 5px rgba(56,189,248,.15), 0 0 18px rgba(56,189,248,.65);
+}
+.customer-dashboard .tw-customer-live-map-caption {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 3px;
+  padding: 11px 14px;
+  border: 1px solid rgba(170,210,244,.20);
+  border-radius: 14px;
+  color: #eef7ff;
+  background: rgba(5,16,29,.76);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.customer-dashboard .tw-customer-live-map-caption span { color: #9db6cb; font-size: 10px; }
+.customer-dashboard .tw-customer-live-map-caption strong { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.customer-dashboard .tw-customer-live-stages { padding: 20px; }
+.customer-dashboard .tw-customer-live-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.customer-dashboard .tw-customer-live-heading h3 { margin: 0; color: #f0f7ff; font-size: 19px; font-weight: 750; }
+.customer-dashboard .tw-customer-live-number { padding: 6px 9px; border: 1px solid rgba(143,199,239,.2); border-radius: 9px; color: #b8d9f1; font: 10px ui-monospace,monospace; }
+.customer-dashboard .tw-customer-live-steps { display: grid; gap: 12px; margin-top: 22px; }
+.customer-dashboard .tw-customer-live-steps > div { display: flex; align-items: center; gap: 10px; min-width: 0; color: #8299ad; }
+.customer-dashboard .tw-customer-live-steps > div > span { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(143,184,218,.22); border-radius: 50%; font-size: 10px; }
+.customer-dashboard .tw-customer-live-steps small { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.customer-dashboard .tw-customer-live-steps > .is-done { color: #b8d8ee; }
+.customer-dashboard .tw-customer-live-steps > .is-done > span { border-color: rgba(56,189,248,.42); color: #75cfff; background: rgba(56,189,248,.10); }
+.customer-dashboard .tw-customer-live-steps > .is-current { color: #f5fbff; font-weight: 750; }
+.customer-dashboard .tw-customer-live-steps > .is-current > span { border-color: #58bdf2; color: #061522; background: #58bdf2; box-shadow: 0 0 18px rgba(56,189,248,.25); }
+.customer-dashboard .tw-customer-live-hint { margin: 18px 0 0; padding-top: 13px; border-top: 1px solid rgba(143,184,218,.14); color: #91a9bd; font-size: 10px; line-height: 1.6; }
+html:not(.dark) .customer-dashboard .tw-customer-live-map-shell,
+html:not(.dark) .customer-dashboard .tw-customer-live-stages { border-color: rgba(69,104,137,.16); background: rgba(255,255,255,.88); box-shadow: 0 14px 34px -28px rgba(22,42,64,.30), inset 0 1px 0 rgba(255,255,255,.92); }
+html:not(.dark) .customer-dashboard .tw-customer-live-heading h3 { color: #172334; }
+html:not(.dark) .customer-dashboard .tw-customer-live-number { color: #42647d; border-color: rgba(69,104,137,.18); }
+html:not(.dark) .customer-dashboard .tw-customer-live-steps > div { color: #72869a; }
+html:not(.dark) .customer-dashboard .tw-customer-live-steps > .is-done { color: #42647d; }
+html:not(.dark) .customer-dashboard .tw-customer-live-steps > .is-current { color: #172334; }
+html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; border-top-color: rgba(69,104,137,.14); }
+@media (max-width: 767px) {
+  .customer-dashboard .tw-customer-live-section { grid-template-columns: minmax(0,1fr); gap: 10px; margin: 10px 0 14px; }
+  .customer-dashboard .tw-customer-live-map { height: 300px; }
+  .customer-dashboard .tw-customer-live-map-label { top: 11px; inset-inline-start: 11px; padding: 9px 12px; }
+  .customer-dashboard .tw-customer-live-map-caption { inset-inline: 10px; bottom: 10px; }
+  .customer-dashboard .tw-customer-live-stages { padding: 16px; }
+  .customer-dashboard .tw-customer-live-steps { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; margin-top: 16px; }
+  .customer-dashboard .tw-customer-live-steps > div { gap: 7px; }
+  .customer-dashboard .tw-customer-live-steps small { font-size: 10px; }
+}
