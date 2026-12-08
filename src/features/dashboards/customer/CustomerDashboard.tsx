@@ -11,6 +11,7 @@ import { CustomerNfcGlassCard } from "@/components/app/CustomerNfcGlassCard";
 import { CustomerHero } from "@/components/app/CustomerHero";
 import { MyCars } from "@/components/app/MyCars";
 import { MobileTrackLine } from "@/components/app/MobileTracking";
+import { TrackMapGL } from "@/components/app/TrackMapGL";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession, useUserRoles } from "@/lib/auth";
@@ -112,6 +113,7 @@ export function CustomerDashboard() {
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadOrder = async () => { const { data } = await (supabase as any).from("booking_requests").select("*").eq("customer_id", user.id).not("status", "in", "(closed,rejected,cancelled)").or("status.neq.completed,updated_at.gte." + new Date(Date.now() - 2 * 3600 * 1000).toISOString()).order("updated_at", { ascending: false }).limit(1).maybeSingle(); if (mounted) setCurrentOrder((cur: CurrentOrder | null) => data ?? (cur && cur["__sub"] ? cur : null)); }; void loadOrder(); const channel = supabase.channel(`customer-booking-order-${user.id}`).on("postgres_changes", { event: "*", schema: "public", table: "booking_requests", filter: `customer_id=eq.${user.id}` }, () => void loadOrder()).subscribe(); return () => { mounted = false; void supabase.removeChannel(channel); }; }, [user?.id]);
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadSubWash = async () => { const { data: w } = await (supabase as any).rpc("customer_current_wash"); if (!mounted) return; setCurrentOrder((cur: CurrentOrder | null) => { if (cur && !cur["__sub"]) return cur; if (w && w.id) return { __sub: true, id: w.id, serial_number: w.serial_number, title: w.title, status: w.stage, scheduled_at: w.scheduled_at, updated_at: w.updated_at, payment_method: "cash", payment_status: "paid" }; return null; }); }; void loadSubWash(); const timer = window.setInterval(() => void loadSubWash(), 30000); const ch = supabase.channel("customer-order-notices-" + user.id).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "customer_id=eq." + user.id }, () => void loadSubWash()).subscribe(); return () => { mounted = false; window.clearInterval(timer); void supabase.removeChannel(ch); }; }, [user?.id]);
   const statusLabel = (s?: string | null) => s === "active" ? t("active") : s === "expired" ? t("expired") : s === "cancelled" ? t("cancelled") : s === "pending" ? t("pending") : t("none"); const currentStage = orderStages.find(s => s.key === normalizeOrderStatus(currentOrder?.status)) ?? orderStages[0]; const currentIndex = Math.max(orderStages.findIndex(s => s.key === currentStage.key), 0);
+  const mapDestination = currentOrder && !currentOrder["__sub"] && Number.isFinite(Number(currentOrder.latitude)) && Number.isFinite(Number(currentOrder.longitude)) && Number(currentOrder.latitude) !== 0 && Number(currentOrder.longitude) !== 0 ? { lat: Number(currentOrder.latitude), lng: Number(currentOrder.longitude) } : null;
   const dashHash = useRouterState({ select: (st) => st.location.hash }); const mobileProfile = String(dashHash).replace("#", "") === "profile";
   const onlineOrderAwaiting = Boolean(currentOrder && String(currentOrder["payment_method"] ?? "cash") !== "cash" && String(currentOrder["payment_status"] ?? "") !== "paid");
   const onlineOrderStageIndex = currentOrder && String(currentOrder["payment_status"] ?? "") === "paid" ? 1 : 0;
@@ -122,6 +124,24 @@ export function CustomerDashboard() {
     
     
     <div className="customer-hero-stack lg:col-span-5"><CustomerHero name={profile?.full_name || user?.email} customerId={user?.id} carId={sub?.car_id || cards?.[0]?.car_id} /><CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} /></div>
+    {currentOrder && mapDestination ? <section className="tw-customer-live-section lg:col-span-5" aria-label={pick("Live order tracking", "تتبع الطلب المباشر")}>
+      <div className="tw-customer-live-map-shell">
+        <div className="tw-customer-live-map"><TrackMapGL orderId={String(currentOrder.id)} destination={mapDestination} /></div>
+        <div className="tw-customer-live-map-label">
+          <span className="tw-customer-live-pulse" />
+          <div><p>{pick("TAPWASH LIVE", "تاب واش مباشر")}</p><strong>{pick(currentStage.en, currentStage.ar)}</strong></div>
+        </div>
+        <div className="tw-customer-live-map-caption">
+          <span>{pick("Your delivery destination", "موقع استلام سيارتك")}</span>
+          <strong>{currentOrder.address || pick("Saved order location", "الموقع المسجل للطلب")}</strong>
+        </div>
+      </div>
+      <div className="tw-customer-live-stages">
+        <div className="tw-customer-live-heading"><div><span>{pick("ORDER JOURNEY", "رحلة طلبك")}</span><h3>{pick("Follow every step", "تابع كل خطوة")}</h3></div><span className="tw-customer-live-number">#{String(currentOrder.serial_number || currentOrder.id).slice(0, 8).toUpperCase()}</span></div>
+        <div className="tw-customer-live-steps">{orderStages.map((stage, index) => <div key={stage.key} className={index < currentIndex ? "is-done" : index === currentIndex ? "is-current" : ""}><span>{index < currentIndex ? "✓" : String(index + 1).padStart(2, "0")}</span><small>{pick(stage.en, stage.ar)}</small></div>)}</div>
+        <p className="tw-customer-live-hint">{pick("Courier location refreshes automatically when a live GPS signal is available.", "موقع الدليفري بيتحدث تلقائيًا عند توفر إشارة GPS مباشرة.")}</p>
+      </div>
+    </section> : null}
     <div className="lg:col-span-3">
     {sub && !pendingSub && <MembershipGlassCard sub={sub} total={total} remaining={remaining} used={used} statusLabel={statusLabel} pick={pick} t={t} />}
     {(pendingSub || (pendingRequest && !sub)) ? <RequestTracker title={pick("Confirmation stages", "مراحل تأكيد طلبك")} stageIndex={requestStageIndex} stages={activationStages} pick={pick} /> : null}
