@@ -116,7 +116,7 @@ export function CustomerDashboard() {
   const onlineOrderAwaiting = Boolean(currentOrder && String(currentOrder["payment_method"] ?? "cash") !== "cash" && String(currentOrder["payment_status"] ?? "") !== "paid");
   const onlineOrderStageIndex = currentOrder && String(currentOrder["payment_status"] ?? "") === "paid" ? 1 : 0;
   const requestStageIndex = pendingRequest ? (String(pendingRequest["payment_status"] ?? "") === "paid" ? 2 : 1) : 0;
-  return <div className="customer-dashboard min-h-screen bg-background">><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
+  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
     <div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-5 lg:items-start lg:gap-x-6" + (mobileProfile ? " hidden sm:grid" : "")}>
     
     
