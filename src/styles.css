@@ -48,10 +48,10 @@
 
 .dark .customer-site .customer-footer p, .dark .customer-site .customer-footer a { color: var(--color-foreground); }
 .dark .customer-site .customer-footer .text-muted-foreground { color: var(--color-muted-foreground); }
-.dark .customer-site .panel, .dark .customer-dashboard .panel { border-color: color-mix(in oklch, var(--color-border) 86%, white 14%); }
+.dark .customer-site .panel { border-color: color-mix(in oklch, var(--color-border) 86%, white 14%); }
 
 
-@media (max-width: 640px) { body { padding-bottom: env(safe-area-inset-bottom); } .glass-card { border-radius: 1.15rem; } .customer-site .panel { border-radius: 1.15rem; } .customer-dashboard .panel, .customer-dashboard .rounded-2xl.border.p-6, .customer-dashboard .rounded-xl.border.p-5 { border-radius: 1.2rem; } .customer-dashboard .rounded-xl.border.p-4 { border-radius: 1rem; } }
+@media (max-width: 640px) { body { padding-bottom: env(safe-area-inset-bottom); } .glass-card { border-radius: 1.15rem; } .customer-site .panel { border-radius: 1.15rem; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
@@ -235,7 +235,7 @@
 }
 
 /* App dashboards: translucent fills, no per-card blur. */
-:where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
+:where(.admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
   background: linear-gradient(135deg, color-mix(in oklch, var(--color-card) 90%, transparent), color-mix(in oklch, var(--color-card) 86%, transparent));
   border-color: color-mix(in oklch, var(--color-border) 70%, white 30%);
   box-shadow: 0 12px 32px -24px oklch(0.18 0.08 260 / 0.24), inset 0 1px 0 oklch(1 0 0 / 0.56);
@@ -247,7 +247,7 @@
   border-color: oklch(1 0 0 / 0.14);
   box-shadow: 0 14px 34px -24px oklch(0 0 0 / 0.48), inset 0 1px 0 oklch(1 0 0 / 0.10);
 }
-:where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.app-topbar-glass, .employee-topbar-glass, .customer-dashboard > header) {
+:where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.app-topbar-glass, .employee-topbar-glass, ) {
   background: var(--glass-panel-bg);
   border-color: var(--glass-panel-border);
   box-shadow: var(--glass-panel-shadow);
@@ -444,9 +444,6 @@
   .customer-site .panel,
   .customer-site article,
   .customer-site [data-slot="card"],
-  .customer-dashboard .panel,
-  .customer-dashboard .rounded-2xl.border,
-  .customer-dashboard .rounded-xl.border,
   .auth-page-glass .rounded-2xl.border {
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
