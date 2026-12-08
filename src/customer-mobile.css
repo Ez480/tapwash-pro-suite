@@ -380,20 +380,8 @@ html:not(.dark) .customer-dashboard {
     radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.13), transparent 72%),
     linear-gradient(155deg,#f3f6fa 0%,#eaf0f7 56%,#f4f0e8 100%) !important;
 }
-.customer-dashboard .cd-curtain {
-  background:
-    radial-gradient(72rem 38rem at 8% -8%, rgba(42,130,220,.19), transparent 62%),
-    radial-gradient(58rem 34rem at 100% 34%, rgba(20,92,165,.16), transparent 66%),
-    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.10), transparent 72%),
-    linear-gradient(155deg,#080d17 0%,#070a11 54%,#0b0c10 100%) !important;
-}
-html:not(.dark) .customer-dashboard .cd-curtain {
-  background:
-    radial-gradient(72rem 38rem at 8% -8%, rgba(78,157,226,.20), transparent 62%),
-    radial-gradient(58rem 34rem at 100% 34%, rgba(109,166,220,.17), transparent 66%),
-    radial-gradient(42rem 26rem at 82% 100%, rgba(195,160,106,.13), transparent 72%),
-    linear-gradient(155deg,#f3f6fa 0%,#eaf0f7 56%,#f4f0e8 100%) !important;
-}
+
+
 .customer-dashboard header.app-topbar-glass {
   padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
 }
@@ -845,4 +833,15 @@ html:not(.dark) .customer-dashboard .tw-tabbar .it.on { color: #fff !important; 
 }
 @media (prefers-reduced-motion: reduce) {
   .customer-dashboard .customer-hero-image { transition: none !important; }
+}
+
+/* Customer mobile layout: keep current order tracker ahead of membership details. */
+@media (max-width: 639px) {
+  .customer-dashboard [class*="col-span-3"] {
+    display: flex;
+    flex-direction: column;
+  }
+  .customer-dashboard .tw-order-top {
+    order: -1;
+  }
 }
