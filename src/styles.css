@@ -242,18 +242,12 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.dark :where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
+.dark :where(.admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
   background: linear-gradient(135deg, color-mix(in oklch, var(--color-primary) 12%, color-mix(in oklch, var(--color-card) 78%, transparent)), color-mix(in oklch, var(--color-card) 72%, transparent));
   border-color: oklch(1 0 0 / 0.14);
   box-shadow: 0 14px 34px -24px oklch(0 0 0 / 0.48), inset 0 1px 0 oklch(1 0 0 / 0.10);
 }
-:where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.app-topbar-glass, .employee-topbar-glass, ) {
-  background: var(--glass-panel-bg);
-  border-color: var(--glass-panel-border);
-  box-shadow: var(--glass-panel-shadow);
-  -webkit-backdrop-filter: var(--glass-panel-filter);
-  backdrop-filter: var(--glass-panel-filter);
-}
+
 .site-header-glass, .app-topbar-glass, .employee-topbar-glass, .tapwash-employee-dock, .mobile-menu-glass {
   background: var(--glass-panel-bg);
   border-color: var(--glass-panel-border);
