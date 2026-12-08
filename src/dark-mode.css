@@ -32,10 +32,7 @@
 
 
 
-@media (max-width: 420px) {
-  .customer-dashboard > div > section:first-of-type > div.relative > div.relative.flex > div.flex.min-w-0.items-center { gap: 0.55rem; }
-  .customer-dashboard > div > section:first-of-type > div.relative > div.relative.flex > div.flex.min-w-0.items-center > div.relative.flex.size-12 { width: 2.75rem; height: 2.75rem; }
-}
+
 
 /* Unified iOS-inspired glass material for every glass surface in dark mode. */
 .dark :is(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"]) {
@@ -71,7 +68,7 @@
   -webkit-backdrop-filter: var(--glass-panel-filter) !important;
   backdrop-filter: var(--glass-panel-filter) !important;
 }
-.dark :where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
+.dark :where(.admin-dashboard-shell, .employee-dashboard-shell) :is(.panel, .rounded-2xl.border, .rounded-xl.border, .glass-employee-card) {
   background: linear-gradient(135deg, color-mix(in oklch, var(--color-primary) 12%, color-mix(in oklch, var(--color-card) 78%, transparent)), color-mix(in oklch, var(--color-card) 72%, transparent)) !important;
   border-color: oklch(1 0 0 / 0.14) !important;
   box-shadow: 0 14px 34px -24px oklch(0 0 0 / 0.48), inset 0 1px 0 oklch(1 0 0 / 0.10) !important;
@@ -133,7 +130,7 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.dark :where(.customer-dashboard, .admin-dashboard-shell, .employee-dashboard-shell) :is(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel, .rounded-2xl.border, .rounded-xl.border):not(.app-topbar-glass):not(.employee-topbar-glass):not(.tapwash-employee-dock) {
+.dark :where(.admin-dashboard-shell, .employee-dashboard-shell) :is(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel, .rounded-2xl.border, .rounded-xl.border):not(.app-topbar-glass):not(.employee-topbar-glass):not(.tapwash-employee-dock) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
