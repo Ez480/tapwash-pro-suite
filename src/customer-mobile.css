@@ -1059,3 +1059,20 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
   .customer-dashboard .customer-hero-vehicle { justify-content: center !important; }
   .customer-dashboard .customer-hero-vehicle span { text-align: center !important; }
 }
+
+/* Customer page (11 Dec): the two small lines over the photo must hold against it.
+   Light foreground for the greeting, a brighter gold for the car line, both with a
+   soft shadow; no plate or band behind them. */
+@media (max-width: 639px) {
+  html:root:root .customer-dashboard .customer-hero-welcome p {
+    color: #EDF5FF !important;
+    font-weight: 600 !important;
+    text-shadow: 0 2px 10px rgba(0,0,0,.80), 0 1px 2px rgba(0,0,0,.65) !important;
+  }
+  html:root:root .customer-dashboard .customer-hero-vehicle,
+  html:root:root .customer-dashboard .customer-hero-vehicle span {
+    color: #F3DDB4 !important;
+    font-weight: 600 !important;
+    text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 2px rgba(0,0,0,.70) !important;
+  }
+}
