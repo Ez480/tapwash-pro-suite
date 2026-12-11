@@ -743,6 +743,14 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   text-shadow: none !important;
 }
 
+/* the card's own section carries the site-wide 16px backdrop blur; on the floating card
+   that blur smears the photo behind it into a pale rectangle around the card and the gold
+   button. Switched off here, on this card only, nowhere else on the site. */
+.cp .cp-float-card .tapwash-nfc-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* the sheen sweep, inside the card's own face so nothing spills */
 .cp-float-card .tw-card-face { position: relative; overflow: hidden; }
 .cp-float-card .tw-card-face::after {
