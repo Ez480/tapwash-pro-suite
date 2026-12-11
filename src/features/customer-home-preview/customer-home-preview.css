@@ -702,7 +702,6 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 .cp-card-slot {
   grid-row: 2;
   grid-column: 1 / -1;
-  perspective: 1000px;
 }
 
 /* always-on idle motion: tilt, float, sheen. No input required. */
@@ -714,7 +713,7 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   --cp-sx: -0.5;
   --cp-so: 0;
   transform-origin: 50% 0;
-  transform: translateY(var(--cp-ty)) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(calc(1 - var(--cp-p) * .22));
+  transform: perspective(1000px) translateY(var(--cp-ty)) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(calc(1 - var(--cp-p) * .22));
   will-change: transform;
 }
 
@@ -726,7 +725,7 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   right: auto;
   margin: 0 !important;
   width: min(440px, calc(100vw - 2 * var(--pad)));
-  transform: translateX(-50%) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(.78);
+  transform: translateX(-50%) perspective(1000px) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(.78);
   z-index: 60;
 }
 
