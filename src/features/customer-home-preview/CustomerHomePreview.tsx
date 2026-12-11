@@ -299,7 +299,8 @@ export function CustomerHomePreview() {
     return () => ro.disconnect();
   }, [carEn]);
 
-  // the card is alive with no input; scrolling only shrinks it and pins it under the top
+  // the card sits still; only the shine sweeps across it, with no input, and scrolling
+  // shrinks it and pins it under the top
   const dashRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = dashRef.current;
@@ -317,10 +318,6 @@ export function CustomerHomePreview() {
     };
     const frame = (now: number) => {
       const sp = ((now - t0) % 4000) / 4000;
-      const ph = sp * Math.PI * 2;
-      card.style.setProperty("--cp-rx", (4.4 * Math.sin(ph)).toFixed(2) + "deg");
-      card.style.setProperty("--cp-ry", (-6 * Math.sin(ph + 0.9)).toFixed(2) + "deg");
-      card.style.setProperty("--cp-ty", (-7 * Math.sin(ph + 0.35)).toFixed(2) + "px");
       card.style.setProperty("--cp-sx", (-0.5 + Math.min(sp / 0.45, 1) * 1.55).toFixed(3));
       card.style.setProperty("--cp-so", sp < 0.02 || sp > 0.5 ? "0" : "1");
       raf = requestAnimationFrame(frame);

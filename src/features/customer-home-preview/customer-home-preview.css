@@ -663,7 +663,7 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
       radial-gradient(80% 70% at 5% 100%, rgba(120, 200, 255, .25), transparent 60%),
       linear-gradient(145deg, #0b0f1a, #111827 60%, #0a1020) !important;
     border: 1px solid rgba(120, 180, 255, .35) !important;
-    box-shadow: 0 14px 34px rgba(10, 20, 50, .45), inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18) !important;
   }
   .cp-float-card .tapwash-nfc-card .tw-card-face p,
   .cp-cardwrap .tapwash-nfc-card .tw-card-face p { color: #fff !important; }
@@ -704,16 +704,13 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   grid-column: 1 / -1;
 }
 
-/* always-on idle motion: tilt, float, sheen. No input required. */
+/* the card does not move: it sits still, and only the shine sweeps across it, always on. */
 .cp-float-card {
   --cp-p: 0;
-  --cp-rx: 0deg;
-  --cp-ry: 0deg;
-  --cp-ty: 0px;
   --cp-sx: -0.5;
   --cp-so: 0;
   transform-origin: 50% 0;
-  transform: perspective(1000px) translateY(var(--cp-ty)) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(calc(1 - var(--cp-p) * .22));
+  transform: scale(calc(1 - var(--cp-p) * .22));
   will-change: transform;
 }
 
@@ -725,8 +722,27 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   right: auto;
   margin: 0 !important;
   width: min(440px, calc(100vw - 2 * var(--pad)));
-  transform: translateX(-50%) perspective(1000px) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(.78);
+  transform: translateX(-50%) scale(.78);
   z-index: 60;
+}
+
+/* no halo, no blurry shadow around the card or its action: the card and the gold
+   button sit flat on the page, with nothing glowing behind them */
+.cp-float-card,
+.cp-float-card .tapwash-nfc-card,
+.cp-float-card .tapwash-nfc-card > div,
+.cp-float-card .tw-card-face {
+  box-shadow: none !important;
+}
+.cp-float-card .tw-card-face {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+.cp-float-card a[aria-label="Tap NFC TapWash"],
+.cp-float-card a[aria-label="Tap NFC TapWash"]:hover,
+.cp-float-card a[aria-label="Tap NFC TapWash"]:active {
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
 }
 
 /* the sheen sweep, inside the card's own face so nothing spills */
