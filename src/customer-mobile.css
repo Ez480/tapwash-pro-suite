@@ -1029,3 +1029,33 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
   .customer-dashboard .customer-hero-controls { bottom: 96px !important; }
   .customer-dashboard .tapwash-nfc-card { margin-top: -58px !important; }
 }
+
+/* Customer page (11 Dec): the page sits in the site's own dark palette on phones -
+   the real night-mode tokens, not a new palette - and the hero block is centred. */
+@media (max-width: 639px) {
+  .customer-dashboard {
+    --background: oklch(0.13 0.014 265);
+    --foreground: oklch(0.97 0.004 258);
+    --card: oklch(0.175 0.016 265);
+    --card-foreground: oklch(0.97 0.004 258);
+    --popover: oklch(0.175 0.016 265);
+    --popover-foreground: oklch(0.97 0.004 258);
+    --primary: oklch(0.66 0.19 260);
+    --primary-foreground: oklch(0.13 0.014 265);
+    --secondary: oklch(0.235 0.018 265);
+    --secondary-foreground: oklch(0.97 0.004 258);
+    --muted: oklch(0.235 0.018 265);
+    --muted-foreground: oklch(0.7 0.02 258);
+    --accent: oklch(0.28 0.05 262);
+    --accent-foreground: oklch(0.92 0.03 258);
+    --ink: oklch(0.97 0.004 258);
+    --ink-foreground: oklch(0.13 0.014 265);
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 16%);
+    --ring: oklch(0.66 0.19 260);
+    color: var(--foreground);
+  }
+  .customer-dashboard .customer-hero-welcome { align-items: center !important; }
+  .customer-dashboard .customer-hero-vehicle { justify-content: center !important; }
+  .customer-dashboard .customer-hero-vehicle span { text-align: center !important; }
+}
