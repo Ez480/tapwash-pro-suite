@@ -707,8 +707,6 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
 /* the card does not move: it sits still, and only the shine sweeps across it, always on. */
 .cp-float-card {
   --cp-p: 0;
-  --cp-sx: -0.5;
-  --cp-so: 0;
   transform-origin: 50% 0;
   transform: scale(calc(1 - var(--cp-p) * .22));
   will-change: transform;
@@ -756,10 +754,20 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   height: 220%;
   pointer-events: none;
   background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.16) 42%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.16) 58%, rgba(255,255,255,0) 100%);
-  transform: translateX(calc(var(--cp-sx, 0) * 700px)) rotate(14deg);
   filter: blur(1px);
   mix-blend-mode: screen;
-  opacity: var(--cp-so, 0);
+  transform: translateX(-350px) rotate(14deg);
+  opacity: 0;
+  animation: cp-sheen 4s linear infinite;
+}
+
+/* the sweep itself: a pure CSS loop, always running, no script and no input needed */
+@keyframes cp-sheen {
+  0%   { transform: translateX(-350px) rotate(14deg); opacity: 0; }
+  2%   { transform: translateX(-319px) rotate(14deg); opacity: 1; }
+  45%  { transform: translateX(735px) rotate(14deg); opacity: 1; }
+  50%  { transform: translateX(735px) rotate(14deg); opacity: 0; }
+  100% { transform: translateX(735px) rotate(14deg); opacity: 0; }
 }
 
 /* the sections under the card */

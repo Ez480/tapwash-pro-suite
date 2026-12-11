@@ -299,8 +299,8 @@ export function CustomerHomePreview() {
     return () => ro.disconnect();
   }, [carEn]);
 
-  // the card sits still; only the shine sweeps across it, with no input, and scrolling
-  // shrinks it and pins it under the top
+  // the card sits still; the shine is a CSS animation on the card face, so it keeps sweeping
+  // with no input and cannot stall. scrolling only shrinks the card and pins it under the top
   const dashRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = dashRef.current;
@@ -308,19 +308,10 @@ export function CustomerHomePreview() {
     const slot = root.querySelector<HTMLElement>(".cp-card-slot");
     const card = root.querySelector<HTMLElement>(".cp-float-card");
     if (!slot || !card) return;
-    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
     let anchor = 0;
-    const t0 = performance.now();
     const measure = () => {
       if (card.classList.contains("is-pinned")) return;
       anchor = card.getBoundingClientRect().top + window.scrollY;
-    };
-    const frame = (now: number) => {
-      const sp = ((now - t0) % 4000) / 4000;
-      card.style.setProperty("--cp-sx", (-0.5 + Math.min(sp / 0.45, 1) * 1.55).toFixed(3));
-      card.style.setProperty("--cp-so", sp < 0.02 || sp > 0.5 ? "0" : "1");
-      raf = requestAnimationFrame(frame);
     };
     const onScroll = () => {
       const y = window.scrollY || 0;
@@ -340,11 +331,9 @@ export function CustomerHomePreview() {
     const onResize = () => { measure(); onScroll(); };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
-    if (!reduce) raf = requestAnimationFrame(frame);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      cancelAnimationFrame(raf);
     };
   }, [screen]);
 
