@@ -691,3 +691,180 @@ html:not(.dark) .cp-car { -webkit-text-stroke: 1.3px rgba(168, 130, 66, .82); }
   background: var(--gold-2, #b58a4b) !important;
   color: var(--pill-ink, #141008) !important;
 }
+
+/* ==========================================================================
+   A — the card stays alive, and the page behind it is glass
+   The page colour is untouched (--bg, #f6f1e8 in the light theme): every panel
+   below is a translucent pane sitting on top of it, never a recoloured surface.
+   ========================================================================== */
+
+/* the card's slot keeps the card's place in the hero when the card pins */
+.cp-card-slot {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  perspective: 1000px;
+}
+
+/* always-on idle motion: tilt, float, sheen. No input required. */
+.cp-float-card {
+  --cp-p: 0;
+  --cp-rx: 0deg;
+  --cp-ry: 0deg;
+  --cp-ty: 0px;
+  --cp-sx: -0.5;
+  --cp-so: 0;
+  transform-origin: 50% 0;
+  transform: translateY(var(--cp-ty)) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(calc(1 - var(--cp-p) * .22));
+  will-change: transform;
+}
+
+/* scroll only adds this: shrink to .78 and pin under the top */
+.cp-float-card.is-pinned {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  right: auto;
+  margin: 0 !important;
+  width: min(440px, calc(100vw - 2 * var(--pad)));
+  transform: translateX(-50%) rotateX(var(--cp-rx)) rotateY(var(--cp-ry)) scale(.78);
+  z-index: 60;
+}
+
+/* the sheen sweep, inside the card's own face so nothing spills */
+.cp-float-card .tw-card-face { position: relative; overflow: hidden; }
+.cp-float-card .tw-card-face::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 46%;
+  height: 220%;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.16) 42%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.16) 58%, rgba(255,255,255,0) 100%);
+  transform: translateX(calc(var(--cp-sx, 0) * 700px)) rotate(14deg);
+  filter: blur(1px);
+  mix-blend-mode: screen;
+  opacity: var(--cp-so, 0);
+}
+
+/* the sections under the card */
+.cp-details {
+  display: grid;
+  gap: 10px;
+  width: min(560px, calc(100% - 2 * var(--pad)));
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.cp-glasscard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.60) 0%, rgba(255,255,255,.34) 100%);
+  -webkit-backdrop-filter: blur(40px) saturate(1.9);
+  backdrop-filter: blur(40px) saturate(1.9);
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,1),
+    inset 0 0 0 1px rgba(255,255,255,.45),
+    inset 0 -1px 0 rgba(150,132,100,.10),
+    inset 0 30px 34px -30px rgba(255,255,255,.95);
+}
+
+/* what the glass bends: a cool light from the top-left, a warm one from the bottom-right */
+.cp-glasscard::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(95% 80% at 16% -12%, rgba(146,178,216,.50) 0%, rgba(146,178,216,0) 62%),
+    radial-gradient(90% 90% at 88% 112%, rgba(198,168,118,.36) 0%, rgba(198,168,118,0) 64%),
+    radial-gradient(120% 120% at 50% 50%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 70%);
+  filter: blur(6px);
+}
+
+.cp-ghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cp-ghead h2 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.cp-ghead span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-text);
+  background: rgba(195,160,106,.14);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.cp-gord { display: flex; align-items: center; gap: 12px; }
+.cp-gico {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--gold-text);
+  background: rgba(195,160,106,.16);
+}
+.cp-gtxt b { display: block; font-size: 13px; font-weight: 700; color: var(--ink); }
+.cp-gtxt span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+
+.cp-gbig { display: flex; align-items: flex-end; gap: 6px; }
+.cp-gbig em { font-style: normal; font-family: Outfit, Sora, sans-serif; font-size: 34px; font-weight: 800; line-height: 1; color: var(--ink); }
+.cp-gbig i { font-style: normal; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+
+.cp-gbar { height: 6px; margin-top: 10px; border-radius: 99px; background: rgba(20,22,26,.08); overflow: hidden; }
+.cp-gbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c3a06a, #e2c692); }
+
+.cp-grow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cp-grow + .cp-grow { border-top: 1px solid rgba(20,22,26,.06); }
+.cp-grow b { color: var(--ink); font-weight: 700; }
+
+/* the same glass on the three round icons over the photo */
+.cp-glass {
+  background: rgba(255,255,255,.22);
+  border-color: rgba(255,255,255,.55);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85);
+}
+html:not(.dark) .cp-glass { background: rgba(255,255,255,.34); border-color: rgba(255,255,255,.72); color: #14161a; }
+
+/* dark theme: the same glass, still on the page's own colour */
+html.dark .cp-glasscard {
+  background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 100%);
+  border-color: rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+html.dark .cp-glasscard::before { opacity: .45; }
+html.dark .cp-grow + .cp-grow { border-top-color: rgba(255,255,255,.08); }
+html.dark .cp-gbar { background: rgba(255,255,255,.16); }
+
+/* the details carry the clearance the hero used to hold for the bottom bar */
+@media (max-width: 820px) {
+  .cp .cp-hero2 { padding-bottom: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-float-card { transform: scale(calc(1 - var(--cp-p) * .22)); }
+  .cp-float-card.is-pinned { transform: translateX(-50%) scale(.78); }
+  .cp-float-card .tw-card-face::after { display: none; }
+}

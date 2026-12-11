@@ -267,6 +267,7 @@ export function CustomerHomePreview() {
   const stageIndex = stageKey ? Math.max(stages.findIndex((s) => s.key === stageKey), 0) : -1;
   const stageLabel = stageKey ? stages[stageIndex].ar : null;
   const orderNo = viewOrder ? String(viewOrder.id).slice(0, 8).toUpperCase() : null;
+  const washRows = (washes ?? []).slice(0, 2) as any[];
   const vehicle = viewOrder ? [viewOrder.car_brand, viewOrder.car_model, viewOrder.car_color].filter(Boolean).join(" · ") || null : null;
 
   // car theme: the order's own snapshot first, then the car saved on the customer profile
@@ -298,8 +299,60 @@ export function CustomerHomePreview() {
     return () => ro.disconnect();
   }, [carEn]);
 
+  // the card is alive with no input; scrolling only shrinks it and pins it under the top
+  const dashRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = dashRef.current;
+    if (!root) return;
+    const slot = root.querySelector<HTMLElement>(".cp-card-slot");
+    const card = root.querySelector<HTMLElement>(".cp-float-card");
+    if (!slot || !card) return;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let anchor = 0;
+    const t0 = performance.now();
+    const measure = () => {
+      if (card.classList.contains("is-pinned")) return;
+      anchor = card.getBoundingClientRect().top + window.scrollY;
+    };
+    const frame = (now: number) => {
+      const sp = ((now - t0) % 4000) / 4000;
+      const ph = sp * Math.PI * 2;
+      card.style.setProperty("--cp-rx", (4.4 * Math.sin(ph)).toFixed(2) + "deg");
+      card.style.setProperty("--cp-ry", (-6 * Math.sin(ph + 0.9)).toFixed(2) + "deg");
+      card.style.setProperty("--cp-ty", (-7 * Math.sin(ph + 0.35)).toFixed(2) + "px");
+      card.style.setProperty("--cp-sx", (-0.5 + Math.min(sp / 0.45, 1) * 1.55).toFixed(3));
+      card.style.setProperty("--cp-so", sp < 0.02 || sp > 0.5 ? "0" : "1");
+      raf = requestAnimationFrame(frame);
+    };
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const p = Math.min(1, Math.max(0, (y - anchor + 150) / 150));
+      root.style.setProperty("--cp-p", p.toFixed(3));
+      const pinned = card.classList.contains("is-pinned");
+      if (!pinned && anchor > 0 && y >= anchor - 8) {
+        slot.style.height = card.getBoundingClientRect().height + "px";
+        card.classList.add("is-pinned");
+      } else if (pinned && y < anchor - 8) {
+        card.classList.remove("is-pinned");
+        slot.style.height = "";
+      }
+    };
+    measure();
+    onScroll();
+    const onResize = () => { measure(); onScroll(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    if (!reduce) raf = requestAnimationFrame(frame);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(raf);
+    };
+  }, [screen]);
+
   return (
-    <div className="lux cp" dir="rtl">
+    <div className="lux cp" dir="rtl" ref={dashRef}>
       {screen !== "dashboard" && <Header />}
 
       {screen === "dashboard" && (
@@ -309,8 +362,10 @@ export function CustomerHomePreview() {
             body={body}
             avatar={(profile as any)?.avatar_url ?? null}
             card={(
-              <div className="cp-float-card">
-                <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
+              <div className="cp-card-slot">
+                <div className="cp-float-card">
+                  <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={viewSub ? remaining : null} />
+                </div>
               </div>
             )}
           >
@@ -320,6 +375,40 @@ export function CustomerHomePreview() {
               {carEn ? <p className="cp-car lux-l2" ref={carRef}><em dir="ltr">{carEn}</em></p> : null}
             </div>
           </HeroShell>
+
+          <section className="cp-details" aria-label="تفاصيل حسابك">
+            {viewOrder ? (
+              <article className="cp-glasscard">
+                <header className="cp-ghead"><h2>الأوردر الحالي</h2>{stageLabel ? <span>{stageLabel}</span> : null}</header>
+                <div className="cp-gord">
+                  <span className="cp-gico"><Truck size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+                  <div className="cp-gtxt">
+                    <b>{[viewOrder.wash_type || "غسيل", heroModel].filter(Boolean).join(" · ")}</b>
+                    <span>{[orderNo ? `#${orderNo}` : null, money(viewOrder.amount), payStatus(viewOrder.payment_status)].filter(Boolean).join(" · ")}</span>
+                  </div>
+                </div>
+              </article>
+            ) : null}
+
+            {viewSub ? (
+              <article className="cp-glasscard">
+                <header className="cp-ghead"><h2>عضويتك</h2>{planName ? <span>{planName}</span> : null}</header>
+                <div className="cp-gbig"><em>{remaining}</em><i>غسلات متبقية</i></div>
+                <div className="cp-gbar"><i style={{ width: `${total ? Math.min(100, Math.round((used / total) * 100)) : 0}%` }} /></div>
+                <div className="cp-grow"><span>آخر غسلة</span><b>{lastWash ?? "—"}</b></div>
+                <div className="cp-grow"><span>تنتهي الباقة</span><b>{expiry ?? "—"}</b></div>
+              </article>
+            ) : null}
+
+            {washRows.length ? (
+              <article className="cp-glasscard">
+                <header className="cp-ghead"><h2>آخر غسلاتك</h2><span>سجل</span></header>
+                {washRows.map((w: any, i: number) => (
+                  <div className="cp-grow" key={w?.id ?? i}><span>{w?.wash_type || "غسلة"}</span><b>{fmtDate(w?.washed_at) ?? "—"}</b></div>
+                ))}
+              </article>
+            ) : null}
+          </section>
 
           <MobileTabBar forceActive={3} />
         </>
