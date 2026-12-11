@@ -357,9 +357,10 @@ html:not(.dark) .cp-hero-band .cp-ghost { -webkit-text-stroke: 1.2px rgba(143, 1
   height: clamp(320px, 48vh, 440px);
   overflow: hidden;
   isolation: isolate;
-  /* the photo dissolves into the page: no seam in either theme */
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, rgba(0, 0, 0, .55) 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 70%, rgba(0, 0, 0, .55) 90%, transparent 100%);
+  /* the photo ends on a clean line: no fade into the page, so nothing hazes the seam
+     behind the floating card. The card still straddles the edge, half photo half page. */
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .cp-hero2-photo { position: absolute; inset: 0; }
 .cp-hero2-photo img {
@@ -369,7 +370,8 @@ html:not(.dark) .cp-hero-band .cp-ghost { -webkit-text-stroke: 1.2px rgba(143, 1
   object-position: 50% 44%;
   filter: var(--photo-filter);
 }
-/* the photo melts into the page: no hard line at the bottom, and a soft scrim so the text reads */
+/* a soft dark scrim so the greeting and the car name read over the photo; it never fades to
+   the page colour, so it adds no haze of its own */
 .cp-hero2-scrim {
   position: absolute;
   inset: 0;
