@@ -998,3 +998,34 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
   .customer-dashboard .tw-tabbar .it { width: 48px !important; height: 48px !important; }
   .customer-dashboard .tw-tabbar .it.on { width: 52px !important; height: 52px !important; }
 }
+
+/* Customer page top (11 Dec): the arrangement from his reference - a shorter car
+   band, the welcome block centred on the photo (small greeting over the name),
+   the car name above the card, and the card overlapping the photo's lower edge. */
+@media (max-width: 639px) {
+  .customer-dashboard .customer-hero-media { height: 272px !important; }
+  .customer-dashboard .customer-hero-image { object-position: center 46% !important; }
+  .customer-dashboard .customer-hero-welcome {
+    top: 132px !important;
+    inset-inline: 0 !important;
+    max-width: 100% !important;
+    padding-inline: 18px !important;
+    text-align: center !important;
+  }
+  .customer-dashboard .customer-hero-welcome p {
+    font-size: 11px !important;
+    letter-spacing: .22em !important;
+    margin-bottom: 5px !important;
+  }
+  .customer-dashboard .customer-hero-welcome h1 {
+    font-size: clamp(24px,7.4vw,31px) !important;
+    line-height: 1.14 !important;
+  }
+  .customer-dashboard .customer-hero-vehicle {
+    bottom: 62px !important;
+    font-size: 15px !important;
+    letter-spacing: .07em !important;
+  }
+  .customer-dashboard .customer-hero-controls { bottom: 96px !important; }
+  .customer-dashboard .tapwash-nfc-card { margin-top: -58px !important; }
+}
