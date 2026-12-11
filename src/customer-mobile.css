@@ -979,3 +979,22 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
   html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-avatar-fallback,
   html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-lang-btn { color: #E4F1EB !important; }
 }
+
+/* Customer page bars (11 Dec): top bar becomes real glass over the photo with its
+   own colours kept; bottom bar grows so the selected tab sits fully inside it. */
+@media (max-width: 639px) {
+  .customer-dashboard header.app-topbar-glass .tw-mobile-top {
+    background: linear-gradient(180deg, rgba(9,15,28,.58), rgba(9,15,28,.40)) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+    backdrop-filter: blur(26px) saturate(165%) !important;
+    border-bottom: 1px solid rgba(255,255,255,.16) !important;
+    box-shadow: 0 14px 34px -24px rgba(0,0,0,.90), inset 0 1px 0 rgba(255,255,255,.13) !important;
+  }
+  .customer-dashboard .tw-tabbar {
+    height: 68px !important;
+    padding-inline: 9px !important;
+    border-radius: 24px !important;
+  }
+  .customer-dashboard .tw-tabbar .it { width: 48px !important; height: 48px !important; }
+  .customer-dashboard .tw-tabbar .it.on { width: 52px !important; height: 52px !important; }
+}
