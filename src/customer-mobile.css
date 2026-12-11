@@ -1,11 +1,7 @@
 /* Customer page, phone only. */
 @media (max-width: 639px) {
   html:not(.dark) .customer-dashboard {
-    background:
-      radial-gradient(120% 55% at 90% 92%, rgba(255,120,130,.20), transparent 60%),
-      radial-gradient(110% 60% at 0% 0%, rgba(125,200,255,.55), transparent 60%),
-      radial-gradient(100% 60% at 100% 45%, rgba(160,215,255,.45), transparent 65%),
-      linear-gradient(180deg, #fff 0%, #eef7ff 55%, #fdeff1 100%) !important;
+    background: #000 !important;
   }
   html:root:root .customer-dashboard header.app-topbar-glass {
     position: relative !important;
@@ -948,4 +944,38 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
 /* customer home: the page ends under the NFC card on phones (stats strip, subscription panels) */
 @media (max-width: 639px) {
   .customer-dashboard .tw-cust-stats { display: none !important; }
+}
+
+/* Customer page ground (approved 11 Dec): the indigo atmosphere sampled from the
+   shot he picked. Phone only, fixed behind the page and does not scroll; the old
+   mint/blue grounds, blurred shapes and colour blobs are removed. */
+.customer-dashboard > .tw-ground { display: none; }
+@media (max-width: 639px) {
+  html:root:root .customer-dashboard,
+  html:not(.dark):root:root .customer-dashboard {
+    background: #000 !important;
+    color: #edf5ff;
+    position: relative;
+    isolation: isolate;
+  }
+  .customer-dashboard > .tw-ground {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #000000;
+    background-image:
+      radial-gradient(86% 15% at 50% 9%, rgba(62,72,219,.18) 0%, rgba(62,72,219,0) 72%),
+      linear-gradient(180deg,#101025 0%,#101025 2%,#171634 5%,#171633 15%,#14132d 20%,
+        #101020 30%,#090814 40%,#000001 50%,#000000 60%,#000000 100%);
+    background-repeat: no-repeat;
+  }
+  html:root:root .customer-dashboard .customer-hero-welcome p { color: #DCEAE4 !important; }
+  html:root:root .customer-dashboard .customer-hero-welcome h1 { color: #FFFFFF !important; }
+  html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-top-circle,
+  html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-top-circle svg,
+  html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-avatar-fallback,
+  html:root:root .customer-dashboard header.app-topbar-glass .tw-mobile-top .tw-lang-btn { color: #E4F1EB !important; }
 }
