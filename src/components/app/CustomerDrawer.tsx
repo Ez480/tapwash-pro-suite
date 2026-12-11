@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, House, Info, LogOut, Menu, MessageCircle, Package, Phone, RotateCcw, Tag, Wrench } from "lucide-react";
+import { ArrowRight, House, Info, LogOut, Menu, MessageCircle, Moon, Package, Phone, RotateCcw, Sun, Tag, Wrench } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { LanguageButton } from "@/components/app/LanguageButton";
 
 const items = [
   { to: "/", en: "Home", ar: "الرئيسية", icon: House },
@@ -19,7 +20,7 @@ const items = [
 
 export function CustomerDrawer() {
   const { pick, dir } = useI18n();
-  const { mode } = useTheme();
+  const { mode, toggle } = useTheme();
   const dark = mode === "dark";
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +58,13 @@ export function CustomerDrawer() {
         <img src="/icons/tapwash-logo.svg" alt="TapWash" style={{ width: 44, height: 44 }} />
         <b style={{ fontSize: 20, fontWeight: 900, flex: 1 }}>TapWash</b>
         <button type="button" onClick={close} aria-label={pick("Back", "رجوع")} style={{ width: 36, height: 36, borderRadius: 999, background: dark ? "rgba(255,255,255,.14)" : "rgba(15,23,42,.10)", display: "flex", alignItems: "center", justifyContent: "center" }}><ArrowRight className="size-5 ltr:rotate-180" /></button>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 12px", borderBottom: line, marginBottom: 4 }}>
+        <LanguageButton />
+        <button type="button" onClick={toggle} aria-label={pick("Theme", "الوضع")} title={pick("Theme", "الوضع")} className={"tw-lang-btn flex size-10 shrink-0 items-center justify-center rounded-full " + (dark ? "text-white" : "text-slate-900")}>
+          {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        </button>
+        <span style={{ fontSize: 12, fontWeight: 600, opacity: .7, flex: 1, textAlign: "end" }}>{pick("Language and theme", "اللغة والوضع")}</span>
       </div>
       <nav style={{ flex: 1 }}>
         {items.map((it) => <Link key={it.ar} to={it.to} {...("hash" in it ? { hash: it.hash } : {})} onClick={close} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 46, padding: "5px 10px", fontSize: 14, fontWeight: 600, borderBottom: line, textDecoration: "none" }}><it.icon className="size-[18px] opacity-80" /><span>{pick(it.en, it.ar)}</span></Link>)}

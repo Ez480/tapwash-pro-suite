@@ -1,11 +1,10 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings, Moon, Sun } from "lucide-react";
+import { ArrowRight, LogOut, ShieldCheck, Truck, ClipboardList, ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { NotificationCenter } from "@/components/app/NotificationCenter";
 import { CustomerDrawer } from "@/components/app/CustomerDrawer";
-import { LanguageButton } from "@/components/app/LanguageButton";
 import { MobileTabBar } from "@/components/app/MobileTabBar";
 import { RatingPrompt } from "@/components/app/RatingPrompt";
 import { Button } from "@/components/ui/button";
@@ -64,14 +63,13 @@ export function AppTopbar({title,extra}:{title:string;extra?:ReactNode}){
 }
 
 function MobileTopRow(){
-  const {pick,lang,setLang}=useI18n();const {user}=useSession();const {mode,toggle}=useTheme();const isDesktop=useMediaMin("(min-width: 640px)");const queryClient=useQueryClient();const {data:profile}=useProfile(user?.id);
+  const {pick}=useI18n();const {user}=useSession();const isDesktop=useMediaMin("(min-width: 640px)");const {data:profile}=useProfile(user?.id);
   const raw=(user as any)?.user_metadata?.full_name||user?.email||"T";
   const initial=String(raw).trim().slice(0,1).toUpperCase();
   const avatarUrl=(profile as any)?.avatar_url as string|undefined;
 
   return <div dir="ltr" className="tw-mobile-top flex flex-row-reverse items-center justify-between gap-2 px-1 pb-1 pt-0.5 sm:hidden">
     <div dir="ltr" className="flex items-center gap-2.5">
-      <LanguageButton/>
       {!isDesktop&&<div className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full"><NotificationCenter/></div>}
       {avatarUrl?<img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]"/>:<div className="tw-avatar-fallback flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,.8)]">{initial}</div>}
     </div>
@@ -79,7 +77,6 @@ function MobileTopRow(){
       <Link to="/" aria-label={pick("Home","الرئيسية")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full">
         <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-9 object-contain" />
       </Link>
-      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-primary dark:text-sky-300">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
     </div>
   </div>;
 }
