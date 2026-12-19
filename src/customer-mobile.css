@@ -1776,3 +1776,9 @@ html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline 
 html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-upcoming {
   color:#28425f;background:rgba(211,225,241,.72);border-color:rgba(91,121,155,.28);
 }
+
+.customer-dashboard .tw-tabbar { border-radius:24px !important;height:66px !important;padding:0 10px !important; }
+.customer-dashboard .tw-tabbar .it { width:54px !important;height:54px !important;border-radius:18px !important; }
+.customer-dashboard .tw-tabbar .it.on { width:58px !important;height:58px !important;border-radius:20px !important;background:linear-gradient(145deg,#1689df,#2474c9) !important; }
+html:not(.dark) .customer-dashboard .tw-tabbar .it { color:#263d58 !important; }
+html:not(.dark) .customer-dashboard .tw-tabbar .it.on { color:#fff !important; }
