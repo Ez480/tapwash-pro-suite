@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BriefcaseBusiness, CalendarClock, ChevronLeft, Droplets, Package, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -118,12 +118,60 @@ export function CustomerDashboard() {
   const onlineOrderAwaiting = Boolean(currentOrder && String(currentOrder["payment_method"] ?? "cash") !== "cash" && String(currentOrder["payment_status"] ?? "") !== "paid");
   const onlineOrderStageIndex = currentOrder && String(currentOrder["payment_status"] ?? "") === "paid" ? 1 : 0;
   const requestStageIndex = pendingRequest ? (String(pendingRequest["payment_status"] ?? "") === "paid" ? 2 : 1) : 0;
-  return <div className="customer-dashboard min-h-screen bg-background"><div className="tw-ground" aria-hidden="true" /><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
+  // the card floats over the seam between the photo and the page: it stays still, the shine
+  // is a CSS animation on its face, and scrolling only shrinks it and pins it under the top.
+  // Phone only - the desktop layout keeps its own column.
+  const dashRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = dashRef.current;
+    if (!root) return;
+    const phone = window.matchMedia("(max-width: 639px)");
+    const slot = root.querySelector<HTMLElement>(".cp-card-slot");
+    const card = root.querySelector<HTMLElement>(".cp-float-card");
+    if (!slot || !card) return;
+    let anchor = 0;
+    const measure = () => {
+      if (card.classList.contains("is-pinned")) return;
+      anchor = slot.getBoundingClientRect().top + window.scrollY;
+    };
+    const onScroll = () => {
+      if (!phone.matches) {
+        card.classList.remove("is-pinned");
+        slot.style.height = "";
+        root.style.removeProperty("--cp-p");
+        return;
+      }
+      const y = window.scrollY || 0;
+      const p = Math.min(1, Math.max(0, (y - anchor + 150) / 150));
+      root.style.setProperty("--cp-p", p.toFixed(3));
+      const pinned = card.classList.contains("is-pinned");
+      if (!pinned && anchor > 0 && y >= anchor - 8) {
+        slot.style.height = card.getBoundingClientRect().height + "px";
+        card.classList.add("is-pinned");
+      } else if (pinned && y < anchor - 8) {
+        card.classList.remove("is-pinned");
+        slot.style.height = "";
+      }
+    };
+    const onResize = () => { measure(); onScroll(); };
+    measure();
+    const settle = window.setTimeout(onResize, 600);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(settle);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  return <div ref={dashRef} className="customer-dashboard min-h-screen bg-background"><div className="tw-ground" aria-hidden="true" /><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
     <div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-5 lg:items-start lg:gap-x-6" + (mobileProfile ? " hidden sm:grid" : "")}>
     
     
     
-    <div className="customer-hero-stack lg:col-span-5"><CustomerHero name={profile?.full_name || user?.email} customerId={user?.id} carId={sub?.car_id || cards?.[0]?.car_id} /><CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} /></div>
+    <div className="customer-hero-stack lg:col-span-5"><CustomerHero name={profile?.full_name || user?.email} customerId={user?.id} carId={sub?.car_id || cards?.[0]?.car_id} /><div className="cp-card-slot"><div className="cp-float-card"><CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} /></div></div></div>
     {currentOrder && mapDestination ? <section className="tw-customer-live-section lg:col-span-5" aria-label={pick("Live order tracking", "تتبع الطلب المباشر")}>
       <div className="tw-customer-live-map-shell">
         <div className="tw-customer-live-map"><TrackMapGL orderId={String(currentOrder.id)} destination={mapDestination} /></div>

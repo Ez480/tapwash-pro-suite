@@ -1076,3 +1076,126 @@ html:not(.dark) .customer-dashboard .tw-customer-live-hint { color: #71869a; bor
     text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 1px 2px rgba(0,0,0,.70) !important;
   }
 }
+
+/* ==========================================================================
+   Customer page, phone: the Dec 11 round, ported from the preview page.
+   The card floats over the seam between the photo and the page, stays still,
+   shrinks and pins under the top on scroll, and the shine is a CSS loop on its
+   own face. Nothing glows behind the card or its gold action. The sections
+   under it are glass on the page's own colour.
+   ========================================================================== */
+@media (max-width: 639px) {
+  html:root:root .customer-dashboard { --cp-p: 0; }
+
+  /* the slot keeps the card's place in the flow when the card pins */
+  html:root:root .customer-dashboard .cp-card-slot {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  /* the card itself: no drift, no tilt, no float - only the shine moves */
+  html:root:root .customer-dashboard .cp-float-card {
+    position: relative;
+    z-index: 7;
+    width: calc(100% - 28px);
+    margin: -108px auto 0;
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--cp-p) * .22));
+    will-change: transform;
+  }
+  html:root:root .customer-dashboard .cp-float-card .tapwash-nfc-card {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  /* scroll only adds this: shrink to .78 and pin under the top */
+  html:root:root .customer-dashboard .cp-float-card.is-pinned {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    right: auto;
+    margin: 0 !important;
+    width: min(440px, calc(100vw - 28px));
+    transform: translateX(-50%) scale(.78);
+    z-index: 60;
+  }
+
+  /* no halo, no blurred shadow around the card or its action: both sit flat
+     on the page, with nothing glowing behind them */
+  html:root:root .customer-dashboard .cp-float-card,
+  html:root:root .customer-dashboard .cp-float-card .tapwash-nfc-card,
+  html:root:root .customer-dashboard .cp-float-card .tapwash-nfc-card > div,
+  html:root:root .customer-dashboard .cp-float-card .tw-card-face {
+    box-shadow: none !important;
+  }
+  html:root:root .customer-dashboard .cp-float-card .tw-card-face {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+  }
+  html:root:root .customer-dashboard .cp-float-card a[href*="nfc-reorder"],
+  html:root:root .customer-dashboard .cp-float-card a[href*="nfc-reorder"]:hover,
+  html:root:root .customer-dashboard .cp-float-card a[href*="nfc-reorder"]:active {
+    box-shadow: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+
+  /* the shine sweep, inside the card's own face so nothing spills */
+  html:root:root .customer-dashboard .cp-float-card .tw-card-face {
+    position: relative;
+    overflow: hidden;
+  }
+  html:root:root .customer-dashboard .cp-float-card .tw-card-face::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -40%;
+    width: 46%;
+    height: 220%;
+    pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.16) 42%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.16) 58%, rgba(255,255,255,0) 100%);
+    filter: blur(1px);
+    mix-blend-mode: screen;
+    transform: translateX(-350px) rotate(14deg);
+    opacity: 0;
+    animation: cp-sheen 4s linear infinite;
+  }
+
+  /* the sections under the card: one translucent pane on the page's own colour */
+  html:root:root .customer-dashboard .panel,
+  html:root:root .customer-dashboard .tw-order-top > a > div {
+    background: linear-gradient(180deg, rgba(255,255,255,.60) 0%, rgba(255,255,255,.34) 100%) !important;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    -webkit-backdrop-filter: blur(40px) saturate(1.9) !important;
+    backdrop-filter: blur(40px) saturate(1.9) !important;
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,1),
+      inset 0 0 0 1px rgba(255,255,255,.45),
+      inset 0 -1px 0 rgba(150,132,100,.10),
+      inset 0 30px 34px -30px rgba(255,255,255,.95) !important;
+  }
+  html.dark:root:root .customer-dashboard .panel,
+  html.dark:root:root .customer-dashboard .tw-order-top > a > div {
+    background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 100%) !important;
+    border-color: rgba(255,255,255,.16) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 0 1px rgba(255,255,255,.08) !important;
+  }
+}
+
+/* the sweep itself: a pure CSS loop, always running, no script and no input needed */
+@keyframes cp-sheen {
+  0%   { transform: translateX(-350px) rotate(14deg); opacity: 0; }
+  2%   { transform: translateX(-319px) rotate(14deg); opacity: 1; }
+  45%  { transform: translateX(735px) rotate(14deg); opacity: 1; }
+  50%  { transform: translateX(735px) rotate(14deg); opacity: 0; }
+  100% { transform: translateX(735px) rotate(14deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-dashboard .cp-float-card { transform: scale(calc(1 - var(--cp-p) * .22)); }
+  .customer-dashboard .cp-float-card.is-pinned { transform: translateX(-50%) scale(.78); }
+  .customer-dashboard .cp-float-card .tw-card-face::after { display: none; }
+}
