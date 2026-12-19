@@ -10,7 +10,6 @@ import { ProfileEditor } from "@/components/app/ProfileEditor";
 import { CustomerNfcGlassCard } from "@/components/app/CustomerNfcGlassCard";
 import { MyCars } from "@/components/app/MyCars";
 import { MobileTrackLine } from "@/components/app/MobileTracking";
-import { TrackMapGL } from "@/components/app/TrackMapGL";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useSession, useUserRoles } from "@/lib/auth";
@@ -29,17 +28,6 @@ const orderStages = [
   { key: "in_progress", en: "Service has started", ar: "بدء التنفيذ", icon: "✨" },
   { key: "completed", en: "Finished", ar: "تم الانتهاء", icon: "🏁" },
 ];
-const activationStages = [
-  { key: "received", en: "Your request has been received", ar: "تم استلام طلبك", icon: "📥" },
-  { key: "payment", en: "Payment is being confirmed", ar: "جاري تأكيد الدفع", icon: "💳" },
-  { key: "confirmed", en: "Order confirmed", ar: "تأكيد الطلب", icon: "✅" },
-  { key: "activated", en: "Package activation", ar: "تفعيل الباقة", icon: "🎉" },
-];
-const requestStages = [
-  { key: "payment", en: "Payment is being confirmed", ar: "جاري تأكيد المدفوعات", icon: "💳" },
-  { key: "confirmed", en: "Request confirmed", ar: "تم تأكيد الطلب", icon: "✅" },
-  { key: "activated", en: "Activated", ar: "تم التفعيل", icon: "🎉" },
-];
 function ProfileRow({ label, value, ltr = false }: { label: string; value: string; ltr?: boolean }) {
   return <div className="flex items-start justify-between gap-3 border-b border-border/50 pb-2 last:border-0 last:pb-0">
     <span className="text-xs text-muted-foreground">{label}</span>
@@ -50,7 +38,7 @@ function ProfileRow({ label, value, ltr = false }: { label: string; value: strin
 function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; pick: (en: string, ar: string) => string }) {
   const name = profile?.full_name || user?.email || "";
   const initial = String(name).trim().slice(0, 1).toUpperCase();
-  return <div className="px-4 pb-4 pt-4 sm:hidden">
+  return <div className="mx-auto w-full max-w-6xl px-4 pb-4 pt-4 sm:px-6">
     <h1 className="mb-4 text-xl font-black">{pick("My profile", "ملفي الشخصي")}</h1>
     <div className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-[0_18px_38px_-28px_rgba(15,23,42,.6)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
       <div className="flex flex-col items-center text-center">
@@ -69,9 +57,6 @@ function MobileProfilePage({ profile, user, pick }: { profile: any; user: any; p
   </div>;
 }
 
-function RequestTracker({ title, stageIndex, stages, pick }: { title: string; stageIndex: number; stages: { key: string; en: string; ar: string; icon: string }[]; pick: (en: string, ar: string) => string }) {
-  return <section className="panel mt-6 overflow-hidden p-0"><div className="border-b bg-primary/5 p-6"><p className="text-xs uppercase tracking-widest text-muted-foreground">{title}</p></div><div className="space-y-3 p-6">{stages.map((stage, i) => { const done = i <= stageIndex; const activeStage = i === stageIndex; return <div key={stage.key} className="flex items-center gap-3"><div className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"}`}>{stage.icon}</div><div className={`flex-1 rounded-xl px-3 py-2 ${activeStage ? "bg-primary/10 font-bold" : done ? "text-foreground" : "text-muted-foreground"}`}><p>{pick(stage.en, stage.ar)}</p>{activeStage && <p className="mt-0.5 text-xs font-normal text-primary">{pick("Current status", "الحالة الحالية")}</p>}</div></div>; })}</div></section>;
-}
 function normalizeOrderStatus(status: string | null | undefined) { const value = String(status ?? "pending").toLowerCase(); if (["new", "created", "pending", "requested"].includes(value)) return "pending"; if (["approved", "confirmed", "accepted", "assigned"].includes(value)) return "confirmed"; if (["on_the_way", "on-the-way", "out_for_delivery"].includes(value)) return "on_the_way"; if (["picked_up", "picked-up", "pickup", "collected", "courier_picked_up"].includes(value)) return "picked_up"; if (["arrived"].includes(value)) return "arrived"; if (["delivered"].includes(value)) return "completed"; if (["in_progress", "in-progress", "washing", "processing", "started"].includes(value)) return "in_progress"; if (["completed", "complete", "finished", "closed"].includes(value)) return "completed"; return "pending"; }
 
 function MembershipGlassCard({ sub, total, remaining, used, statusLabel, pick, t }: { sub: any; total: number; remaining: number; used: number; statusLabel: (s?: string | null) => string; pick: (en: string, ar: string) => string; t: (key: string) => string }) {
@@ -112,7 +97,6 @@ export function CustomerDashboard() {
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadOrder = async () => { const { data } = await (supabase as any).from("booking_requests").select("*").eq("customer_id", user.id).not("status", "in", "(closed,rejected,cancelled)").or("status.neq.completed,updated_at.gte." + new Date(Date.now() - 2 * 3600 * 1000).toISOString()).order("updated_at", { ascending: false }).limit(1).maybeSingle(); if (mounted) setCurrentOrder((cur: CurrentOrder | null) => data ?? (cur && cur["__sub"] ? cur : null)); }; void loadOrder(); const channel = supabase.channel(`customer-booking-order-${user.id}`).on("postgres_changes", { event: "*", schema: "public", table: "booking_requests", filter: `customer_id=eq.${user.id}` }, () => void loadOrder()).subscribe(); return () => { mounted = false; void supabase.removeChannel(channel); }; }, [user?.id]);
   useEffect(() => { if (!user?.id) return; let mounted = true; const loadSubWash = async () => { const { data: w } = await (supabase as any).rpc("customer_current_wash"); if (!mounted) return; setCurrentOrder((cur: CurrentOrder | null) => { if (cur && !cur["__sub"]) return cur; if (w && w.id) return { __sub: true, id: w.id, serial_number: w.serial_number, title: w.title, status: w.stage, scheduled_at: w.scheduled_at, updated_at: w.updated_at, payment_method: "cash", payment_status: "paid" }; return null; }); }; void loadSubWash(); const timer = window.setInterval(() => void loadSubWash(), 30000); const ch = supabase.channel("customer-order-notices-" + user.id).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "customer_id=eq." + user.id }, () => void loadSubWash()).subscribe(); return () => { mounted = false; window.clearInterval(timer); void supabase.removeChannel(ch); }; }, [user?.id]);
   const statusLabel = (s?: string | null) => s === "active" ? t("active") : s === "expired" ? t("expired") : s === "cancelled" ? t("cancelled") : s === "pending" ? t("pending") : t("none"); const currentStage = orderStages.find(s => s.key === normalizeOrderStatus(currentOrder?.status)) ?? orderStages[0]; const currentIndex = Math.max(orderStages.findIndex(s => s.key === currentStage.key), 0);
-  const mapDestination = currentOrder && !currentOrder["__sub"] && Number.isFinite(Number(currentOrder.latitude)) && Number.isFinite(Number(currentOrder.longitude)) && Number(currentOrder.latitude) !== 0 && Number(currentOrder.longitude) !== 0 ? { lat: Number(currentOrder.latitude), lng: Number(currentOrder.longitude) } : null;
   const dashHash = useRouterState({ select: (st) => st.location.hash }); const mobileProfile = String(dashHash).replace("#", "") === "profile";
   const onlineOrderAwaiting = Boolean(currentOrder && String(currentOrder["payment_method"] ?? "cash") !== "cash" && String(currentOrder["payment_status"] ?? "") !== "paid");
   const onlineOrderStageIndex = currentOrder && String(currentOrder["payment_status"] ?? "") === "paid" ? 1 : 0;
@@ -165,33 +149,13 @@ export function CustomerDashboard() {
     };
   }, []);
 
-  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}<div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6" + (mobileProfile ? " hidden sm:block" : "")}>
+  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}<div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6" + (mobileProfile ? " hidden" : "")}>
     <div className="panel animate-fade-up flex flex-wrap items-center gap-5 p-6">{profile?.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name || "avatar"} className="size-16 rounded-2xl object-cover" /> : <div className="surface-blue flex size-16 items-center justify-center rounded-2xl font-display text-xl font-bold shadow-luxe">{(profile?.full_name || user?.email || "T").slice(0, 1).toUpperCase()}</div>}<div className="min-w-0"><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("welcome_back")}</p><h2 className="truncate text-2xl font-bold">{profile?.full_name || user?.email}</h2><div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Badge variant={profile?.status === "active" ? "default" : "destructive"}>{profile?.status === "active" ? t("active") : t("suspended")}</Badge>{isEmployee && <Badge variant="secondary">{pick("Employee", "موظف")}</Badge>}{isAdmin && <Badge variant="secondary">{pick("Admin", "مدير")}</Badge>}{profile?.phone && <span>{profile.phone}</span>}</div></div><div className="ms-auto flex flex-wrap gap-2"><ProfileEditor /></div></div>
     <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} />
-    {currentOrder && mapDestination ? <section className="tw-customer-live-section lg:col-span-5" aria-label={pick("Live order tracking", "تتبع الطلب المباشر")}>
-      <div className="tw-customer-live-map-shell">
-        <div className="tw-customer-live-map"><TrackMapGL orderId={String(currentOrder.id)} destination={mapDestination} /></div>
-        <div className="tw-customer-live-map-label">
-          <span className="tw-customer-live-pulse" />
-          <div><p>{pick("TAPWASH LIVE", "تاب واش مباشر")}</p><strong>{pick(currentStage.en, currentStage.ar)}</strong></div>
-        </div>
-        <div className="tw-customer-live-map-caption">
-          <span>{pick("Your delivery destination", "موقع استلام سيارتك")}</span>
-          <strong>{currentOrder.address || pick("Saved order location", "الموقع المسجل للطلب")}</strong>
-        </div>
-      </div>
-      <div className="tw-customer-live-stages">
-        <div className="tw-customer-live-heading"><div><span>{pick("ORDER JOURNEY", "رحلة طلبك")}</span><h3>{pick("Follow every step", "تابع كل خطوة")}</h3></div><span className="tw-customer-live-number">#{String(currentOrder.serial_number || currentOrder.id).slice(0, 8).toUpperCase()}</span></div>
-        <div className="tw-customer-live-steps">{orderStages.map((stage, index) => <div key={stage.key} className={index < currentIndex ? "is-done" : index === currentIndex ? "is-current" : ""}><span>{index < currentIndex ? "✓" : String(index + 1).padStart(2, "0")}</span><small>{pick(stage.en, stage.ar)}</small></div>)}</div>
-        <p className="tw-customer-live-hint">{pick("Courier location refreshes automatically when a live GPS signal is available.", "موقع الدليفري بيتحدث تلقائيًا عند توفر إشارة GPS مباشرة.")}</p>
-      </div>
-    </section> : null}
-    {(pendingSub || (pendingRequest && !sub)) ? <RequestTracker title={pick("Confirmation stages", "مراحل تأكيد طلبك")} stageIndex={requestStageIndex} stages={activationStages} pick={pick} /> : null}
+    {currentOrder ? <div className="mx-auto max-w-xl px-2 pt-2"><MobileTrackLine stages={orderStages} index={currentIndex} pick={pick} /></div> : null}
     {sub && !pendingSub && <MembershipGlassCard sub={sub} total={total} remaining={remaining} used={used} statusLabel={statusLabel} pick={pick} t={t} />}
-    <MyCars customerId={user?.id} />
     {activeSubscription && <WashDateCards lastWash={lastWash} nextWash={nextSubscriptionWash} fmtDate={fmtDate} pick={pick} />}
     {(isEmployee || employeeInfo) && <section className="panel mt-6 p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><BriefcaseBusiness className="size-5 text-primary" /><div><h3 className="text-lg font-bold">{pick("Employee information", "بيانات الموظف")}</h3><p className="text-sm text-muted-foreground">{pick("Managed by management and read-only for employees.", "هذه البيانات يتم تعديلها من المدير فقط.")}</p></div></div><Button variant="outline" size="sm" onClick={() => void loadEmployee()} disabled={employeeLoading || employeeQueryLoading}><RefreshCw className={`me-1.5 size-4 ${(employeeLoading || employeeQueryLoading) ? "animate-spin" : ""}`} />{pick("Refresh", "تحديث")}</Button></div>{employeeInfo ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Employee ID", "رقم ID الموظف")}</span><p className="mt-1 font-semibold">{employeeInfo.employee_id || "—"}</p></div><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Full name", "الاسم كامل")}</span><p className="mt-1 font-semibold">{employeeInfo.full_name || "—"}</p></div><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Job title", "المسمى الوظيفي")}</span><p className="mt-1 font-semibold">{employeeInfo.job_title || "—"}</p></div></div> : <div className="rounded-xl border p-5 text-sm text-muted-foreground">{employeeLoading || employeeQueryLoading ? pick("Loading employee information...", "جاري تحميل بيانات الموظف...") : pick("No employee information is linked to this account yet.", "لا توجد بيانات موظف مرتبطة بهذا الحساب حتى الآن.")}</div>}</section>}
-    {currentOrder ? <section className="panel mt-6 overflow-hidden p-0"><div className="border-b bg-primary/5 p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-widest text-muted-foreground">{pick("Current order", "الطلب الحالي")}</p><h3 className="mt-1 text-xl font-bold">{currentOrder.title || pick("Car wash order", "طلب غسيل سيارة")}</h3></div><Badge className="px-3 py-1">{pick(currentStage.en, currentStage.ar)}</Badge></div></div><div className="p-6"><div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div><span className="text-xs text-muted-foreground">{pick("Order number", "رقم الطلب")}</span><p className="mt-1 font-semibold">{currentOrder.serial_number ? `#${currentOrder.serial_number}` : String(currentOrder.id).slice(0, 8)}</p></div><div><span className="text-xs text-muted-foreground">{pick("Scheduled", "الموعد")}</span><p className="mt-1 font-semibold">{currentOrder.scheduled_at ? fmtDate(currentOrder.scheduled_at) : "—"}</p></div><div><span className="text-xs text-muted-foreground">{pick("Payment", "الدفع")}</span><p className="mt-1 font-semibold">{currentOrder.payment_status || "—"}</p></div><div><span className="text-xs text-muted-foreground">{pick("Last update", "آخر تحديث")}</span><p className="mt-1 font-semibold">{currentOrder.updated_at ? fmtDate(currentOrder.updated_at) : "—"}</p></div></div><div className="space-y-3">{orderStages.map((stage, i) => { const done = i <= currentIndex; const activeStage = i === currentIndex; return <div key={stage.key} className="flex items-center gap-3"><div className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"}`}>{stage.icon}</div><div className={`flex-1 rounded-xl px-3 py-2 ${activeStage ? "bg-primary/10 font-bold" : done ? "text-foreground" : "text-muted-foreground"}`}><p>{pick(stage.en, stage.ar)}</p>{activeStage && <p className="mt-0.5 text-xs font-normal text-primary">{pick("Current status", "الحالة الحالية")}</p>}</div></div>; })}</div></div></section> : null}
     {sub && !pendingSub ? <div className="panel mt-6 p-6"><div className="flex items-center justify-between text-sm"><span className="font-semibold">{t("used_washes")}</span><span className="text-muted-foreground">{used} / {total}</span></div><Progress value={total ? used / total * 100 : 0} className="mt-3" /><div className="mt-6 grid gap-4 sm:grid-cols-2"><div><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("start_date")}</p><p className="mt-1 font-semibold">{fmtDate(sub.start_date)}</p></div><div><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("end_date")}</p><p className="mt-1 font-semibold">{fmtDate(sub.end_date)}</p></div></div></div> : pendingSub || (pendingRequest && !sub) ? null : <div className="panel mt-6 p-8 text-center"><h3 className="text-xl font-bold">{t("no_subscription")}</h3><p className="mt-2 text-sm text-muted-foreground">{t("no_subscription_d")}</p><Button asChild className="mt-5"><Link to="/packages">{t("hero_cta")}</Link></Button></div>}
   </div></div>;
 }
