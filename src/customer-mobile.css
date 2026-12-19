@@ -212,3 +212,125 @@ html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item.on { color
   .customer-dashboard .customer-hero-welcome { top:170px;inset-inline:7%; }
   .customer-dashboard .cp-float-card { margin-top:-72px !important; }
 }
+
+
+/* Final Frosted Titanium pass: real translucent glass, balanced in both themes. */
+.customer-dashboard .tw-customer-home-top {
+  min-height:72px !important;
+  padding:10px 18px 12px !important;
+  grid-template-columns:44px minmax(0,1fr) auto !important;
+  gap:12px !important;
+  background:linear-gradient(180deg,rgba(5,15,29,.34),rgba(5,15,29,.08) 72%,transparent) !important;
+}
+.customer-dashboard .tw-home-top-left { justify-content:flex-start !important; }
+.customer-dashboard .tw-home-top-left > * {
+  display:flex !important;align-items:center;justify-content:center;
+  width:42px;height:42px;border:1px solid rgba(226,239,255,.30) !important;
+  border-radius:50% !important;background:rgba(222,237,255,.13) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.24) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(190%) !important;
+  backdrop-filter:blur(24px) saturate(190%) !important;
+}
+.customer-dashboard .tw-home-wordmark { justify-self:center;width:140px;height:44px; }
+.customer-dashboard .tw-home-wordmark-text { font-size:27px;letter-spacing:-.075em; }
+.customer-dashboard .tw-home-top-right { gap:9px !important; }
+.customer-dashboard .tw-home-theme,
+.customer-dashboard .tw-home-avatar {
+  border:1px solid rgba(226,239,255,.34) !important;
+  background:rgba(220,237,255,.14) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.24) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%) !important;
+  backdrop-filter:blur(26px) saturate(190%) !important;
+}
+.customer-dashboard .tw-home-avatar { min-width:62px;height:44px;padding:4px 8px 4px 4px; }
+.customer-dashboard .customer-hero-media { background:#0a1728; }
+.customer-dashboard .customer-hero-image { object-position:50% 48%; }
+.customer-dashboard .tapwash-nfc-card .tw-card-face {
+  background:
+    radial-gradient(120% 145% at 92% 0%,rgba(72,160,239,.24),transparent 58%),
+    linear-gradient(135deg,rgba(35,76,117,.60),rgba(8,24,43,.48) 56%,rgba(9,31,54,.58)) !important;
+  border:1px solid rgba(196,224,250,.46) !important;
+  -webkit-backdrop-filter:blur(34px) saturate(190%) !important;
+  backdrop-filter:blur(34px) saturate(190%) !important;
+  box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.08) !important;
+}
+.customer-dashboard .tapwash-nfc-card .tw-card-face::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 24%,transparent 68%,rgba(255,255,255,.10));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.customer-dashboard .customer-order-card,
+.customer-dashboard .panel {
+  -webkit-backdrop-filter:blur(32px) saturate(185%) !important;
+  backdrop-filter:blur(32px) saturate(185%) !important;
+}
+.customer-dashboard .customer-order-card {
+  background:linear-gradient(145deg,rgba(31,58,86,.52),rgba(12,30,51,.42)) !important;
+  border:1px solid rgba(209,230,250,.28) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.23) !important;
+}
+.customer-dashboard .panel {
+  background:linear-gradient(145deg,rgba(226,240,255,.105),rgba(170,205,239,.045)) !important;
+  border:1px solid rgba(214,232,250,.22) !important;
+  box-shadow:0 18px 42px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.customer-dashboard nav.tw-tabbar {
+  background:linear-gradient(145deg,rgba(34,58,83,.60),rgba(9,25,44,.56)) !important;
+  border-color:rgba(219,236,255,.34) !important;
+  -webkit-backdrop-filter:blur(34px) saturate(190%) !important;
+  backdrop-filter:blur(34px) saturate(190%) !important;
+}
+html:not(.dark) .customer-dashboard {
+  color:#132c49 !important;
+  background:
+    radial-gradient(ellipse at 52% 8%,rgba(255,255,255,.68),transparent 44%),
+    linear-gradient(180deg,#c8d9ee 0%,#e3edf8 46%,#edf3fa 100%) !important;
+}
+html:not(.dark) .customer-dashboard header.customer-home-topbar {
+  background:linear-gradient(180deg,rgba(232,243,255,.38),rgba(232,243,255,.10) 76%,transparent) !important;
+}
+html:not(.dark) .customer-dashboard .tw-customer-home-top {
+  background:linear-gradient(180deg,rgba(232,243,255,.46),rgba(232,243,255,.10) 78%,transparent) !important;
+}
+html:not(.dark) .customer-dashboard .tw-home-top-left > *,
+html:not(.dark) .customer-dashboard .tw-home-theme,
+html:not(.dark) .customer-dashboard .tw-home-avatar {
+  color:#102c4b !important;
+  border-color:rgba(255,255,255,.62) !important;
+  background:rgba(239,247,255,.38) !important;
+  box-shadow:0 8px 24px rgba(58,88,122,.10),inset 0 1px 0 rgba(255,255,255,.86) !important;
+}
+html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face {
+  color:#173451 !important;
+  background:
+    radial-gradient(120% 145% at 92% 0%,rgba(74,151,220,.20),transparent 58%),
+    linear-gradient(135deg,rgba(255,255,255,.66),rgba(217,232,249,.48) 56%,rgba(190,213,239,.52)) !important;
+  border:1px solid rgba(255,255,255,.78) !important;
+  box-shadow:0 24px 50px rgba(63,91,126,.16),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(102,145,190,.12) !important;
+  -webkit-backdrop-filter:blur(36px) saturate(190%) !important;
+  backdrop-filter:blur(36px) saturate(190%) !important;
+}
+html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face::after {
+  background:linear-gradient(115deg,rgba(255,255,255,.40),transparent 28%,transparent 68%,rgba(255,255,255,.22));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.20);
+}
+html:not(.dark) .customer-dashboard .customer-order-card {
+  background:linear-gradient(145deg,rgba(255,255,255,.56),rgba(218,233,250,.42)) !important;
+  border-color:rgba(255,255,255,.76) !important;
+  box-shadow:0 18px 42px rgba(64,94,130,.12),inset 0 1px 0 rgba(255,255,255,.94) !important;
+}
+html:not(.dark) .customer-dashboard .panel {
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(219,233,249,.40)) !important;
+  border-color:rgba(255,255,255,.72) !important;
+  box-shadow:0 18px 42px rgba(64,94,130,.10),inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+html:not(.dark) .customer-dashboard nav.tw-tabbar {
+  background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(216,231,248,.48)) !important;
+  border-color:rgba(255,255,255,.78) !important;
+  box-shadow:0 14px 32px rgba(64,94,130,.14),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+@media (max-width:639px) {
+  .customer-dashboard .tw-customer-home-top { padding-inline:16px !important; }
+  .customer-dashboard .customer-hero-media { height:410px !important; }
+  .customer-dashboard .cp-float-card { width:calc(100% - 30px); }
+}
