@@ -80,7 +80,9 @@
   display:flex;align-items:center;justify-content:center;width:132px;height:42px;
   filter:drop-shadow(0 2px 8px rgba(0,0,0,.18));
 }
-.customer-dashboard .tw-home-wordmark img { width:100%;height:100%;object-fit:contain; }
+.customer-dashboard .tw-home-wordmark-text { display:inline-flex;align-items:center;white-space:nowrap;font-size:25px;font-weight:900;font-style:italic;letter-spacing:-.065em;line-height:1; }
+.customer-dashboard .tw-home-wordmark-text i { color:#f5f8ff;font-style:italic; }
+.customer-dashboard .tw-home-wordmark-text b { color:#1689e8;font-style:italic; }
 .customer-dashboard .tw-home-theme,.customer-dashboard .tw-home-avatar {
   display:flex;align-items:center;justify-content:center;height:40px;border-radius:999px;
   color:#eef6ff !important;border:1px solid rgba(200,224,248,.30);
@@ -95,7 +97,7 @@
   width:34px;height:34px;border-radius:50%;object-fit:cover;
 }
 .customer-dashboard .customer-cinematic-hero { position:relative;width:100% !important;margin:0 !important;overflow:hidden;background:#0a1728; }
-.customer-dashboard .customer-hero-media { position:relative;height:430px;overflow:hidden;isolation:isolate;background:#0a1728; }
+.customer-dashboard .customer-hero-media { position:relative;height:410px;overflow:hidden;isolation:isolate;background:#0a1728; }
 .customer-dashboard .customer-hero-image {
   position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 43%;
   opacity:1;transform:scale(1.015);filter:saturate(.92) contrast(1.05) brightness(.88);
@@ -194,7 +196,7 @@ html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item { color:#2
 html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item.on { color:#fff !important; }
 @media (max-width:639px) {
   .customer-dashboard .customer-home-content { padding-top:0 !important; }
-  .customer-dashboard .customer-hero-media { height:430px !important; }
+  .customer-dashboard .customer-hero-media { height:410px !important; }
   .customer-dashboard .customer-hero-welcome { top:140px;inset-inline:20px;width:calc(100% - 40px); }
   .customer-dashboard .cp-float-card { margin-top:-58px !important; }
   .customer-dashboard nav.tw-tabbar { bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important; }
