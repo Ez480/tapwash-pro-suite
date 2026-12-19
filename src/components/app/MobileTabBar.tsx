@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ClipboardList, Menu, Package, User } from "lucide-react";
+import { ClipboardList, House, Menu, Package, Tag, User } from "lucide-react";
 import { useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
 
@@ -23,7 +23,7 @@ const css = [
   ""
 ].join("\n");
 
-export function MobileTabBar() {
+export function MobileTabBar({ customerHome = false }: { customerHome?: boolean }) {
   const { pick } = useI18n();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
@@ -33,18 +33,28 @@ export function MobileTabBar() {
     return () => document.body.classList.remove("tw-tabbar-on");
   }, []);
 
-  const items = [
+  const items = customerHome ? [
+    { key: "home", icon: House, label: pick("Home", "الرئيسية"), to: "/dashboard" },
+    { key: "orders", icon: Package, label: pick("My orders", "طلباتي"), to: "/orders" },
+    { key: "offers", icon: Tag, label: pick("Offers", "العروض"), to: "/offers" },
+    { key: "profile", icon: User, label: pick("My profile", "حسابي"), to: "/dashboard", hash: "profile" },
+  ] as const : [
     { key: "menu", icon: Menu, label: pick("Menu", "القائمة") },
     { key: "tracking", icon: Package, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
     { key: "orders", icon: ClipboardList, label: pick("Previous orders and payments", "الطلبات والمدفوعات السابقة"), to: "/orders", hash: "previous" },
     { key: "profile", icon: User, label: pick("My profile", "البروفايل"), to: "/dashboard", hash: "profile" },
   ] as const;
 
-  const activeIndex = pathname.startsWith("/orders")
-    ? (String(hash).replace("#", "") === "previous" ? 2 : 1)
-    : pathname === "/dashboard"
-      ? 3
-      : -1;
+  const activeIndex = customerHome
+    ? pathname === "/dashboard" && String(hash).replace("#", "") === "profile" ? 3
+      : pathname === "/orders" ? 1
+        : pathname === "/offers" ? 2
+          : pathname === "/dashboard" ? 0 : -1
+    : pathname.startsWith("/orders")
+      ? (String(hash).replace("#", "") === "previous" ? 2 : 1)
+      : pathname === "/dashboard"
+        ? 3
+        : -1;
 
   return <>
     <style>{css}</style>
