@@ -1587,7 +1587,7 @@ html:not(.dark) .customer-dashboard {
 }
 .customer-dashboard .tapwash-nfc-card .tw-card-face {
   position:relative;display:block;overflow:hidden;
-  width:100%;aspect-ratio:1.586/1;
+  width:100%;aspect-ratio:1.8/1;
   padding:25px 26px;border-radius:26px;
   border:1px solid rgba(136,194,242,.68);
   color:#f4f8ff !important;text-decoration:none;
@@ -1791,3 +1791,7 @@ html:not(.dark) .customer-dashboard .tw-tabbar .it.on { color:#fff !important; }
 .customer-dashboard .tw-tabbar .customer-home-item svg { width:22px !important;height:22px !important; }
 .customer-dashboard .tw-tabbar .customer-home-item span { white-space:nowrap; }
 .customer-dashboard .tw-tabbar .customer-home-item.on { width:72px !important;height:60px !important; }
+
+.customer-dashboard .tw-home-wordmark span { color:#2f9be8 !important; }
+html:not(.dark) .customer-dashboard .tw-home-wordmark span { color:#176fbd !important; }
+.customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-upcoming { box-shadow:none !important; }
