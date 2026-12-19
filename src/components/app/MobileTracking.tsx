@@ -61,11 +61,11 @@ export function MobileOrderTimes({ arrival, expected }: { arrival?: string | nul
 
 type TrackStage = { key: string; en: string; ar: string };
 
-export function MobileTrackLine({ stages, index, pick }: { stages: TrackStage[]; index: number; pick: (en: string, ar: string) => string }) {
+export function MobileTrackLine({ stages, index, pick, showOnDesktop = false }: { stages: TrackStage[]; index: number; pick: (en: string, ar: string) => string; showOnDesktop?: boolean }) {
   const cur = stages[Math.max(0, Math.min(index, stages.length - 1))];
   const list: TrackStage[] = [];
   for (const s of [stages[0], cur, stages[stages.length - 1]]) if (s && !list.some((x) => x.key === s.key)) list.push(s);
-  return <div className="order-4 sm:hidden relative mt-4 flex items-start justify-between">
+  return <div className={(showOnDesktop ? "" : "order-4 sm:hidden ") + "relative mt-4 flex items-start justify-between"}>
     <div className="absolute inset-x-8 top-[5px] h-px bg-border" />
     {list.map((s) => {
       const isCur = s.key === cur.key;
