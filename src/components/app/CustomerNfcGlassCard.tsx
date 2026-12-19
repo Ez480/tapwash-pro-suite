@@ -19,7 +19,7 @@ export function CustomerNfcGlassCard({ cards, remaining }: { cards?: any[]; rema
         </span>
         <div className="tw-card-balance">
           <span className="tw-card-label">WASHES LEFT</span>
-          <strong>{remaining == null ? "—" : remaining.toLocaleString("en-US")}</strong>
+          <strong>{remaining == null ? "—" : `${remaining.toLocaleString("en-US")} washes left`}</strong>
           <span className="tw-card-state"><i className={active ? "is-active" : "is-suspended"} />{active ? "Active" : "Suspended"}</span>
         </div>
         <img className="tw-card-wordmark" src="/icons/tapwash-logo.svg" alt="TapWash" />
