@@ -1748,3 +1748,31 @@ html:not(.dark) .customer-dashboard .tw-tabbar {
 @media (min-width:640px) {
   .customer-dashboard header.customer-home-topbar > div:first-child { display:flex !important; }
 }
+
+.customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node {
+  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  color:#dcecff;background:rgba(26,119,211,.18);
+  border:1px solid rgba(108,177,238,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20);
+}
+.customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-current {
+  color:#fff;border-color:rgba(68,175,255,.92);
+  background:linear-gradient(145deg,#0e5aa4,#1479c9);
+  box-shadow:0 0 0 4px rgba(37,145,239,.13),0 0 18px rgba(45,154,245,.42),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-done {
+  color:#fff;background:#155ba5;border-color:rgba(83,158,231,.52);
+}
+.customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-upcoming {
+  color:#d6e4f3;background:rgba(10,25,42,.22);border-color:rgba(160,187,216,.32);
+}
+html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node {
+  color:#193b5f;background:rgba(37,125,206,.10);border-color:rgba(37,113,183,.28);
+}
+html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-current,
+html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-done {
+  color:#fff;background:#155ba5;border-color:rgba(37,113,183,.48);
+}
+html:not(.dark) .customer-dashboard .customer-order-card .tw-customer-trackline .tw-stage-node.is-upcoming {
+  color:#28425f;background:rgba(211,225,241,.72);border-color:rgba(91,121,155,.28);
+}
