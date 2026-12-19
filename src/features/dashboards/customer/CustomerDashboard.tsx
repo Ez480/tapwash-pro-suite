@@ -150,7 +150,7 @@ export function CustomerDashboard() {
   }, []);
 
   return <div className="customer-dashboard min-h-screen bg-background">
-    <AppTopbar title={t("my_membership")} customerHome={!mobileProfile} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />
+    <AppTopbar title={t("my_membership")} customerHome={!mobileProfile} customerNav extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />
     {mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
     <div className={"customer-home-content mx-auto w-full max-w-6xl px-4 pb-28 pt-0 sm:px-6 sm:pt-8" + (mobileProfile ? " hidden" : "")}>
       <section className="customer-cinematic-hero" aria-label={pick("Customer home","الرئيسية")}>
