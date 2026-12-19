@@ -137,7 +137,9 @@
 .customer-dashboard .tw-card-state i.is-suspended { background:#ef6262;box-shadow:0 0 10px rgba(239,98,98,.5); }
 .customer-dashboard .tw-card-nfc { position:absolute;top:29%;right:8%;z-index:1;display:grid;place-items:center;width:48px;height:48px;color:#f6fbff; }
 .customer-dashboard .tw-card-nfc svg { width:100%;height:100%;stroke:currentColor;stroke-width:2.7;stroke-linecap:round; }
-.customer-dashboard .tw-card-wordmark { position:absolute;right:7%;bottom:8%;z-index:2;width:118px;height:36px;object-fit:contain; }
+.customer-dashboard .tw-card-wordmark { position:absolute;right:7%;bottom:8%;z-index:2;display:inline-flex;align-items:center;white-space:nowrap;font-size:25px;font-weight:900;font-style:italic;letter-spacing:-.065em;line-height:1; }
+.customer-dashboard .tw-card-wordmark i { color:#f5f8ff;font-style:italic; }
+.customer-dashboard .tw-card-wordmark b { color:#1689e8;font-style:italic; }
 .customer-dashboard .customer-order-card {
   position:relative;z-index:1;width:calc(100% - 28px);max-width:650px;margin:24px auto 0;padding:18px 15px 17px;
   border-radius:23px;border:1px solid rgba(183,211,238,.24);
@@ -183,6 +185,8 @@ html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face {
 html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face::before { background:linear-gradient(137deg,transparent 48%,rgba(255,255,255,.08) 49%,rgba(255,255,255,.82) 50%,rgba(66,135,205,.30) 51%,transparent 56%),linear-gradient(151deg,transparent 60%,rgba(79,170,255,.10) 61%,rgba(18,121,226,.60) 62%,rgba(255,255,255,.36) 63%,transparent 68%); }
 html:not(.dark) .customer-dashboard .tw-card-balance strong { color:#17314f; }
 html:not(.dark) .customer-dashboard .tw-card-nfc { color:#163b63; }
+html:not(.dark) .customer-dashboard .tw-card-wordmark i { color:#17314f; }
+html:not(.dark) .customer-dashboard .tw-home-top-left button,html:not(.dark) .customer-dashboard .tw-home-top-left [role="button"] { color:#102b4a !important; }
 html:not(.dark) .customer-dashboard .customer-order-card { border-color:rgba(255,255,255,.92);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(222,234,247,.66));box-shadow:0 16px 34px rgba(72,100,132,.13),inset 0 1px 0 #fff;color:#18314f; }
 html:not(.dark) .customer-dashboard .customer-order-heading { color:#193451; }
 html:not(.dark) .customer-dashboard .customer-order-card .tw-stage-node { color:#193b5f;background:rgba(37,125,206,.10);border-color:rgba(37,113,183,.28); }
