@@ -74,7 +74,7 @@ function MobileTopRow({customerHome=false}:{customerHome?:boolean}){
       <NotificationCenter />
       <LanguageToggle />
     </div>
-    <Link to="/" aria-label="TapWash" className="tw-home-wordmark">Tap<span>Wash</span></Link>
+    <Link to="/" aria-label="TapWash" className="tw-home-wordmark"><img src="/icons/tapwash-logo.svg" alt="TapWash" /></Link>
     <div className="tw-home-top-right" dir="ltr">
       <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} className="tw-home-theme">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
       <Link to="/dashboard" hash="profile" aria-label={pick("My profile","ملفي الشخصي")} className="tw-home-avatar">
