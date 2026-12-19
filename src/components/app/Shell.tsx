@@ -24,7 +24,7 @@ const toolbarButton = "shrink-0 rounded-xl border border-white/45 bg-white/30 te
 export function useSignOut(){const queryClient=useQueryClient();const navigate=useNavigate();return async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();navigate({to:"/login",replace:true});};}
 function useMediaMin(query:string){const [m,setM]=useState(()=>typeof window!=="undefined"&&window.matchMedia(query).matches);useEffect(()=>{const q=window.matchMedia(query);const on=()=>setM(q.matches);on();q.addEventListener("change",on);return()=>q.removeEventListener("change",on);},[query]);return m;}
 
-export function AppTopbar({title,extra,customerHome=false}:{title:string;extra?:ReactNode;customerHome?:boolean}){
+export function AppTopbar({title,extra,customerHome=false,customerNav=false}:{title:string;extra?:ReactNode;customerHome?:boolean;customerNav?:boolean}){
   const{t,pick,dir}=useI18n();const signOut=useSignOut();const navigate=useNavigate();const{user}=useSession();const{data:roles}=useIsAdmin(user?.id);const{data:userRoles=[]}=useUserRoles(user?.id);const isAdmin=(roles??[]).includes("admin");const isEmployee=!isAdmin&&userRoles.includes("employee");const pathname=useRouterState({select:state=>state.location.pathname});const isAdminArea=pathname.startsWith("/admin");const mobileEmployee=isEmployee&&pathname==="/dashboard";const isDesktop=useMediaMin("(min-width: 640px)");
   return <><header className={cn("app-topbar-glass sticky top-0 z-40 w-full border-b border-white/30 bg-background/85 px-2 pt-2.5 text-foreground shadow-lg backdrop-blur-2xl sm:px-4 sm:pt-0",mobileEmployee&&"px-1 sm:px-4",customerHome&&"customer-home-topbar")}>
     <div className={cn("mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 rounded-b-2xl",mobileEmployee&&"min-h-16",!isAdmin&&!isEmployee&&!!user&&"hidden sm:flex")}>
@@ -59,7 +59,7 @@ export function AppTopbar({title,extra,customerHome=false}:{title:string;extra?:
         <Button variant="ghost" size="icon" onClick={signOut} aria-label={t("logout")} title={t("logout")} className={cn(toolbarButton,"size-9")}><LogOut className="size-4"/></Button></>}
       </div>
     </div>
-  {!isAdmin&&!isEmployee&&!!user&&<MobileTopRow customerHome={customerHome}/>}</header>{!isAdmin&&!isEmployee&&!!user&&<MobileTabBar/>}</>;
+  {!isAdmin&&!isEmployee&&!!user&&<MobileTopRow customerHome={customerHome}/>}</header>{!isAdmin&&!isEmployee&&!!user&&<MobileTabBar customerHome={customerNav}/>}</>;
 }
 
 function MobileTopRow({customerHome=false}:{customerHome?:boolean}){
