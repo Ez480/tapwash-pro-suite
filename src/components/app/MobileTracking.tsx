@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { CarFront, Check, Flag, MapPin, MessageCircle, Phone } from "lucide-react";
 import { TrackMapGL } from "@/components/app/TrackMapGL";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -67,11 +67,12 @@ export function MobileTrackLine({ stages, index, pick, showOnDesktop = false }: 
   for (const s of [stages[0], cur, stages[stages.length - 1]]) if (s && !list.some((x) => x.key === s.key)) list.push(s);
   return <div className={"tw-customer-trackline " + (showOnDesktop ? "" : "order-4 sm:hidden ") + "relative mt-4 flex items-start justify-between"}>
     <div className="absolute inset-x-8 top-[5px] h-px bg-border" />
-    {list.map((s) => {
+    {list.map((s, stageIndex) => {
       const isCur = s.key === cur.key;
+      const StageIcon = stageIndex === 0 ? Check : stageIndex === 1 ? CarFront : Flag;
       const done = stages.findIndex((x) => x.key === s.key) <= index;
       return <div key={s.key} className="relative z-10 flex flex-1 flex-col items-center gap-2">
-        <span className={`size-2.5 rounded-full ring-2 ring-white ${isCur ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(34,197,94,.18)]" : done ? "bg-primary" : "bg-muted-foreground/30"}`} />
+        <span className={`size-2.5 rounded-full ring-2 ring-white ${isCur ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(34,197,94,.18)]" : done ? "bg-primary" : "bg-muted-foreground/30"}`}><StageIcon className="size-5" /></span>
         <span className={`px-1 text-center text-[10px] leading-tight ${isCur || done ? "font-bold text-foreground" : "text-muted-foreground"}`}>{pick(s.en, s.ar)}</span>
       </div>;
     })}
