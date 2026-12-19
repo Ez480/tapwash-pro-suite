@@ -72,7 +72,6 @@ function MobileTopRow({customerHome=false}:{customerHome?:boolean}){
   if(customerHome) return <div className="tw-mobile-top tw-customer-home-top sm:hidden">
     <div className="tw-home-top-left">
       <NotificationCenter />
-      <LanguageToggle />
     </div>
     <Link to="/" aria-label="TapWash" className="tw-home-wordmark"><img src="/icons/tapwash-logo.svg" alt="TapWash" /></Link>
     <div className="tw-home-top-right" dir="ltr">
