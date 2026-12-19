@@ -63,16 +63,16 @@ type TrackStage = { key: string; en: string; ar: string };
 
 export function MobileTrackLine({ stages, index, pick, showOnDesktop = false }: { stages: TrackStage[]; index: number; pick: (en: string, ar: string) => string; showOnDesktop?: boolean }) {
   const cur = stages[Math.max(0, Math.min(index, stages.length - 1))];
-  const list: TrackStage[] = [];
-  for (const s of [stages[0], cur, stages[stages.length - 1]]) if (s && !list.some((x) => x.key === s.key)) list.push(s);
+  const middle = index <= 0 ? stages[1] : index >= stages.length - 1 ? stages[stages.length - 2] : cur;
+  const list = [stages[0], middle, stages[stages.length - 1]].filter(Boolean) as TrackStage[];
   return <div className={"tw-customer-trackline " + (showOnDesktop ? "" : "order-4 sm:hidden ") + "relative mt-4 flex items-start justify-between"}>
     <div className="absolute inset-x-8 top-[5px] h-px bg-border" />
     {list.map((s, stageIndex) => {
       const isCur = s.key === cur.key;
-      const StageIcon = stageIndex === 0 ? Check : stageIndex === 1 ? CarFront : Flag;
+      const StageIcon = stageIndex === 0 ? Check : stageIndex === list.length - 1 ? Flag : CarFront;
       const done = stages.findIndex((x) => x.key === s.key) <= index;
       return <div key={s.key} className="relative z-10 flex flex-1 flex-col items-center gap-2">
-        <span className={`size-2.5 rounded-full ring-2 ring-white ${isCur ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(34,197,94,.18)]" : done ? "bg-primary" : "bg-muted-foreground/30"}`}><StageIcon className="size-5" /></span>
+        <span className={`tw-stage-node ${isCur ? "is-current" : done ? "is-done" : "is-upcoming"}`}><StageIcon className="size-5" /></span>
         <span className={`px-1 text-center text-[10px] leading-tight ${isCur || done ? "font-bold text-foreground" : "text-muted-foreground"}`}>{pick(s.en, s.ar)}</span>
       </div>;
     })}
