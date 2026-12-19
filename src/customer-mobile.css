@@ -1486,7 +1486,8 @@ html:not(.dark) .customer-dashboard {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.customer-dashboard header.customer-home-topbar > div:first-child { display: none !important; }
+@media (max-width:639px) { .customer-dashboard header.customer-home-topbar > div:first-child { display: none !important; } }
+@media (min-width:640px) { .customer-dashboard header.customer-home-topbar > div:first-child { display: flex !important; } }
 .customer-dashboard .tw-customer-home-top {
   display: grid !important;
   grid-template-columns: 1fr auto 1fr;
@@ -1626,7 +1627,7 @@ html:not(.dark) .customer-dashboard {
 .customer-dashboard .tw-card-wordmark {
   position:absolute;right:7%;bottom:9%;z-index:2;
   width:118px;height:38px;object-fit:contain;
-  filter:brightness(0) invert(1);
+  filter:none !important;
 }
 .customer-dashboard .customer-order-card {
   position:relative;z-index:1;
@@ -1696,7 +1697,7 @@ html:not(.dark) .customer-dashboard .tw-card-label { color:#526b86; }
 html:not(.dark) .customer-dashboard .tw-card-balance strong { color:#17314f; }
 html:not(.dark) .customer-dashboard .tw-card-nfc { color:#163b63; }
 html:not(.dark) .customer-dashboard .tw-card-state { color:#126c58;background:rgba(17,173,133,.13); }
-html:not(.dark) .customer-dashboard .tw-card-wordmark { filter:none; }
+html:not(.dark) .customer-dashboard .tw-card-wordmark { filter:none !important; }
 html:not(.dark) .customer-dashboard .customer-order-card {
   border-color:rgba(255,255,255,.92);
   background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(222,234,247,.66));
@@ -1736,4 +1737,14 @@ html:not(.dark) .customer-dashboard .tw-tabbar {
   .customer-dashboard .customer-hero-media { height:560px; }
   .customer-dashboard .customer-hero-welcome { top:170px;inset-inline:7%; }
   .customer-dashboard .cp-float-card { margin-top:-72px; }
+}
+
+.customer-dashboard .customer-order-card .tw-customer-trackline > div > span:first-child::after { display:none !important; }
+.customer-dashboard .customer-order-card .tw-customer-trackline > div > span:first-child svg { width:21px;height:21px;stroke:currentColor;stroke-width:2.2; }
+.customer-dashboard .customer-order-card .tw-customer-trackline > div:nth-child(3) > span:first-child {
+  border-color:rgba(66,171,255,.86) !important;
+  box-shadow:0 0 0 4px rgba(37,145,239,.13),0 0 18px rgba(45,154,245,.42),inset 0 1px 0 rgba(255,255,255,.3) !important;
+}
+@media (min-width:640px) {
+  .customer-dashboard header.customer-home-topbar > div:first-child { display:flex !important; }
 }
