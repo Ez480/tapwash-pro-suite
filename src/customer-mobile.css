@@ -334,3 +334,73 @@ html:not(.dark) .customer-dashboard nav.tw-tabbar {
   .customer-dashboard .customer-hero-media { height:410px !important; }
   .customer-dashboard .cp-float-card { width:calc(100% - 30px); }
 }
+
+
+/* Header sits directly over the hero photograph, as in the Frosted Titanium mockup. */
+.customer-dashboard header.customer-home-topbar {
+  position:absolute !important;
+  top:0 !important;left:0 !important;right:0 !important;
+  z-index:100 !important;
+  height:auto !important;
+  padding:env(safe-area-inset-top,0px) 0 0 !important;
+  background:transparent !important;
+  background-image:linear-gradient(180deg,rgba(5,13,25,.30),rgba(5,13,25,.10) 72%,transparent) !important;
+  border:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.customer-dashboard header.customer-home-topbar .tw-customer-home-top {
+  min-height:76px !important;
+  padding:9px 16px 10px !important;
+  grid-template-columns:1fr 1fr 1fr !important;
+  align-items:center !important;
+  background:transparent !important;
+}
+.customer-dashboard .tw-home-top-left { justify-self:start !important; }
+.customer-dashboard .tw-home-wordmark {
+  justify-self:center !important;
+  width:124px !important;height:46px !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.28)) !important;
+}
+.customer-dashboard .tw-home-wordmark img {
+  display:block !important;width:116px !important;height:42px !important;
+  object-fit:contain !important;
+}
+.customer-dashboard .tw-home-top-right {
+  justify-self:end !important;
+  display:flex !important;align-items:center !important;gap:8px !important;
+}
+.customer-dashboard .tw-home-top-left > *,
+.customer-dashboard .tw-home-theme,
+.customer-dashboard .tw-home-avatar {
+  border:1px solid rgba(232,243,255,.40) !important;
+  background:rgba(15,35,57,.24) !important;
+  color:#f5f9ff !important;
+  box-shadow:0 8px 26px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.34) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%) !important;
+  backdrop-filter:blur(28px) saturate(190%) !important;
+}
+.customer-dashboard .tw-home-top-left > * { width:43px !important;height:43px !important;border-radius:50% !important; }
+.customer-dashboard .tw-home-theme { width:43px !important;min-width:43px !important;height:43px !important; }
+.customer-dashboard .tw-home-avatar { min-width:66px !important;height:43px !important; }
+.customer-dashboard .customer-hero-media { margin-top:0 !important; }
+.customer-dashboard .customer-hero-image { object-position:50% 47% !important; }
+html:not(.dark) .customer-dashboard header.customer-home-topbar {
+  background:linear-gradient(180deg,rgba(224,238,255,.20),rgba(224,238,255,.05) 72%,transparent) !important;
+}
+html:not(.dark) .customer-dashboard .tw-home-top-left > *,
+html:not(.dark) .customer-dashboard .tw-home-theme,
+html:not(.dark) .customer-dashboard .tw-home-avatar {
+  color:#153452 !important;
+  border-color:rgba(255,255,255,.62) !important;
+  background:rgba(239,247,255,.38) !important;
+  box-shadow:0 8px 26px rgba(56,84,117,.10),inset 0 1px 0 rgba(255,255,255,.82) !important;
+}
+@media (max-width:639px) {
+  .customer-dashboard header.customer-home-topbar { position:absolute !important; }
+  .customer-dashboard header.customer-home-topbar .tw-customer-home-top { min-height:74px !important;padding-inline:15px !important; }
+  .customer-dashboard .customer-hero-media { height:430px !important; }
+  .customer-dashboard .customer-hero-welcome { top:154px !important; }
+}
