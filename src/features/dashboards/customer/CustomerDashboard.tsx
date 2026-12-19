@@ -149,12 +149,32 @@ export function CustomerDashboard() {
     };
   }, []);
 
-  return <div className="customer-dashboard min-h-screen bg-background"><AppTopbar title={t("my_membership")} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />{mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}<div className={"mx-auto w-full max-w-6xl px-4 py-8 sm:px-6" + (mobileProfile ? " hidden" : "")}>
-    <div className="panel animate-fade-up flex flex-wrap items-center gap-5 p-6">{profile?.avatar_url ? <img src={profile.avatar_url} alt={profile.full_name || "avatar"} className="size-16 rounded-2xl object-cover" /> : <div className="surface-blue flex size-16 items-center justify-center rounded-2xl font-display text-xl font-bold shadow-luxe">{(profile?.full_name || user?.email || "T").slice(0, 1).toUpperCase()}</div>}<div className="min-w-0"><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("welcome_back")}</p><h2 className="truncate text-2xl font-bold">{profile?.full_name || user?.email}</h2><div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Badge variant={profile?.status === "active" ? "default" : "destructive"}>{profile?.status === "active" ? t("active") : t("suspended")}</Badge>{isEmployee && <Badge variant="secondary">{pick("Employee", "موظف")}</Badge>}{isAdmin && <Badge variant="secondary">{pick("Admin", "مدير")}</Badge>}{profile?.phone && <span>{profile.phone}</span>}</div></div><div className="ms-auto flex flex-wrap gap-2"><ProfileEditor /></div></div>
-    <CustomerNfcGlassCard cards={cards} customerName={profile?.full_name} remaining={pendingSub ? null : remaining} />
-    {currentOrder ? <div className="mx-auto max-w-xl px-2 pt-2"><MobileTrackLine stages={orderStages} index={currentIndex} pick={pick} showOnDesktop /></div> : null}
-    {sub && !pendingSub && <MembershipGlassCard sub={sub} total={total} remaining={remaining} used={used} statusLabel={statusLabel} pick={pick} t={t} />}
-    {activeSubscription && <WashDateCards lastWash={lastWash} nextWash={nextSubscriptionWash} fmtDate={fmtDate} pick={pick} />}
+  return <div className="customer-dashboard min-h-screen bg-background">
+    <AppTopbar title={t("my_membership")} customerHome={!mobileProfile} extra={isAdmin ? <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/admin"><ShieldCheck className="me-1.5 size-4" />{t("nav_admin")}</Link></Button> : null} />
+    {mobileProfile ? <MobileProfilePage profile={profile} user={user} pick={pick} /> : null}
+    <div className={"customer-home-content mx-auto w-full max-w-6xl px-4 pb-28 pt-0 sm:px-6 sm:pt-8" + (mobileProfile ? " hidden" : "")}>
+      <section className="customer-cinematic-hero" aria-label={pick("Customer home","الرئيسية")}>
+        <div className="customer-hero-media">
+          <img className="customer-hero-image is-active" src="/hero-home-option1.jpg" alt="" fetchPriority="high" />
+        </div>
+        <div className="customer-hero-shade" />
+        <div className="customer-hero-welcome" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <p>{pick("WELCOME BACK","مرحباً بك مجدداً")}</p>
+          <h1>{profile?.full_name || user?.email || pick("Welcome back","مرحباً بك")}</h1>
+          <span>{pick("Your car, always at its best","سيارتك دائماً في أفضل حال")}</span>
+        </div>
+      </section>
+      <div className="cp-card-slot">
+        <div className="cp-float-card">
+          <CustomerNfcGlassCard cards={cards} remaining={pendingSub ? null : remaining} />
+        </div>
+      </div>
+      {currentOrder ? <section className="customer-order-card panel">
+        <p className="customer-order-heading"><span className="customer-order-live-dot" />{pick("Your order is in progress now","طلبك قيد التنفيذ الآن")}</p>
+        <MobileTrackLine stages={orderStages} index={currentIndex} pick={pick} showOnDesktop />
+      </section> : null}
+      {sub && !pendingSub && <MembershipGlassCard sub={sub} total={total} remaining={remaining} used={used} statusLabel={statusLabel} pick={pick} t={t} />}
+      {activeSubscription && <WashDateCards lastWash={lastWash} nextWash={nextSubscriptionWash} fmtDate={fmtDate} pick={pick} />}
     {(isEmployee || employeeInfo) && <section className="panel mt-6 p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><BriefcaseBusiness className="size-5 text-primary" /><div><h3 className="text-lg font-bold">{pick("Employee information", "بيانات الموظف")}</h3><p className="text-sm text-muted-foreground">{pick("Managed by management and read-only for employees.", "هذه البيانات يتم تعديلها من المدير فقط.")}</p></div></div><Button variant="outline" size="sm" onClick={() => void loadEmployee()} disabled={employeeLoading || employeeQueryLoading}><RefreshCw className={`me-1.5 size-4 ${(employeeLoading || employeeQueryLoading) ? "animate-spin" : ""}`} />{pick("Refresh", "تحديث")}</Button></div>{employeeInfo ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Employee ID", "رقم ID الموظف")}</span><p className="mt-1 font-semibold">{employeeInfo.employee_id || "—"}</p></div><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Full name", "الاسم كامل")}</span><p className="mt-1 font-semibold">{employeeInfo.full_name || "—"}</p></div><div className="rounded-xl border p-4"><span className="text-xs text-muted-foreground">{pick("Job title", "المسمى الوظيفي")}</span><p className="mt-1 font-semibold">{employeeInfo.job_title || "—"}</p></div></div> : <div className="rounded-xl border p-5 text-sm text-muted-foreground">{employeeLoading || employeeQueryLoading ? pick("Loading employee information...", "جاري تحميل بيانات الموظف...") : pick("No employee information is linked to this account yet.", "لا توجد بيانات موظف مرتبطة بهذا الحساب حتى الآن.")}</div>}</section>}
     {sub && !pendingSub ? <div className="panel mt-6 p-6"><div className="flex items-center justify-between text-sm"><span className="font-semibold">{t("used_washes")}</span><span className="text-muted-foreground">{used} / {total}</span></div><Progress value={total ? used / total * 100 : 0} className="mt-3" /><div className="mt-6 grid gap-4 sm:grid-cols-2"><div><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("start_date")}</p><p className="mt-1 font-semibold">{fmtDate(sub.start_date)}</p></div><div><p className="text-xs uppercase tracking-widest text-muted-foreground">{t("end_date")}</p><p className="mt-1 font-semibold">{fmtDate(sub.end_date)}</p></div></div></div> : pendingSub || (pendingRequest && !sub) ? null : <div className="panel mt-6 p-8 text-center"><h3 className="text-xl font-bold">{t("no_subscription")}</h3><p className="mt-2 text-sm text-muted-foreground">{t("no_subscription_d")}</p><Button asChild className="mt-5"><Link to="/packages">{t("hero_cta")}</Link></Button></div>}
   </div></div>;
