@@ -63,7 +63,7 @@ export function MobileTabBar({ customerHome = false }: { customerHome?: boolean 
         const Icon = it.icon;
         const on = activeIndex === i;
         if ("to" in it) {
-          return <Link key={it.key} to={it.to} {...("hash" in it ? { hash: it.hash } : {})} aria-label={it.label} title={it.label} className={(on ? "it on" : "it") + (customerHome ? " customer-home-item" : "")}><Icon />{customerHome ? <span>{it.label}</span> : null}</Link>;
+          return <Link key={it.key} to={it.to} {...("hash" in it ? { hash: it.hash } : {})} aria-label={it.label} title={it.label} className={(on ? "it on" : "it") + (customerHome ? " customer-home-item" : "")}>{customerHome && it.key === "home" ? <><House /><svg className="tw-home-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 11h3v10h6v-7h4v7h6V11h3z"/></svg></> : <Icon />}{customerHome ? <span>{it.label}</span> : null}</Link>;
         }
         return <button key={it.key} type="button" onClick={() => window.dispatchEvent(new Event(OPEN_MENU_EVENT))} aria-label={it.label} title={it.label} className="it"><Icon /></button>;
       })}

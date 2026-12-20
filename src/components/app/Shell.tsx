@@ -73,11 +73,11 @@ function MobileTopRow({customerHome=false}:{customerHome?:boolean}){
     <div className="tw-home-top-left">
       <NotificationCenter />
     </div>
-    <Link to="/" aria-label="TapWash" className="tw-home-wordmark"><img src="/icons/tapwash-logo.svg" alt="TapWash" /></Link>
+    <Link to="/" aria-label="TapWash" className="tw-home-wordmark"><span className="tw-wm-tap">Tap</span><span className="tw-wm-wash">Wash</span></Link>
     <div className="tw-home-top-right" dir="ltr">
-      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} className="tw-home-theme">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
+      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} className="tw-home-theme">{mode==="dark"?<Moon className="size-5"/>:<Sun className="size-5"/>}</button>
       <Link to="/dashboard" hash="profile" aria-label={pick("My profile","ملفي الشخصي")} className="tw-home-avatar">
-        {avatarUrl?<img src={avatarUrl} alt="" />:<span>{initial}</span>}
+        <img src={avatarUrl||"/icons/avatar-default.svg"} alt="" />
         <ChevronDown className="size-3.5" />
       </Link>
     </div>
@@ -92,7 +92,7 @@ function MobileTopRow({customerHome=false}:{customerHome?:boolean}){
       <Link to="/" aria-label={pick("Home","الرئيسية")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full">
         <img src="/icons/tapwash-logo.svg" alt="TapWash" className="size-9 object-contain" />
       </Link>
-      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-primary dark:text-sky-300">{mode==="dark"?<Sun className="size-5"/>:<Moon className="size-5"/>}</button>
+      <button type="button" onClick={toggle} aria-label={pick("Theme","الوضع")} title={pick("Theme","الوضع")} className="tw-top-circle flex size-10 shrink-0 items-center justify-center rounded-full text-primary dark:text-sky-300">{mode==="dark"?<Moon className="size-5"/>:<Sun className="size-5"/>}</button>
     </div>
   </div>;
 }
