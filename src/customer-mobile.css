@@ -404,3 +404,49 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
   .customer-dashboard .customer-hero-media { height:430px !important; }
   .customer-dashboard .customer-hero-welcome { top:154px !important; }
 }
+
+/* Round 9 on the live card (.tw-card-face): the five points the user called out
+   from the zoomed crops, in one block so it can land after the blur exemption.
+   1 luminous cyan-white rim with an outer glow, 2 a fill the photo can read
+   through, 3 a soft ribbon with a bright core instead of hard bands, 4 no hard
+   line along the bottom edge, 5 a light card in pale silver-blue to blue
+   instead of grey. */
+@media (max-width: 639px) {
+  .customer-dashboard .tapwash-nfc-card .tw-card-face {
+    background-image:
+      radial-gradient(120% 145% at 92% 0%, rgba(72,160,239,.20), transparent 58%),
+      linear-gradient(115deg, rgba(7,22,50,.62) 0%, rgba(4,14,34,.68) 46%, rgba(2,9,24,.76) 100%) !important;
+    border: 1.5px solid rgba(205,238,255,.92) !important;
+    box-shadow:
+      0 0 0 1px rgba(130,200,255,.30),
+      0 0 22px rgba(70,165,255,.60),
+      inset 0 0 44px rgba(50,140,255,.22) !important;
+  }
+  /* the ribbon: a soft band with a bright core, swept to the right third */
+  .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
+    inset: -12% !important;
+    background: linear-gradient(118deg, transparent 56%, rgba(60,140,255,.22) 63%, rgba(150,215,255,.60) 68%, rgba(235,250,255,.92) 71%, rgba(90,170,255,.30) 76%, transparent 84%) !important;
+    filter: blur(9px) !important;
+  }
+  /* the ::after sheen carried a 1px inner ring and a bottom highlight; keep the
+     top sheen, drop the ring so nothing draws a line along an edge */
+  .customer-dashboard .tapwash-nfc-card .tw-card-face::after {
+    box-shadow: none !important;
+    background: linear-gradient(115deg, rgba(255,255,255,.10), transparent 26%, transparent 70%, rgba(255,255,255,.06)) !important;
+  }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face {
+    background-image:
+      radial-gradient(120% 145% at 92% 0%, rgba(64,146,226,.22), transparent 58%),
+      linear-gradient(108deg, rgba(176,196,222,.62) 0%, rgba(96,132,180,.68) 40%, rgba(30,86,158,.74) 78%, rgba(14,62,132,.80) 100%) !important;
+    border: 1.5px solid rgba(255,255,255,.98) !important;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.55),
+      0 0 22px rgba(255,255,255,.75),
+      inset 0 0 30px rgba(255,255,255,.22) !important;
+  }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
+    inset: -12% !important;
+    background: linear-gradient(118deg, transparent 56%, rgba(255,255,255,.30) 63%, rgba(255,255,255,.78) 68%, rgba(255,255,255,.95) 71%, rgba(215,235,255,.40) 77%, transparent 86%) !important;
+    filter: blur(9px) !important;
+  }
+}
