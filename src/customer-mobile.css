@@ -425,7 +425,7 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
   /* the ribbon: a soft band with a bright core, swept to the right third */
   .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
     inset: -12% !important;
-    background: linear-gradient(118deg, transparent 56%, rgba(60,140,255,.22) 63%, rgba(150,215,255,.60) 68%, rgba(235,250,255,.92) 71%, rgba(90,170,255,.30) 76%, transparent 84%) !important;
+    background: linear-gradient(118deg, transparent 46%, rgba(60,140,255,.20) 55%, rgba(150,215,255,.55) 61%, rgba(235,250,255,.88) 64%, rgba(90,170,255,.26) 70%, transparent 78%) !important;
     filter: blur(9px) !important;
   }
   /* the ::after sheen carried a 1px inner ring and a bottom highlight; keep the
@@ -446,7 +446,59 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
   }
   html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
     inset: -12% !important;
-    background: linear-gradient(118deg, transparent 56%, rgba(255,255,255,.30) 63%, rgba(255,255,255,.78) 68%, rgba(255,255,255,.95) 71%, rgba(215,235,255,.40) 77%, transparent 86%) !important;
+    background: linear-gradient(118deg, transparent 46%, rgba(255,255,255,.26) 55%, rgba(255,255,255,.70) 61%, rgba(255,255,255,.90) 64%, rgba(215,235,255,.34) 70%, transparent 78%) !important;
     filter: blur(9px) !important;
+  }
+}
+
+/* Light card: the mockup draws white text on it, so the fill goes deep enough
+   for white to read rather than keeping the dark ink. */
+@media (max-width: 639px) {
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-face {
+    color: #ffffff !important;
+    background-image:
+      radial-gradient(120% 145% at 92% 0%, rgba(64,146,226,.26), transparent 58%),
+      linear-gradient(108deg, rgba(84,106,140,.82) 0%, rgba(38,74,128,.86) 40%, rgba(14,58,126,.90) 78%, rgba(8,42,102,.93) 100%) !important;
+  }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-balance strong { color: #ffffff !important; }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-nfc { color: #ffffff !important; }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-wordmark i { color: #ffffff !important; }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-wordmark b { color: #7cc0ff !important; }
+  html:not(.dark) .customer-dashboard .tapwash-nfc-card .tw-card-state { color: #ffffff !important; }
+}
+
+/* The card carries the customer's name above the washes line, as the mockup
+   draws it, and the hero is the showroom photo he picked, framed with air
+   above the car. */
+@media (max-width: 639px) {
+  .customer-dashboard .tw-card-balance { top: 17% !important; gap: 5px !important; }
+  .customer-dashboard .tw-card-name {
+    display: block; color: #ffffff; font-size: clamp(19px, 5.4vw, 24px); font-weight: 800;
+    line-height: 1.12; letter-spacing: -.01em; text-shadow: 0 1px 10px rgba(0,0,0,.28);
+  }
+  html:not(.dark) .customer-dashboard .tw-card-name { color: #ffffff !important; }
+  .customer-dashboard .customer-hero-image { object-position: 50% 88% !important; }
+}
+
+/* Light theme: the showroom photo is darker than the close-up it replaces, so
+   it needs less lift and a stronger white wash at the top for the dark
+   greeting ink to keep reading. */
+@media (max-width: 639px) {
+  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(.95) contrast(1.02) brightness(1.08) !important; }
+  html:not(.dark) .customer-dashboard .customer-hero-shade {
+    background: linear-gradient(180deg, rgba(226,239,253,.52) 0%, rgba(226,239,253,.12) 34%, rgba(232,241,252,.10) 62%, #dce8f7 100%) !important;
+  }
+}
+
+/* Light theme greeting: the showroom photo is dark behind the greeting, so the
+   dark ink it used over the old bright close-up no longer reads. White with a
+   shadow, the way the dark theme draws it. */
+@media (max-width: 639px) {
+  html:not(.dark) .customer-dashboard .customer-hero-welcome p,
+  html:not(.dark) .customer-dashboard .customer-hero-welcome > span {
+    color: #ffffff !important; text-shadow: 0 2px 12px rgba(0,0,0,.55) !important;
+  }
+  html:not(.dark) .customer-dashboard .customer-hero-welcome h1 {
+    color: #f0c982 !important; text-shadow: 0 2px 14px rgba(0,0,0,.55) !important;
   }
 }

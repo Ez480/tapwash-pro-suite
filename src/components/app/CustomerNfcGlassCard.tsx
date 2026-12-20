@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-export function CustomerNfcGlassCard({ cards, remaining }: { cards?: any[]; remaining: number | null }) {
+export function CustomerNfcGlassCard({ cards, remaining, customerName }: { cards?: any[]; remaining: number | null; customerName?: string | null }) {
   const card = cards?.[0];
   const active = String(card?.status ?? "active").toLowerCase() === "active";
 
@@ -18,6 +18,7 @@ export function CustomerNfcGlassCard({ cards, remaining }: { cards?: any[]; rema
           </svg>
         </span>
         <div className="tw-card-balance">
+          <span className="tw-card-name">{customerName?.trim() || "—"}</span>
           <span className="tw-card-label">WASHES LEFT</span>
           <strong>{remaining == null ? "—" : `${remaining.toLocaleString("en-US")} washes left`}</strong>
           <span className="tw-card-state"><i className={active ? "is-active" : "is-suspended"} />{active ? "Active" : "Suspended"}</span>

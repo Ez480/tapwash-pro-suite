@@ -155,7 +155,7 @@ export function CustomerDashboard() {
     <div className={"customer-home-content mx-auto w-full max-w-6xl px-4 pb-28 pt-0 sm:px-6 sm:pt-8" + (mobileProfile ? " hidden" : "")}>
       <section className="customer-cinematic-hero" aria-label={pick("Customer home","الرئيسية")}>
         <div className="customer-hero-media">
-          <img className="customer-hero-image is-active" src="/hero-home-option1.jpg" alt="" fetchPriority="high" />
+          <img className="customer-hero-image is-active" src="/hero-home-showroom.jpg" alt="" fetchPriority="high" />
         </div>
         <div className="customer-hero-shade" />
         <div className="customer-hero-welcome" dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -166,7 +166,7 @@ export function CustomerDashboard() {
       </section>
       <div className="cp-card-slot">
         <div className="cp-float-card">
-          <CustomerNfcGlassCard cards={cards} remaining={pendingSub ? null : remaining} />
+          <CustomerNfcGlassCard cards={cards} remaining={pendingSub ? null : remaining} customerName={profile?.full_name} />
         </div>
       </div>
       {currentOrder ? <section className="customer-order-card panel">
