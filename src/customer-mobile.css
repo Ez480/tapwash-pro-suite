@@ -928,8 +928,6 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
     inset: auto 0 0;
     height: calc(103px + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(180deg, #091a2f, #08172a);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
-    mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
     z-index: 44;
     pointer-events: none;
   }
