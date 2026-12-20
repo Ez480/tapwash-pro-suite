@@ -59,7 +59,7 @@
 
 
 /* Shared TapWash glass material: cool light-blue glass in light mode, deep transparent blue glass in dark mode. */
-:where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tapwash-nfc-card *) {
+:where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not(.tapwash-nfc-card *) {
   background: var(--glass-panel-bg);
   border-color: var(--glass-panel-border);
   box-shadow: var(--glass-panel-shadow);
@@ -208,7 +208,7 @@
 }
 
 /* Glass is reserved for shared overlays and navigation; dashboard cards stay opaque for mobile performance. */
-:where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"]):not(.tapwash-nfc-card):not(.tapwash-nfc-card *) {
+:where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"]):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not(.tapwash-nfc-card *) {
   background: var(--glass-panel-bg);
   border: 1px solid var(--glass-panel-border);
   border-radius: 1.6rem;
@@ -705,7 +705,7 @@
 }
 
 /* Batch 2 performance */
-html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -722,7 +722,7 @@ html body .tapwash-nfc-card * {
   -webkit-backdrop-filter: none !important;
 }
 @media (max-width: 768px), (hover: none) {
-  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -732,7 +732,7 @@ html body .tapwash-nfc-card * {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+  html body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

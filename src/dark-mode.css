@@ -48,20 +48,20 @@
 
 
 /* Strong iOS-style glass across the app. Keep the NFC membership card visually untouched. */
-.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tapwash-nfc-card *) {
+.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not(.tapwash-nfc-card *) {
   background: var(--glass-panel-bg) !important;
   border-color: var(--glass-panel-border) !important;
   box-shadow: var(--glass-panel-shadow) !important;
   -webkit-backdrop-filter: var(--glass-panel-filter) !important;
   backdrop-filter: var(--glass-panel-filter) !important;
 }
-.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tapwash-nfc-card *):hover {
+.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], [class*="backdrop-blur"], .panel):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not(.tapwash-nfc-card *):hover {
   border-color: oklch(0.88 0.07 235 / 0.48) !important;
 }
 
 
 /* Final dark-theme pass for the frosted redesign. */
-.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], .site-header-glass, .app-topbar-glass, .employee-topbar-glass, .tapwash-employee-dock, .mobile-menu-glass):not(.tapwash-nfc-card):not(.tapwash-nfc-card *) {
+.dark :where(.glass-card, .glass-soft, .glass-ios, [class*="glass-"], .site-header-glass, .app-topbar-glass, .employee-topbar-glass, .tapwash-employee-dock, .mobile-menu-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not(.tapwash-nfc-card *) {
   background: var(--glass-panel-bg) !important;
   border-color: var(--glass-panel-border) !important;
   box-shadow: var(--glass-panel-shadow) !important;
@@ -137,7 +137,7 @@
 
 
 /* Batch 2 performance */
-.dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+.dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -150,7 +150,7 @@
   -webkit-backdrop-filter: none !important;
 }
 @media (max-width: 768px), (hover: none) {
-  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -160,7 +160,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
+  .dark body *:not(.site-header-glass):not(.app-topbar-glass):not(.employee-topbar-glass):not(.mobile-menu-glass):not(.admin-nav-glass):not(.tapwash-nfc-card):not(.tw-card-face):not(.customer-order-card):not([data-slot="dialog-content"]):not([data-slot="sheet-content"]):not(.public-menu-glass):not(.tw-tabbar) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
