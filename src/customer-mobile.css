@@ -59,7 +59,7 @@
   isolation:isolate;
   min-height:100dvh;
   color:#eaf2fc;
-  background:radial-gradient(ellipse at 50% 12%,rgba(28,79,132,.20),transparent 42%),linear-gradient(180deg,#08172b 0%,#0b1c32 48%,#071426 100%);
+  background:radial-gradient(ellipse at 50% 12%,rgba(30,92,168,.26),transparent 44%),linear-gradient(180deg,#071a37 0%,#0a2050 48%,#051530 100%);
 }
 .customer-dashboard .customer-home-content { position:relative;isolation:isolate;max-width:none !important;padding-left:0 !important;padding-right:0 !important; }
 .customer-dashboard header.customer-home-topbar {
@@ -100,7 +100,7 @@
 .customer-dashboard .customer-hero-media { position:relative;height:410px;overflow:hidden;isolation:isolate;background:#0a1728; }
 .customer-dashboard .customer-hero-image {
   position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 43%;
-  opacity:1;transform:scale(1.015);filter:saturate(.92) contrast(1.05) brightness(.88);
+  opacity:1;transform:scale(1.015);
 }
 .customer-dashboard .customer-hero-shade {
   position:absolute;inset:0;pointer-events:none;
@@ -172,7 +172,6 @@ html:not(.dark) .customer-dashboard {
 }
 html:not(.dark) .customer-dashboard .tw-customer-home-top { background:linear-gradient(180deg,rgba(239,246,255,.64),rgba(239,246,255,.10) 78%,transparent) !important; }
 html:not(.dark) .customer-dashboard .tw-home-theme,html:not(.dark) .customer-dashboard .tw-home-avatar { color:#122c4b !important;border-color:rgba(255,255,255,.78);background:rgba(232,241,252,.56); }
-html:not(.dark) .customer-dashboard .customer-hero-image { filter:saturate(.72) contrast(.94) brightness(1.30); }
 html:not(.dark) .customer-dashboard .customer-hero-shade { background:linear-gradient(180deg,rgba(223,237,253,.12) 0%,rgba(223,237,253,0) 35%,rgba(232,241,252,.08) 60%,#dce8f7 100%); }
 html:not(.dark) .customer-dashboard .customer-hero-welcome { color:#102947;text-shadow:0 1px 12px rgba(255,255,255,.55); }
 html:not(.dark) .customer-dashboard .customer-hero-welcome p,html:not(.dark) .customer-dashboard .customer-hero-welcome > span { color:#142c48; }
@@ -244,7 +243,6 @@ html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item.on { color
 }
 .customer-dashboard .tw-home-avatar { min-width:62px;height:44px;padding:4px 8px 4px 4px; }
 .customer-dashboard .customer-hero-media { background:#0a1728; }
-.customer-dashboard .customer-hero-image { object-position:50% 48%; }
 .customer-dashboard .tapwash-nfc-card .tw-card-face {
   background:
     radial-gradient(120% 145% at 92% 0%,rgba(72,160,239,.24),transparent 58%),
@@ -386,7 +384,6 @@ html:not(.dark) .customer-dashboard nav.tw-tabbar {
 .customer-dashboard .tw-home-theme { width:43px !important;min-width:43px !important;height:43px !important; }
 .customer-dashboard .tw-home-avatar { min-width:66px !important;height:43px !important; }
 .customer-dashboard .customer-hero-media { margin-top:0 !important; }
-.customer-dashboard .customer-hero-image { object-position:50% 47% !important; }
 html:not(.dark) .customer-dashboard header.customer-home-topbar {
   background:linear-gradient(180deg,rgba(224,238,255,.20),rgba(224,238,255,.05) 72%,transparent) !important;
 }
@@ -477,14 +474,12 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
     line-height: 1.12; letter-spacing: -.01em; text-shadow: 0 1px 10px rgba(0,0,0,.28);
   }
   html:not(.dark) .customer-dashboard .tw-card-name { color: #ffffff !important; }
-  .customer-dashboard .customer-hero-image { object-position: 50% 50% !important; }
 }
 
 /* Light theme: the showroom photo is darker than the close-up it replaces, so
    it needs less lift and a stronger white wash at the top for the dark
    greeting ink to keep reading. */
 @media (max-width: 639px) {
-  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(.95) contrast(1.02) brightness(1.08) !important; }
   html:not(.dark) .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, rgba(226,239,253,.52) 0%, rgba(226,239,253,.12) 34%, rgba(232,241,252,.10) 62%, #dce8f7 100%) !important;
   }
@@ -508,11 +503,9 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
    bar is the mockup's navy capsule with a bright lens on the selected tab. */
 @media (max-width: 639px) {
   /* ---- hero: no haze ---------------------------------------------------- */
-  .customer-dashboard .customer-hero-image { filter: saturate(1.06) contrast(1.07) brightness(1.00) !important; }
   .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, rgba(4,12,25,.20) 0%, rgba(4,12,25,0) 26%, rgba(4,12,25,0) 58%, rgba(6,17,33,.55) 84%, #08172b 100%) !important;
   }
-  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(1.03) contrast(1.04) brightness(1.02) !important; }
   html:not(.dark) .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, rgba(226,239,253,.26) 0%, rgba(226,239,253,0) 26%, rgba(226,239,253,0) 58%, rgba(214,228,244,.55) 84%, #dce8f7 100%) !important;
   }
@@ -772,11 +765,9 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
 
 @media (max-width: 639px) {
   /* the dusk photo is brighter than the showroom: scrim the sky so the greeting and the top bar read */
-  .customer-dashboard .customer-hero-image { filter: saturate(1.22) contrast(1.12) brightness(.92) !important; }
   .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, rgba(3,10,22,.66) 0%, rgba(3,10,22,.46) 24%, rgba(3,10,22,.14) 42%, rgba(3,10,22,0) 54%, rgba(6,17,33,.55) 84%, #08172b 100%) !important;
   }
-  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(1.02) contrast(1.04) brightness(1.00) !important; }
   html:not(.dark) .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, rgba(8,26,52,.34) 0%, rgba(8,26,52,.20) 24%, rgba(8,26,52,0) 46%, rgba(214,228,244,.55) 84%, #dce8f7 100%) !important;
   }
@@ -787,14 +778,14 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
 
 @media (max-width: 639px) {
   /* greeting block: the mockup's sizes and rhythm, with a scrim so it reads on a bright sky */
-  .customer-dashboard .customer-hero-welcome { top: 118px !important; text-shadow: 0 2px 14px rgba(0,0,0,.55) !important; }
+  .customer-dashboard .customer-hero-welcome { top: 118px !important; text-shadow: 0 1px 3px rgba(0,0,0,.72), 0 2px 18px rgba(0,0,0,.55) !important; }
   .customer-dashboard .customer-hero-welcome p { font-size: 25px !important; font-weight: 600 !important; margin: 0 0 3px !important; line-height: 1.15 !important; }
   .customer-dashboard .customer-hero-welcome h1 { font-size: 31px !important; font-weight: 900 !important; line-height: 36.04px !important; letter-spacing: -.01em !important; }
   .customer-dashboard .customer-hero-welcome > span { margin-top: 7px !important; font-size: 19px !important; font-weight: 500 !important; }
   .customer-dashboard .customer-hero-welcome::before {
     content: ""; position: absolute; inset: -30px -26px -26px -46px; z-index: -1; pointer-events: none;
-    background: radial-gradient(112% 100% at 84% 46%, rgba(3,10,22,.70), rgba(3,10,22,.38) 58%, rgba(3,10,22,0) 82%);
-    filter: blur(8px);
+    background: none;
+    filter: none;
   }
   html:not(.dark) .customer-dashboard .customer-hero-welcome::before {
     background: radial-gradient(115% 105% at 82% 45%, rgba(6,22,44,.44), rgba(6,22,44,.24) 58%, rgba(6,22,44,0) 80%);
@@ -818,8 +809,18 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
 @media (max-width: 639px) {
   .customer-dashboard .customer-hero-shade {
     background:
-      linear-gradient(180deg, rgba(8,23,43,0) 0%, rgba(8,23,43,0) 64%, rgba(8,23,43,.26) 79%, rgba(8,23,43,.66) 91%, #08172b 100%) !important;
+      linear-gradient(180deg, rgba(8,23,43,0) 0%, rgba(8,23,43,0) 60%, rgba(8,23,43,.30) 78%, rgba(8,23,43,.70) 91%, #08172b 100%) !important;
   }
+  .customer-dashboard .customer-hero-image { filter: saturate(1.20) contrast(1.04) !important; }
+  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(1.12) contrast(1.04) brightness(1.07) !important; }
+  /* the dark theme's depth: a saturated navy multiplied into the photo, not a
+     grey veil over it. Multiply keeps the gold lobby light and the car's gloss. */
+  .customer-dashboard .customer-hero-media::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(180deg, rgba(12,40,96,.92) 0%, rgba(9,32,80,.62) 46%, rgba(7,24,62,.80) 100%);
+    mix-blend-mode: multiply;
+  }
+  html:not(.dark) .customer-dashboard .customer-hero-media::after { display: none; }
   html:not(.dark) .customer-dashboard .customer-hero-shade {
     background:
       linear-gradient(180deg, rgba(220,232,247,0) 0%, rgba(220,232,247,0) 70%, rgba(220,232,247,.34) 86%, #dce8f7 100%) !important;
@@ -911,7 +912,6 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
   .customer-dashboard .customer-hero-welcome > span { font-size: 16px !important; }
 
   /* 2. light theme: dark ink on a bright sky, no white wash */
-  html:not(.dark) .customer-dashboard .customer-hero-image { filter: saturate(1.14) contrast(1.07) brightness(1.00) !important; }
   html:not(.dark) .customer-dashboard .customer-hero-shade {
     background: linear-gradient(180deg, transparent 65%, rgba(214,228,244,.30) 84%, #dce8f7 100%) !important;
   }
@@ -970,7 +970,7 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
      One number drives both surfaces: --tw-gloss. 0.6 milky/heavily blurred,
      0.8 the reference's middle (background reads, stays properly blurred),
      0.9 clear. Blur, tint, gloss and rim all derive from it. */
-  .customer-dashboard { --tw-gloss: .8; }
+  .customer-dashboard { --tw-gloss: .9; }
 
   .customer-dashboard {
     --tw-glass-blur: calc((0.9 - var(--tw-gloss)) * 100px + 10px);

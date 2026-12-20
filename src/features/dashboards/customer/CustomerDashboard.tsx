@@ -155,7 +155,7 @@ export function CustomerDashboard() {
     <div className={"customer-home-content mx-auto w-full max-w-6xl px-4 pb-28 pt-0 sm:px-6 sm:pt-8" + (mobileProfile ? " hidden" : "")}>
       <section className="customer-cinematic-hero" aria-label={pick("Customer home","الرئيسية")}>
         <div className="customer-hero-media">
-          <img className="customer-hero-image is-active" src="/hero-home-dusk-b7c3.jpg" alt="" fetchPriority="high" />
+          <img className="customer-hero-image is-active" src="/hero-home-dusk-9f21.jpg" alt="" fetchPriority="high" />
         </div>
         <div className="customer-hero-shade" />
         <div className="customer-hero-welcome" dir={lang === "ar" ? "rtl" : "ltr"}>
