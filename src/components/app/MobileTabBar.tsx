@@ -5,6 +5,28 @@ import { useI18n } from "@/lib/i18n";
 
 export const OPEN_MENU_EVENT = "tw:open-menu";
 
+/* The dock's own icons: the mockup's tag (punched hole, filled corner) and its
+   person (bust closed along the bottom). */
+function DockTag(props: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M20.9 12.6 12.6 20.9a2 2 0 0 1-2.8 0L3.3 14.4a2 2 0 0 1-.6-1.4V4.2c0-.9.7-1.6 1.6-1.6h8.8c.5 0 1 .2 1.4.6l6.4 6.4a2 2 0 0 1 0 3z" />
+      <path d="M10.6 2.7h3.2l4.9 4.9v3.2z" fill="currentColor" stroke="none" />
+      <circle cx="7.9" cy="7.9" r="1.4" />
+    </svg>
+  );
+}
+
+function DockUser(props: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <circle cx="12" cy="8.1" r="3.7" />
+      <path d="M4.6 20.4v-.5c0-3.7 3.3-6.2 7.4-6.2s7.4 2.5 7.4 6.2v.5z" />
+    </svg>
+  );
+}
+
+
 const css = [
   "",
   ".tw-tabbar{display:none}",
@@ -36,8 +58,8 @@ export function MobileTabBar({ customerHome = false }: { customerHome?: boolean 
   const items = customerHome ? [
     { key: "home", icon: House, label: pick("Home", "الرئيسية"), to: "/dashboard" },
     { key: "orders", icon: Package, label: pick("My orders", "طلباتي"), to: "/orders" },
-    { key: "offers", icon: Tag, label: pick("Offers", "العروض"), to: "/offers" },
-    { key: "profile", icon: User, label: pick("My profile", "حسابي"), to: "/dashboard", hash: "profile" },
+    { key: "offers", icon: DockTag, label: pick("Offers", "العروض"), to: "/offers" },
+    { key: "profile", icon: DockUser, label: pick("My profile", "حسابي"), to: "/dashboard", hash: "profile" },
   ] as const : [
     { key: "menu", icon: Menu, label: pick("Menu", "القائمة") },
     { key: "tracking", icon: Package, label: pick("Order tracking", "تتبع الطلب"), to: "/orders" },
