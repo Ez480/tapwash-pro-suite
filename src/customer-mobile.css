@@ -1069,3 +1069,147 @@ html:not(.dark) .customer-dashboard .tw-home-avatar {
   html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item.on svg * { stroke: #1c6fd0 !important; fill: #1c6fd0 !important; color: #1c6fd0 !important; }
   html:not(.dark) .customer-dashboard nav.tw-tabbar .customer-home-item.on span { color: #1c6fd0 !important; }
 }
+
+
+/* TapWash NFC membership card — smoked glass / champagne titanium finish.
+   Card-only presentation: preserve the existing markup, dimensions, NFC route,
+   live balance, member status, wordmark, and all dashboard behavior. */
+html body .customer-dashboard .tapwash-nfc-card .tw-card-face {
+  isolation: isolate !important;
+  color: #edf2f8 !important;
+  border: 1px solid rgba(204, 220, 239, .28) !important;
+  border-radius: 27px !important;
+  background:
+    radial-gradient(76% 100% at 100% 0%, rgba(64, 119, 174, .24) 0%, transparent 66%),
+    radial-gradient(58% 80% at 0% 100%, rgba(26, 54, 83, .30) 0%, transparent 70%),
+    linear-gradient(132deg, rgba(29, 39, 53, .98) 0%, rgba(12, 18, 27, .99) 52%, rgba(5, 9, 15, 1) 100%) !important;
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, .42),
+    0 5px 16px rgba(5, 15, 29, .28),
+    inset 0 1px 0 rgba(255, 255, 255, .19),
+    inset 0 -1px 0 rgba(197, 164, 109, .10) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  transition: border-color .35s ease, box-shadow .35s ease !important;
+}
+html body .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
+  inset: 0 !important;
+  z-index: 1 !important;
+  background:
+    linear-gradient(118deg, transparent 0%, rgba(255,255,255,.035) 34%, rgba(255,255,255,.13) 48%, rgba(255,255,255,.025) 57%, transparent 72%),
+    radial-gradient(58% 72% at 100% 0%, rgba(88, 153, 211, .16), transparent 72%),
+    linear-gradient(155deg, transparent 60%, rgba(197,164,109,.075) 100%) !important;
+  transform: translateX(-12%);
+  animation: tw-smoked-glass-sheen 11s ease-in-out infinite alternate;
+}
+html body .customer-dashboard .tapwash-nfc-card .tw-card-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(138deg,
+    rgba(235,243,252,.48) 0%,
+    rgba(115,151,187,.16) 25%,
+    rgba(197,164,109,.34) 72%,
+    rgba(235,243,252,.16) 100%) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+html body .customer-dashboard .tw-card-balance {
+  top: 17% !important;
+  gap: 6px !important;
+}
+html body .customer-dashboard .tw-card-name {
+  color: #f0f2f5 !important;
+  font-family: "IBM Plex Sans Arabic", Manrope, system-ui, sans-serif !important;
+  font-size: clamp(18px, 4.8vw, 23px) !important;
+  font-weight: 650 !important;
+  line-height: 1.15 !important;
+  letter-spacing: .005em !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.38) !important;
+}
+html body .customer-dashboard .tw-card-label {
+  display: block !important;
+  margin-top: 3px !important;
+  color: rgba(207, 218, 231, .68) !important;
+  font-size: 9px !important;
+  font-weight: 650 !important;
+  letter-spacing: .19em !important;
+  line-height: 1.2 !important;
+}
+html body .customer-dashboard .tw-card-balance strong {
+  color: #f7f8fa !important;
+  font-family: Manrope, "IBM Plex Sans Arabic", system-ui, sans-serif !important;
+  font-size: clamp(23px, 5.8vw, 30px) !important;
+  font-weight: 750 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.025em !important;
+  font-variant-numeric: tabular-nums !important;
+  text-shadow: 0 2px 16px rgba(0,0,0,.34) !important;
+}
+html body .customer-dashboard .tw-card-state {
+  margin-top: 5px !important;
+  padding: 5px 11px !important;
+  border: 1px solid rgba(91, 190, 150, .22) !important;
+  border-radius: 999px !important;
+  background: rgba(21, 89, 67, .32) !important;
+  color: #e8f5ee !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .035em !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+html body .customer-dashboard .tw-card-state i {
+  box-shadow: 0 0 9px rgba(80, 213, 157, .42) !important;
+}
+html body .customer-dashboard .tw-card-state i.is-suspended {
+  box-shadow: 0 0 9px rgba(239, 98, 98, .38) !important;
+}
+html body .customer-dashboard .tw-card-nfc {
+  top: 27% !important;
+  right: 8% !important;
+  width: 43px !important;
+  height: 43px !important;
+  color: #d8bd8d !important;
+  filter: drop-shadow(0 2px 9px rgba(197,164,109,.20));
+}
+html body .customer-dashboard .tw-card-nfc svg {
+  stroke-width: 1.8 !important;
+}
+html body .customer-dashboard .tw-card-wordmark {
+  right: 7% !important;
+  bottom: 8% !important;
+  font-family: Manrope, system-ui, sans-serif !important;
+  font-size: 23px !important;
+  font-weight: 750 !important;
+  letter-spacing: -.065em !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.36) !important;
+}
+html body .customer-dashboard .tw-card-wordmark i {
+  color: #d7bd91 !important;
+}
+html body .customer-dashboard .tw-card-wordmark b {
+  color: #edf2f8 !important;
+}
+html body .customer-dashboard .tapwash-nfc-card .tw-card-face:hover {
+  border-color: rgba(218, 194, 151, .48) !important;
+  box-shadow:
+    0 27px 58px rgba(0,0,0,.46),
+    0 0 24px rgba(86, 137, 187, .10),
+    inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+@keyframes tw-smoked-glass-sheen {
+  from { transform: translateX(-12%); opacity: .72; }
+  to { transform: translateX(8%); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .customer-dashboard .tapwash-nfc-card .tw-card-face::before {
+    animation: none !important;
+    transform: none !important;
+  }
+}
